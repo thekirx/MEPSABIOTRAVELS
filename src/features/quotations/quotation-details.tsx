@@ -4,6 +4,8 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useTravelStore } from "@/store";
+import { quoteAgentId } from "@/store/selectors";
+import { needsOwnerOk } from "@/domain/pricing";
 import { quoteTotals, markupPerPax } from "@/domain/quote";
 import { money } from "@/domain/money";
 import { type Quotation } from "@/domain/types";
@@ -18,14 +20,17 @@ import { MarkupPicker } from "./markup-picker";
 import { useMe } from "@/store/use-me";
 export function QuotationDetails() {
   const s = useTravelStore(),
-    { canPrice, canSeeMargins } = useMe(),
+    { owns } = useMe(),
     params = useSearchParams();
   const q = s.quotations.find((q) => q.id === params.get("id"));
   if (!q) return <EmptyState text="Quotation not found." />;
   const locked = q.status === "Accepted",
     customer = s.customers.find((c) => c.id === q.customerId),
     pkg = s.packages.find((p) => p.id === q.packageId),
-    t = quoteTotals(q);
+    t = quoteTotals(q),
+    canSeeMargins = owns(quoteAgentId(s, q)),
+    canPrice = canSeeMargins,
+    waiting = needsOwnerOk(q, customer, s.pricing);
   const update = (patch: Partial<Quotation>) => {
     try {
       s.updateQuotation(q.id, patch);
@@ -241,7 +246,7 @@ export function QuotationDetails() {
             <div className="dialog-actions">
               <Button
                 variant="outline"
-                disabled={locked}
+                disabled={locked || waiting}
                 onClick={() =>
                   notify(
                     () => s.markQuotationSent(q.id),

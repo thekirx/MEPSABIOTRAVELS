@@ -10,7 +10,8 @@ import { Sheet, KeyValues, StatusChip } from "@/components/blocks";
 import { notify } from "@/components/shared";
 import { useMe } from "@/store/use-me";
 export function BookingOverview({ booking: b }: { booking: Booking }) {
-  const { canSeeMargins } = useMe();
+  const { owns } = useMe(),
+    canSeeMargins = owns(b.assignedAgentId);
   const s = useTravelStore(),
     q = b.quotationSnapshot,
     t = quoteTotals(q);

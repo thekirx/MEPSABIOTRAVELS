@@ -40,7 +40,11 @@ test("1: Andrea lead → quote, live math and print isolation", async ({
     .click();
   await page.getByRole("link", { name: "HTT-Q-2026-0142" }).click();
   await expect(page.getByTestId("preview-total")).toHaveText("₱220,000.00");
-  // ₱3,500 is not a quick pick, so the custom amount field is already open.
+  // ₱3,500 is the owner's own rate for Andrea, shown as a quick pick.
+  await expect(
+    page.getByRole("radio", { name: /₱3,500/ }).first(),
+  ).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("button", { name: "Other amount…" }).first().click();
   await page.getByLabel("Markup per person (PHP)").fill("5000");
   await expect(page.getByTestId("preview-total")).toHaveText("₱226,000.00");
   await page.getByLabel("Markup per person (PHP)").fill("3500");
@@ -542,7 +546,7 @@ test("quote flow: flight screenshot on the customer copy, insurance and email fo
   );
 });
 
-test("pitch: client approves and pays, Ticketing gets the job, owner sees commission", async ({
+test("pitch: client approves and pays, staff get the job, owner sees commission", async ({
   page,
 }) => {
   await page.goto("/approve?id=q1");
@@ -575,8 +579,11 @@ test("pitch: client approves and pays, Ticketing gets the job, owner sees commis
   ).toBeVisible();
   await expect(page.getByText("Issue Andrea's plane ticket")).toBeVisible();
   await expect(page.getByRole("link", { name: "Salary" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Money" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "My pay" })).toBeVisible();
+  // Nico's quote: Luis sees the price but not the cost or markup.
   await page.goto("/quotations/view?id=q2");
-  await expect(page.getByText("Price set by Sales")).toBeVisible();
+  await expect(page.getByText("Price set by Nico")).toBeVisible();
   await expect(page.getByText("We earn")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Account menu" }).click();
@@ -613,7 +620,7 @@ test("guided tour walks through the portal without changing data", async ({
     page.getByRole("dialog", { name: "Home: today's jobs" }),
   ).toBeVisible();
   await expect(page.locator(".tour-spot")).toBeVisible();
-  for (let i = 0; i < 2; i++)
+  for (let i = 0; i < 3; i++)
     await page.getByRole("button", { name: "Next" }).click();
   await expect(page).toHaveURL(/quotations\/view\/?\?id=q1/);
   await expect(
@@ -621,9 +628,9 @@ test("guided tour walks through the portal without changing data", async ({
   ).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(page).toHaveURL(/inquiries/);
-  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
+  for (let i = 0; i < 15; i++) await page.keyboard.press("ArrowRight");
   await expect(
-    page.getByRole("dialog", { name: "That's TravelOS" }),
+    page.getByRole("dialog", { name: "Now it's your turn" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Finish", exact: true }).click();
   await expect(page).toHaveURL(/dashboard/);
@@ -631,4 +638,51 @@ test("guided tour walks through the portal without changing data", async ({
   expect(
     await page.evaluate(() => localStorage.getItem("travelos-demo-v1")),
   ).toBe(before);
+});
+
+test("client demo: greeting, intro slides, then the walkthrough", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Welcome, MEP Sabio Travel" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Show me around/ }).click();
+  await expect(page.getByText("How it works · 1 of 3")).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Start the walkthrough" }).click();
+  await expect(page).toHaveURL(/dashboard/);
+  await expect(
+    page.getByRole("dialog", { name: "Home: today's jobs" }),
+  ).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("button", { name: /explore on my own/ }).click();
+  await expect(page).toHaveURL(/dashboard/);
+  await expect(page.locator(".tour-card")).toHaveCount(0);
+});
+
+test("owner: approves a low markup from Home and compares months", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+  await expect(page.getByTestId("approval-markup")).toContainText(
+    "Katrina wants ₱500 markup per person",
+  );
+  await page
+    .getByTestId("approval-markup")
+    .getByRole("button", { name: "Approve", exact: true })
+    .click();
+  await expect(page.getByText("Approved ₱500 markup")).toBeVisible();
+  await expect(page.getByTestId("approval-markup")).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Money" }).click();
+  await expect(page.getByTestId("money-sales")).toBeVisible();
+  await page.getByLabel("Compare with").selectOption("lastYear");
+  await expect(page.getByTestId("compare-table")).toBeVisible();
+  await page.getByRole("button", { name: "Show as table" }).click();
+  await expect(page.getByTestId("month-table").locator("tbody tr")).toHaveCount(
+    12,
+  );
 });

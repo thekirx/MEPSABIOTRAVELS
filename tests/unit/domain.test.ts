@@ -16,7 +16,8 @@ describe("deterministic seed and quotation math", () => {
       s.quotations.length,
       s.bookings.length,
       s.visas.length,
-    ]).toEqual([5, 24, 18, 6, 8, 7, 6]);
+      // 9th quote: a low markup waiting for the owner's OK.
+    ]).toEqual([5, 24, 18, 6, 9, 7, 6]);
     expect(quoteTotals(s.quotations[0]).selling).toBe(22000000);
     expect(s.quotations[0].departDate).toBe("2026-12-05");
     expect(s).toEqual(buildSeed(today));
@@ -65,7 +66,8 @@ describe("deterministic seed and quotation math", () => {
     const walk = (v: unknown) => {
       if (v && typeof v === "object")
         for (const [k, x] of Object.entries(v)) {
-          if (k.endsWith("Centavos"))
+          // The last commission bracket has no upper limit (null).
+          if (k.endsWith("Centavos") && x !== null)
             expect(Number.isSafeInteger(x)).toBe(true);
           walk(x);
         }

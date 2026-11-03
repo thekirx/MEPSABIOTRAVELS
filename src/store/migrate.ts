@@ -1,7 +1,7 @@
 import type { DemoData } from "@/domain/types";
 import { quoteTotals } from "@/domain/quote";
-import { demoPayRules } from "@/seed";
-export const schemaVersion = 3;
+import { demoBrackets, demoPayRules, demoPricing, demoSalesLog } from "@/seed";
+export const schemaVersion = 4;
 /**
  * Version 1 saved a percentage markup. Open quotes switch to a fixed peso
  * markup per traveler with the same price. Accepted quotes and booking
@@ -37,11 +37,69 @@ function fromV2(saved: Partial<DemoData>): Partial<DemoData> {
     paydays: saved.paydays ?? [],
   };
 }
+type OldAgent = DemoData["agents"][number] & {
+  role: string;
+  commissionPct?: number;
+};
+type OldLine = { id: string; ref: string; profit?: number; price?: number };
+/**
+ * Version 4: one Staff account instead of Sales/Ticketing/Visa, owner pricing
+ * rules, commission by booking price, and past sales for the Money page.
+ * Approved payslips keep their totals; each booking's share is worked out
+ * from its old profit so the lines still add up.
+ */
+function fromV3(saved: Partial<DemoData>): Partial<DemoData> {
+  const bookings = saved.bookings ?? [];
+  return {
+    ...saved,
+    schemaVersion: 4,
+    agents: (saved.agents as OldAgent[] | undefined)?.map(
+      ({ commissionPct: _pct, ...a }) => (
+        void _pct,
+        { ...a, role: a.role === "Owner" ? "Owner" : "Staff" }
+      ),
+    ),
+    paydays: saved.paydays?.map((d) => ({
+      ...d,
+      slips: d.slips.map((slip) => {
+        const lines = slip.commissionBookings as unknown as OldLine[],
+          profit = lines.reduce((n, l) => n + (l.profit ?? 0), 0);
+        return {
+          ...slip,
+          commissionBookings: lines.map((l) => {
+            const b = bookings.find((x) => x.id === l.id);
+            return {
+              id: l.id,
+              ref: l.ref,
+              price:
+                l.price ?? (b ? quoteTotals(b.quotationSnapshot).selling : 0),
+              commission: profit
+                ? Math.round((slip.commission * (l.profit ?? 0)) / profit)
+                : 0,
+              changedByOwner: false,
+            };
+          }),
+        };
+      }),
+    })),
+    pricing: saved.pricing ?? { ...demoPricing },
+    commissionBrackets:
+      saved.commissionBrackets ?? demoBrackets.map((b) => ({ ...b })),
+    salesLog:
+      saved.salesLog ??
+      demoSalesLog(
+        new Date(),
+        (saved.customers ?? []).map((c) => c.name),
+      ),
+  };
+}
 export function migrateSaved(saved: Partial<DemoData> | undefined) {
   if (!saved) return undefined;
   if (saved.schemaVersion === schemaVersion) return saved;
   if (saved.schemaVersion === 1 && saved.quotations)
-    return fromV2(fromV1(saved));
-  if (saved.schemaVersion === 2 && saved.quotations) return fromV2(saved);
+    return fromV3(fromV2(fromV1(saved)));
+  if (saved.schemaVersion === 2 && saved.quotations)
+    return fromV3(fromV2(saved));
+  if (saved.schemaVersion === 3 && saved.quotations) return fromV3(saved);
   return undefined;
 }

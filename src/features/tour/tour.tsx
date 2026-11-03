@@ -8,13 +8,14 @@ import { tourSteps } from "./tour-steps";
 export const useTour = create<{
   active: boolean;
   index: number;
-  start: () => void;
+  /** Start the tour, optionally at a later step (the client welcome skips step 1). */
+  start: (from?: number) => void;
   go: (index: number) => void;
   stop: () => void;
 }>((set) => ({
   active: false,
   index: 0,
-  start: () => set({ active: true, index: 0 }),
+  start: (from = 0) => set({ active: true, index: from }),
   go: (index) =>
     set({ index: Math.max(0, Math.min(tourSteps.length - 1, index)) }),
   stop: () => set({ active: false }),
@@ -32,7 +33,7 @@ export function TourButton({ className = "" }: { className?: string }) {
       type="button"
       className={`tour-btn ${className}`}
       aria-label="Take the tour"
-      onClick={start}
+      onClick={() => start()}
     >
       <span className="tour-btn-long">Take the tour</span>
       <span className="tour-btn-short" aria-hidden="true">

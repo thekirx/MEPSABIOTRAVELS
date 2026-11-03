@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { buildSeed } from "@/seed";
 import { useTravelStore } from "@/store";
 import { migrateSaved } from "@/store/migrate";
-import { permissions, jobTypesFor } from "@/domain/roles";
+import { ownsRecord, permissions } from "@/domain/roles";
+import { commissionFor, needsOwnerOk } from "@/domain/pricing";
+import { allSales, compareMonths, monthTotals } from "@/domain/revenue";
 import {
   monthlyContributions,
   onPayroll,
@@ -15,16 +17,36 @@ import { quoteTotals } from "@/domain/quote";
 import { bookingFinancials } from "@/domain/payments";
 
 describe("roles", () => {
-  it("lets Sales and the owner price; only the owner sees salaries", () => {
+  it("has two accounts: the owner sees money and pay, staff see their own records", () => {
     expect(permissions("Owner")).toEqual({
-      canPrice: true,
-      canSeeMargins: true,
+      isOwner: true,
+      canSeeMoney: true,
       canSeeSalary: true,
+      canSetPricing: true,
     });
-    expect(permissions("Sales").canSeeSalary).toBe(false);
-    expect(permissions("Ticketing").canSeeMargins).toBe(false);
-    expect(permissions("Visa").canPrice).toBe(false);
-    expect(jobTypesFor.Ticketing).toEqual(["service"]);
+    expect(permissions("Staff").canSeeMoney).toBe(false);
+    expect(permissions("Staff").canSetPricing).toBe(false);
+    const kat = { id: "a2", role: "Staff" as const };
+    expect(ownsRecord(kat, "a2")).toBe(true);
+    expect(ownsRecord(kat, "a3")).toBe(false);
+    expect(ownsRecord({ id: "a1", role: "Owner" }, "a3")).toBe(true);
+    expect(buildSeed().agents.map((a) => a.role)).toEqual([
+      "Owner",
+      "Staff",
+      "Staff",
+      "Staff",
+      "Staff",
+    ]);
+  });
+});
+
+describe("commission by booking price", () => {
+  const brackets = buildSeed().commissionBrackets;
+  it("picks the bracket the whole price falls in", () => {
+    expect(commissionFor(4999900, brackets)).toBe(50000);
+    expect(commissionFor(5000000, brackets)).toBe(150000);
+    expect(commissionFor(29999900, brackets)).toBe(300000);
+    expect(commissionFor(90000000, brackets)).toBe(500000);
   });
 });
 
@@ -56,31 +78,144 @@ describe("payroll math", () => {
       "2026-09-1",
     ]);
   });
-  it("pays commission on bookings closed in the period and deducts advances", () => {
+  it("pays bracket commission on bookings closed in the period and deducts approved advances", () => {
     const s = buildSeed(new Date(2026, 9, 21));
     const kat = s.agents.find((a) => a.id === "a2")!;
     const period = periodOf(new Date(2026, 9, 21));
-    const slip = payslip(kat, period, s.bookings, s.cashAdvances);
+    const slip = payslip(
+      kat,
+      period,
+      s.bookings,
+      s.cashAdvances,
+      s.commissionBrackets,
+    );
     const closed = s.bookings.filter(
       (b) =>
         b.assignedAgentId === "a2" &&
         b.createdAt >= period.start &&
         b.createdAt <= period.end,
     );
-    const profit = closed.reduce(
-      (n, b) => n + quoteTotals(b.quotationSnapshot).grossProfit,
-      0,
-    );
     expect(slip.base).toBe(1100000);
-    expect(slip.commission).toBe(Math.round(profit * 0.05));
+    expect(slip.commission).toBe(
+      closed.reduce(
+        (n, b) =>
+          n +
+          commissionFor(
+            quoteTotals(b.quotationSnapshot).selling,
+            s.commissionBrackets,
+          ),
+        0,
+      ),
+    );
     expect(slip.advances).toBe(100000);
     expect(slip.net).toBe(slip.gross - slip.deductions);
+    // The owner's own amount for one booking replaces the bracket.
+    const one = closed[0];
+    if (one) {
+      const changed = s.bookings.map((b) =>
+        b.id === one.id ? { ...b, commissionCentavos: 12300 } : b,
+      );
+      const again = payslip(kat, period, changed, [], s.commissionBrackets);
+      expect(
+        again.commissionBookings.find((b) => b.id === one.id),
+      ).toMatchObject({ commission: 12300, changedByOwner: true });
+    }
+    // Luis's requested advance isn't deducted until the owner approves it.
+    const luis = s.agents.find((a) => a.id === "a4")!;
+    expect(
+      payslip(
+        luis,
+        periodOf(new Date()),
+        [],
+        s.cashAdvances,
+        s.commissionBrackets,
+      ).advances,
+    ).toBe(0);
     expect(onPayroll(s.agents).map((a) => a.id)).toEqual([
       "a2",
       "a3",
       "a4",
       "a5",
     ]);
+  });
+});
+
+describe("markup rules", () => {
+  beforeEach(() => useTravelStore.getState().resetDemo());
+  it("sends a low staff markup to the owner and blocks sending until OK'd", () => {
+    const st = () => useTravelStore.getState();
+    st().setCurrentAgent("a2");
+    st().updateQuotation("q1", { markupPerPaxCentavos: 50000 });
+    // Andrea has her own ₱3,500 rate, so the floor is the ₱1,000 minimum.
+    expect(
+      st().quotations.find((q) => q.id === "q1")!.markupApproval?.status,
+    ).toBe("Waiting");
+    expect(() => st().markQuotationSent("q1")).toThrow(/owner/);
+    expect(() => st().acceptQuotation("q1")).toThrow(/owner/);
+    expect(() => st().decideMarkup("q1", true)).toThrow(/owner/);
+    st().setCurrentAgent("a1");
+    st().decideMarkup("q1", true);
+    const q = st().quotations.find((q) => q.id === "q1")!;
+    expect(
+      needsOwnerOk(
+        q,
+        st().customers.find((c) => c.id === q.customerId),
+        st().pricing,
+      ),
+    ).toBe(false);
+    expect(() => st().markQuotationSent("q1")).not.toThrow();
+  });
+  it("declining resets the markup to the minimum", () => {
+    const st = () => useTravelStore.getState();
+    st().decideMarkup("q9", false);
+    const q = st().quotations.find((q) => q.id === "q9")!;
+    expect(q.markupPerPaxCentavos).toBe(100000);
+    expect(q.markupApproval?.status).toBe("Declined");
+  });
+  it("starts new quotes at the customer's own rate", () => {
+    const st = () => useTravelStore.getState();
+    st().setCustomerMarkup("c1", 275000);
+    const id = st().createQuotation("l1");
+    expect(st().quotations.find((q) => q.id === id)!.markupPerPaxCentavos).toBe(
+      275000,
+    );
+    st().setCurrentAgent("a3");
+    expect(() =>
+      st().updatePricing({
+        defaultMarkupPerPaxCentavos: 1,
+        minMarkupPerPaxCentavos: 0,
+      }),
+    ).toThrow(/owner/);
+  });
+  it("lets staff ask for their own cash advance; the owner approves", () => {
+    const st = () => useTravelStore.getState();
+    st().setCurrentAgent("a3");
+    expect(() => st().addCashAdvance("a2", 50000, "x")).toThrow();
+    st().addCashAdvance("a3", 50000, "Rent");
+    const req = st().cashAdvances.at(-1)!;
+    expect(req.status).toBe("Requested");
+    st().setCurrentAgent("a1");
+    st().decideCashAdvance(req.id, true);
+    expect(st().cashAdvances.at(-1)!.status).toBe("Approved");
+  });
+});
+
+describe("Money page math", () => {
+  const today = new Date(2026, 10, 4);
+  const s = buildSeed(today);
+  const sales = allSales(s);
+  it("has two years of history and counts bookings made in the app", () => {
+    expect(monthTotals(sales, "2024-11").count).toBeGreaterThan(0);
+    expect(sales.filter((x) => !x.fromSheet).length).toBe(s.bookings.length);
+  });
+  it("compares this month so far with the same days last month", () => {
+    const c = compareMonths(sales, "2026-11", "2026-10", today);
+    expect(c.partial).toBe(true);
+    expect(c.day).toBe(4);
+    expect(c.before).toEqual(monthTotals(sales, "2026-10", 4));
+    const full = compareMonths(sales, "2026-09", "2025-09", today);
+    expect(full.partial).toBe(false);
+    expect(full.now).toEqual(monthTotals(sales, "2026-09"));
   });
 });
 
@@ -137,7 +272,7 @@ describe("client approval and staff switching", () => {
         net: 1,
       },
     ]);
-    useTravelStore.getState().updatePay("a2", 9900000, 10);
+    useTravelStore.getState().updatePay("a2", 9900000);
     expect(useTravelStore.getState().paydays[0].slips[0].net).toBe(1);
     expect(() => s.setCurrentAgent("nobody")).toThrow();
   });
@@ -153,18 +288,69 @@ describe("saved data from version 2", () => {
     delete v2.cashAdvances;
     delete v2.paydays;
     v2.agents = v2.agents!.map(
-      ({ monthlyBaseCentavos: _m, commissionPct: _c, ...a }) => (
-        void _m,
-        void _c,
-        a
-      ),
+      ({ monthlyBaseCentavos: _m, ...a }) => (void _m, a),
     );
     v2.quotations![0].discountCentavos = 12345;
     const next = migrateSaved(v2)!;
-    expect(next.schemaVersion).toBe(3);
+    expect(next.schemaVersion).toBe(4);
     expect(next.currentAgentId).toBe("a1");
     expect(next.quotations![0].discountCentavos).toBe(12345);
-    expect(next.agents!.find((a) => a.id === "a2")!.commissionPct).toBe(5);
+    expect(next.agents!.find((a) => a.id === "a2")!.monthlyBaseCentavos).toBe(
+      2200000,
+    );
     expect(next.cashAdvances).toEqual([]);
+  });
+});
+
+describe("saved data from version 3", () => {
+  it("merges staff roles, keeps payslip totals and adds pricing and history", () => {
+    const v3 = structuredClone(
+      buildSeed(new Date(2026, 9, 21)),
+    ) as unknown as Record<string, unknown> & ReturnType<typeof buildSeed>;
+    v3.schemaVersion = 3;
+    delete (v3 as Partial<typeof v3>).pricing;
+    delete (v3 as Partial<typeof v3>).commissionBrackets;
+    delete (v3 as Partial<typeof v3>).salesLog;
+    (v3.agents as unknown as { role: string }[])[3].role = "Ticketing";
+    v3.paydays = [
+      {
+        period: "2026-10-1",
+        approvedAt: "2026-10-15T10:00:00Z",
+        approvedBy: "a1",
+        slips: [
+          {
+            agentId: "a2",
+            base: 1,
+            commission: 900,
+            commissionBookings: [
+              { id: "b1", ref: "R1", profit: 2000 },
+              { id: "b2", ref: "R2", profit: 1000 },
+            ] as never,
+            gross: 901,
+            sss: 0,
+            philhealth: 0,
+            pagibig: 0,
+            tax: 0,
+            advances: 0,
+            deductions: 0,
+            net: 901,
+          },
+        ],
+      },
+    ];
+    const next = migrateSaved(v3)!;
+    expect(next.schemaVersion).toBe(4);
+    expect(next.agents!.map((a) => a.role)).toContain("Staff");
+    expect(next.agents!.some((a) => (a.role as string) === "Ticketing")).toBe(
+      false,
+    );
+    const slip = next.paydays![0].slips[0];
+    expect(slip.net).toBe(901);
+    expect(slip.commissionBookings.map((b) => b.commission)).toEqual([
+      600, 300,
+    ]);
+    expect(next.pricing).toBeTruthy();
+    expect(next.commissionBrackets!.length).toBe(4);
+    expect(next.salesLog!.length).toBeGreaterThan(100);
   });
 });

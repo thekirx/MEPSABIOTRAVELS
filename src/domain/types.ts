@@ -65,11 +65,10 @@ export type Agent = {
   id: string;
   name: string;
   initials: string;
-  role: "Sales" | "Ticketing" | "Visa" | "Owner";
+  /** Two accounts: the owner, and staff (who all see every job). */
+  role: "Owner" | "Staff";
   /** Monthly base pay in centavos (demo payroll). */
   monthlyBaseCentavos?: number;
-  /** Commission as a percent of profit on bookings this person closed. */
-  commissionPct?: number;
 };
 export type CashAdvance = {
   id: string;
@@ -77,13 +76,48 @@ export type CashAdvance = {
   amountCentavos: number;
   date: string;
   note: string;
+  /** Staff ask first; the owner approves. Missing means approved (older data). */
+  status?: "Requested" | "Approved";
+};
+/** One booking's commission on a payslip. */
+export type CommissionLine = {
+  id: string;
+  ref: string;
+  /** What the client pays for the whole booking, in centavos. */
+  price: number;
+  commission: number;
+  /** True when the owner typed this amount instead of using the brackets. */
+  changedByOwner: boolean;
+};
+/** Commission by booking price: up to (not including) `upToCentavos`. */
+export type CommissionBracket = {
+  /** null = no upper limit (the last bracket). */
+  upToCentavos: number | null;
+  commissionCentavos: number;
+};
+/** Owner's markup rules, per traveler in centavos. */
+export type PricingRules = {
+  defaultMarkupPerPaxCentavos: number;
+  /** Staff need the owner's OK to quote below this. */
+  minMarkupPerPaxCentavos: number;
+};
+/** A past sale from the agency's old Google Sheets log (before TravelOS). */
+export type PastSale = {
+  id: string;
+  date: string;
+  customerName: string;
+  destination: string;
+  agentId: string;
+  paxCount: number;
+  salesCentavos: number;
+  profitCentavos: number;
 };
 /** An approved payday, keyed like "2026-10-2" (second half of October). */
 export type PayslipRecord = {
   agentId: string;
   base: number;
   commission: number;
-  commissionBookings: { id: string; ref: string; profit: number }[];
+  commissionBookings: CommissionLine[];
   gross: number;
   sss: number;
   philhealth: number;
@@ -108,6 +142,8 @@ export type Customer = {
   city: string;
   source: (typeof sources)[number];
   createdAt: string;
+  /** The owner's markup per traveler for this customer (overrides the default). */
+  markupPerPaxCentavos?: number;
 };
 export type Lead = {
   id: string;
@@ -164,6 +200,13 @@ export type Quotation = {
   flightDetails?: string;
   /** Screenshots of the flight details (compressed image data URLs). */
   flightScreenshots?: string[];
+  /** Staff asked the owner to OK a markup below the minimum. */
+  markupApproval?: {
+    status: "Waiting" | "Approved" | "Declined";
+    amountCentavos: number;
+    requestedBy: string;
+    at: string;
+  };
   /** Set when the client approved through their approval link. */
   clientApprovedAt?: string;
   discountCentavos: number;
@@ -201,6 +244,8 @@ export type Booking = {
   assignedAgentId: string;
   notes: string[];
   createdAt: string;
+  /** Commission the owner set by hand for this booking (else the brackets apply). */
+  commissionCentavos?: number;
 };
 export type Payment = {
   id: string;
@@ -239,6 +284,10 @@ export type DemoData = {
   agents: Agent[];
   cashAdvances: CashAdvance[];
   paydays: Payday[];
+  pricing: PricingRules;
+  commissionBrackets: CommissionBracket[];
+  /** Sales logged before TravelOS, so the Money page has history. */
+  salesLog: PastSale[];
   customers: Customer[];
   leads: Lead[];
   packages: Package[];

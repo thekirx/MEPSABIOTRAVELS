@@ -15,25 +15,27 @@ import { Block, BigNumber, Sheet } from "@/components/blocks";
 import { Modal, Field, notify } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import Link from "next/link";
+import { sortBrackets } from "@/domain/pricing";
+import type { CommissionBracket } from "@/domain/types";
 
-const toRecord = (p: ReturnType<typeof payslip>): PayslipRecord => {
+export const toRecord = (p: ReturnType<typeof payslip>): PayslipRecord => {
   const { agent, period: _period, ...rest } = p;
   void _period;
   return { agentId: agent.id, ...rest };
 };
 
-function Payslip({
+export function Payslip({
   slip,
   name,
-  role,
-  pct,
   period,
+  onCommission,
 }: {
   slip: PayslipRecord;
   name: string;
-  role: string;
-  pct: number;
   period: PayPeriod;
+  /** Owner only, before payday is approved: change one booking's commission. */
+  onCommission?: (bookingId: string, centavos: number | undefined) => void;
 }) {
   const row = (label: React.ReactNode, value: number) => (
     <div className="row">
@@ -46,9 +48,7 @@ function Payslip({
       <div className="pay-head">
         <div>
           <p className="eyebrow-sm">Payday · {period.label}</p>
-          <b className="pay-title">
-            {name} · {role}
-          </b>
+          <b className="pay-title">{name}</b>
         </div>
       </div>
       <div className="slip">
@@ -57,16 +57,54 @@ function Payslip({
           {row("Base pay (half month)", slip.base)}
           {row(
             <>
-              Commission · {pct}% of{" "}
-              {money(slip.commissionBookings.reduce((s, b) => s + b.profit, 0))}{" "}
-              profit
+              Commission
               <small>
                 {slip.commissionBookings.length
-                  ? slip.commissionBookings.map((b) => b.ref).join(", ")
+                  ? `${slip.commissionBookings.length} ${slip.commissionBookings.length === 1 ? "booking" : "bookings"} closed, by booking price`
                   : "No bookings closed this payday"}
               </small>
             </>,
             slip.commission,
+          )}
+          {slip.commissionBookings.length > 0 && (
+            <div className="comm-lines" data-testid="commission-lines">
+              {slip.commissionBookings.map((b) => (
+                <div className="comm-line" key={b.id}>
+                  <span>
+                    {b.ref} · client pays {money(b.price).replace(".00", "")}
+                    {b.changedByOwner && (
+                      <span className="changed"> · set by owner</span>
+                    )}
+                  </span>
+                  {onCommission ? (
+                    <span>
+                      <Input
+                        aria-label={`Commission for ${b.ref}`}
+                        type="number"
+                        min="0"
+                        step="50"
+                        defaultValue={b.commission / 100}
+                        key={`${b.id}-${b.commission}`}
+                        onBlur={(e) => {
+                          const v = Math.round(Number(e.target.value) * 100);
+                          if (v !== b.commission) onCommission(b.id, v);
+                        }}
+                      />
+                      {b.changedByOwner && (
+                        <button
+                          className="linkish"
+                          onClick={() => onCommission(b.id, undefined)}
+                        >
+                          Use bracket
+                        </button>
+                      )}
+                    </span>
+                  ) : (
+                    <b>{money(b.commission)}</b>
+                  )}
+                </div>
+              ))}
+            </div>
           )}
           <div className="row tot">
             <span>Gross pay</span>
@@ -116,12 +154,14 @@ export function Salary() {
         <Block
           variant="white"
           title="Only the owner can see salaries"
-          tag={`Signed in as ${me.name} · ${me.role}`}
+          tag={`Signed in as ${me.name}`}
+          action={
+            <Link className="btn" href="/my-pay">
+              Open My pay
+            </Link>
+          }
         >
-          <p>
-            Switch to the owner in the account menu to see payroll. In the real
-            portal, staff will see only their own payslips here.
-          </p>
+          <p>Your own payslips and commission are on My pay.</p>
         </Block>
       </>
     );
@@ -129,7 +169,9 @@ export function Salary() {
   const staff = onPayroll(s.agents),
     approved = s.paydays.find((p) => p.period === period.key),
     live = staff.map((a) =>
-      toRecord(payslip(a, period, s.bookings, s.cashAdvances)),
+      toRecord(
+        payslip(a, period, s.bookings, s.cashAdvances, s.commissionBrackets),
+      ),
     ),
     slips = approved?.slips ?? live,
     total = (k: keyof PayslipRecord) =>
@@ -144,8 +186,8 @@ export function Salary() {
         <div>
           <h1>Salary</h1>
           <p>
-            Payday {period.label} · paid {payDate}. Commission comes from
-            bookings each person closed in this period.
+            Payday {period.label} · paid {payDate}. Commission depends on the
+            price of each booking a person closed in this period.
           </p>
         </div>
         <Button variant="outline" onClick={() => setAdvance(true)}>
@@ -222,7 +264,6 @@ export function Salary() {
                   <tr key={x.agentId} data-testid="payroll-row">
                     <td>
                       <b>{a.name}</b>
-                      <small className="block-sub">{a.role}</small>
                     </td>
                     <td>{money(x.base)}</td>
                     <td>{money(x.commission)}</td>
@@ -265,26 +306,18 @@ export function Salary() {
         <div className="pay-settings">
           {staff.map((a) => (
             <form
-              key={`${a.id}-${a.monthlyBaseCentavos}-${a.commissionPct}`}
+              key={`${a.id}-${a.monthlyBaseCentavos}`}
               className="pay-setting"
               onSubmit={(e) => {
                 e.preventDefault();
                 const d = new FormData(e.currentTarget);
                 notify(
-                  () =>
-                    s.updatePay(
-                      a.id,
-                      centavos(String(d.get("base"))),
-                      Number(d.get("pct")),
-                    ),
+                  () => s.updatePay(a.id, centavos(String(d.get("base")))),
                   `${a.name}'s pay updated`,
                 );
               }}
             >
-              <b>
-                {a.name}
-                <small className="block-sub">{a.role}</small>
-              </b>
+              <b>{a.name}</b>
               <Field label="Monthly base (PHP)">
                 <Input
                   name="base"
@@ -295,17 +328,7 @@ export function Salary() {
                   defaultValue={(a.monthlyBaseCentavos ?? 0) / 100}
                 />
               </Field>
-              <Field label="Commission (% of profit)">
-                <Input
-                  name="pct"
-                  aria-label={`${a.name} commission percent`}
-                  type="number"
-                  min="0"
-                  max="50"
-                  step="0.5"
-                  defaultValue={a.commissionPct ?? 0}
-                />
-              </Field>
+              <span />
               <Button type="submit" variant="outline">
                 Save
               </Button>
@@ -319,6 +342,8 @@ export function Salary() {
         </p>
       </Sheet>
 
+      <CommissionBrackets />
+
       <Modal
         open={!!openSlip}
         onOpenChange={(v) => !v && setOpen(null)}
@@ -331,17 +356,18 @@ export function Salary() {
           <Payslip
             slip={openSlip}
             name={agentOf(openSlip.agentId).name}
-            role={agentOf(openSlip.agentId).role}
-            pct={(() => {
-              const profit = openSlip.commissionBookings.reduce(
-                (n, b) => n + b.profit,
-                0,
-              );
-              return profit
-                ? Math.round((openSlip.commission / profit) * 1000) / 10
-                : (agentOf(openSlip.agentId).commissionPct ?? 0);
-            })()}
             period={period}
+            onCommission={
+              approved
+                ? undefined
+                : (id, v) =>
+                    notify(
+                      () => s.setBookingCommission(id, v),
+                      v === undefined
+                        ? "Back to the bracket amount"
+                        : "Commission changed for this booking",
+                    )
+            }
           />
         )}
       </Modal>
@@ -419,5 +445,110 @@ export function Salary() {
         </form>
       </Modal>
     </>
+  );
+}
+
+/** Owner sets commission by booking price. Applies to paydays not yet approved. */
+function CommissionBrackets() {
+  const s = useTravelStore();
+  const [rows, setRows] = useState(() =>
+    sortBrackets(s.commissionBrackets).map((b) => ({
+      upTo: b.upToCentavos === null ? "" : String(b.upToCentavos / 100),
+      amount: String(b.commissionCentavos / 100),
+    })),
+  );
+  const save = () =>
+    notify(() => {
+      const brackets: CommissionBracket[] = rows.map((r, i) => ({
+        upToCentavos: i === rows.length - 1 ? null : centavos(r.upTo),
+        commissionCentavos: centavos(r.amount),
+      }));
+      s.updateBrackets(brackets);
+    }, "Commission brackets saved");
+  return (
+    <Sheet
+      id="commission"
+      title="Commission by booking price"
+      note="The bigger the booking, the bigger the commission"
+    >
+      <div className="brackets" data-testid="brackets">
+        {rows.map((r, i) => {
+          const last = i === rows.length - 1,
+            from =
+              i === 0 ? "₱0" : `₱${Number(rows[i - 1].upTo).toLocaleString()}`;
+          return (
+            <div className="bracket" key={i}>
+              {last ? (
+                <Field label="Booking price">
+                  <Input readOnly value={`${from} and up`} />
+                </Field>
+              ) : (
+                <Field label={`From ${from}, under (PHP)`}>
+                  <Input
+                    aria-label={`Bracket ${i + 1} up to`}
+                    type="number"
+                    min="1"
+                    step="1000"
+                    value={r.upTo}
+                    onChange={(e) =>
+                      setRows(
+                        rows.map((x, j) =>
+                          j === i ? { ...x, upTo: e.target.value } : x,
+                        ),
+                      )
+                    }
+                  />
+                </Field>
+              )}
+              <Field label="Commission (PHP)">
+                <Input
+                  aria-label={`Bracket ${i + 1} commission`}
+                  type="number"
+                  min="0"
+                  step="50"
+                  value={r.amount}
+                  onChange={(e) =>
+                    setRows(
+                      rows.map((x, j) =>
+                        j === i ? { ...x, amount: e.target.value } : x,
+                      ),
+                    )
+                  }
+                />
+              </Field>
+              <Button
+                variant="outline"
+                aria-label={`Remove bracket ${i + 1}`}
+                disabled={rows.length < 2 || last}
+                onClick={() => setRows(rows.filter((_, j) => j !== i))}
+              >
+                Remove
+              </Button>
+            </div>
+          );
+        })}
+        <div className="dialog-actions">
+          <Button
+            variant="outline"
+            onClick={() => {
+              const prev = rows.at(-2)?.upTo;
+              const next = String((Number(prev) || 50000) + 100000);
+              setRows([
+                ...rows.slice(0, -1),
+                { upTo: next, amount: rows.at(-1)!.amount },
+                rows.at(-1)!,
+              ]);
+            }}
+          >
+            + Add bracket
+          </Button>
+          <Button onClick={save}>Save brackets</Button>
+        </div>
+      </div>
+      <p className="subtle-note">
+        Each booking&apos;s commission is filled in from these brackets. Open a
+        payslip to change a single booking before you approve payday.
+      </p>
+    </Sheet>
   );
 }

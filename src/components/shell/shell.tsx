@@ -32,6 +32,8 @@ const pageNames: Record<string, string> = {
   settings: "Settings",
   customers: "Customer",
   salary: "Salary",
+  money: "Money",
+  "my-pay": "My pay",
   approve: "Your quotation",
 };
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -88,9 +90,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, [path, s.settings.agencyName, s.hydrated]);
   const me = s.agents.find((a) => a.id === s.currentAgentId) ?? s.agents[0],
     can = permissions(me?.role);
-  const links = can.canSeeSalary
-    ? [...nav, ["/salary", "Salary"] as const]
-    : nav;
+  const links = can.isOwner
+    ? [...nav, ["/money", "Money"] as const, ["/salary", "Salary"] as const]
+    : [...nav, ["/my-pay", "My pay"] as const];
+  // Client demo front door: a full-screen welcome, no app bar.
+  if (path === "/")
+    return (
+      <>
+        {children}
+        <Toaster position="bottom-center" />
+      </>
+    );
   if (path.startsWith("/approve"))
     return (
       <div className="client-shell">

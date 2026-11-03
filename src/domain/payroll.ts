@@ -6,8 +6,14 @@ import {
   setDate,
   startOfMonth,
 } from "date-fns";
-import type { Agent, Booking, CashAdvance } from "./types";
-import { quoteTotals } from "./quote";
+import type {
+  Agent,
+  Booking,
+  CashAdvance,
+  CommissionBracket,
+  CommissionLine,
+} from "./types";
+import { bookingCommission } from "./pricing";
 
 /**
  * Demo payroll for Philippine semi-monthly paydays (15th and end of month).
@@ -88,7 +94,7 @@ export type Payslip = {
   period: PayPeriod;
   base: number;
   commission: number;
-  commissionBookings: { id: string; ref: string; profit: number }[];
+  commissionBookings: CommissionLine[];
   gross: number;
   sss: number;
   philhealth: number;
@@ -104,6 +110,7 @@ export function payslip(
   period: PayPeriod,
   bookings: Booking[],
   advances: CashAdvance[],
+  brackets: CommissionBracket[],
 ): Payslip {
   const monthly = agent.monthlyBaseCentavos ?? 0;
   const base = Math.round(monthly / 2);
@@ -114,13 +121,13 @@ export function payslip(
       b.createdAt >= period.start &&
       b.createdAt <= period.end,
   );
+  // Commission depends on each booking's whole price (owner's brackets).
   const commissionBookings = closed.map((b) => ({
     id: b.id,
     ref: b.ref,
-    profit: quoteTotals(b.quotationSnapshot).grossProfit,
+    ...bookingCommission(b, brackets),
   }));
-  const profit = commissionBookings.reduce((sum, b) => sum + b.profit, 0);
-  const commission = Math.round((profit * (agent.commissionPct ?? 0)) / 100);
+  const commission = commissionBookings.reduce((n, b) => n + b.commission, 0);
   const gross = base + commission;
   const c = monthlyContributions(monthly);
   const sss = Math.round(c.sss / 2),
@@ -131,6 +138,7 @@ export function payslip(
     .filter(
       (a) =>
         a.agentId === agent.id &&
+        a.status !== "Requested" &&
         a.date >= period.start &&
         a.date <= period.end,
     )

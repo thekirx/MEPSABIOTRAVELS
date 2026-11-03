@@ -1,5 +1,19 @@
-import { addDays, addMonths, format, startOfDay } from "date-fns";
-import type { DemoData, Quotation, Booking } from "@/domain/types";
+import {
+  addDays,
+  addMonths,
+  format,
+  getDaysInMonth,
+  startOfDay,
+  startOfMonth,
+} from "date-fns";
+import type {
+  DemoData,
+  Quotation,
+  Booking,
+  PastSale,
+  CommissionBracket,
+  PricingRules,
+} from "@/domain/types";
 import { leadStages, sources } from "@/domain/types";
 import { schemaVersion } from "@/store/migrate";
 import { quoteTotals, insuranceLine } from "@/domain/quote";
@@ -12,18 +26,84 @@ export const checklistItems = [
   "Travel itinerary",
   "Proof of accommodation",
 ];
-/** Illustrative monthly pay and commission rules for the demo staff. */
-export const demoPayRules: Record<
-  string,
-  { monthlyBaseCentavos: number; commissionPct: number }
-> = {
-  a2: { monthlyBaseCentavos: 2200000, commissionPct: 5 },
-  a3: { monthlyBaseCentavos: 2000000, commissionPct: 5 },
-  a4: { monthlyBaseCentavos: 2000000, commissionPct: 0 },
-  a5: { monthlyBaseCentavos: 1800000, commissionPct: 0 },
+/** Illustrative monthly base pay for the demo staff. */
+export const demoPayRules: Record<string, { monthlyBaseCentavos: number }> = {
+  a2: { monthlyBaseCentavos: 2200000 },
+  a3: { monthlyBaseCentavos: 2000000 },
+  a4: { monthlyBaseCentavos: 2000000 },
+  a5: { monthlyBaseCentavos: 1800000 },
 };
 const demoPay = (list: DemoData["agents"]) =>
   list.map((a) => ({ ...a, ...demoPayRules[a.id] }));
+/** Starting markup rules (illustrative; the owner changes them in Settings). */
+export const demoPricing: PricingRules = {
+  defaultMarkupPerPaxCentavos: 150000,
+  minMarkupPerPaxCentavos: 100000,
+};
+/** Starting commission brackets by booking price (illustrative). */
+export const demoBrackets: CommissionBracket[] = [
+  { upToCentavos: 5000000, commissionCentavos: 50000 },
+  { upToCentavos: 15000000, commissionCentavos: 150000 },
+  { upToCentavos: 30000000, commissionCentavos: 300000 },
+  { upToCentavos: null, commissionCentavos: 500000 },
+];
+/** Small repeatable random numbers, so the demo history is the same every time. */
+function randomFrom(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/**
+ * Two years of past sales, as if imported from the agency's Google Sheets
+ * log. Busy in summer (Mar–May) and December, and growing year on year.
+ */
+export function demoSalesLog(today: Date, names: string[]): PastSale[] {
+  const rand = randomFrom(20261104),
+    pick = <T>(list: T[]) => list[Math.floor(rand() * list.length)];
+  const places: [string, number][] = [
+    ["Japan", 55000],
+    ["South Korea", 42000],
+    ["Hong Kong", 28000],
+    ["Singapore", 31000],
+    ["El Nido, Palawan", 22000],
+    ["Boracay", 18000],
+  ];
+  const season = [1, 0.85, 1.3, 1.5, 1.35, 1, 0.8, 0.8, 0.9, 1, 1.1, 1.5];
+  const out: PastSale[] = [];
+  for (let back = 24; back >= 0; back--) {
+    const first = startOfMonth(addMonths(today, -back)),
+      lastDay = back === 0 ? today.getDate() - 1 : getDaysInMonth(first),
+      growth = 1 - back * 0.012,
+      // This month: only the days that have passed, at the same pace.
+      share = back === 0 ? lastDay / getDaysInMonth(first) : 1,
+      count = Math.round(
+        (9 + rand() * 3) * season[first.getMonth()] * growth * share,
+      );
+    for (let i = 0; i < count && lastDay > 0; i++) {
+      const [destination, perPax] = pick(places),
+        pax = 2 + Math.floor(rand() * 5),
+        price = Math.round((perPax * (0.85 + rand() * 0.3)) / 100) * 100,
+        markup = 1000 + Math.floor(rand() * 11) * 250;
+      out.push({
+        id: `log${out.length + 1}`,
+        date: format(
+          addDays(first, Math.floor(rand() * lastDay)),
+          "yyyy-MM-dd",
+        ),
+        customerName: pick(names),
+        destination,
+        agentId: pick(["a2", "a2", "a3", "a3", "a4", "a5"]),
+        paxCount: pax,
+        salesCentavos: (price + markup) * pax * 100,
+        profitCentavos: markup * pax * 100,
+      });
+    }
+  }
+  return out;
+}
 export function buildSeed(today = new Date()): DemoData {
   const day = startOfDay(today);
   const date = (offset: number) => format(addDays(day, offset), "yyyy-MM-dd");
@@ -56,10 +136,10 @@ export function buildSeed(today = new Date()): DemoData {
   const agents: DemoData["agents"] = [
     { id: "a1", name: "Isabel Santos", initials: "IS", role: "Owner" },
     ...demoPay([
-      { id: "a2", name: "Katrina Ramos", initials: "KR", role: "Sales" },
-      { id: "a3", name: "Nico Flores", initials: "NF", role: "Sales" },
-      { id: "a4", name: "Luis Tan", initials: "LT", role: "Ticketing" },
-      { id: "a5", name: "Mara Cruz", initials: "MC", role: "Visa" },
+      { id: "a2", name: "Katrina Ramos", initials: "KR", role: "Staff" },
+      { id: "a3", name: "Nico Flores", initials: "NF", role: "Staff" },
+      { id: "a4", name: "Luis Tan", initials: "LT", role: "Staff" },
+      { id: "a5", name: "Mara Cruz", initials: "MC", role: "Staff" },
     ]),
   ];
   const destinations = [
@@ -122,6 +202,9 @@ export function buildSeed(today = new Date()): DemoData {
     city: ["Quezon City", "Makati", "Pasig", "Cebu City"][i % 4],
     source: sources[i % sources.length],
     createdAt: date(-60 + i),
+    // The owner's own rates: Andrea's family trip, and a loyal repeat client.
+    ...(i === 0 && { markupPerPaxCentavos: 350000 }),
+    ...(i === 2 && { markupPerPaxCentavos: 80000 }),
   }));
   const leads = names.slice(0, 18).map((_, i) => ({
     id: `l${i + 1}`,
@@ -305,6 +388,32 @@ export function buildSeed(today = new Date()): DemoData {
       };
     },
   );
+  // Katrina wants a low markup to win a price-shopping client: owner must OK it.
+  const waiting: Quotation = {
+    ...structuredClone(quotations[4]),
+    id: "q9",
+    ref: "HTT-Q-2026-0150",
+    leadId: "l9",
+    customerId: "c9",
+    packageId: "pkg3",
+    paxCount: 3,
+    status: "Draft",
+    assignedAgentId: "a2",
+    markupPerPaxCentavos: 50000,
+    markupApproval: {
+      status: "Waiting",
+      amountCentavos: 50000,
+      requestedBy: "a2",
+      at: `${date(0)}T09:20:00`,
+    },
+    validUntil: date(5),
+    createdAt: date(-1),
+    lines: quotations[4].lines.map((l) => ({
+      ...l,
+      id: l.id.replace("ql4", "ql9"),
+    })),
+    itineraryDays: packages[2].itineraryDays,
+  };
   return {
     schemaVersion,
     settings: { agencyName: "MEP Sabio Travel", logoText: "MEP" },
@@ -316,14 +425,26 @@ export function buildSeed(today = new Date()): DemoData {
         amountCentavos: 100000,
         date: date(0),
         note: "Cash advance (demo)",
+        status: "Approved",
+      },
+      {
+        id: "adv2",
+        agentId: "a4",
+        amountCentavos: 300000,
+        date: date(0),
+        note: "School fees for my daughter",
+        status: "Requested",
       },
     ],
     paydays: [],
+    pricing: { ...demoPricing },
+    commissionBrackets: demoBrackets.map((b) => ({ ...b })),
+    salesLog: demoSalesLog(today, names),
     agents,
     customers,
     leads,
     packages,
-    quotations,
+    quotations: [...quotations, waiting],
     bookings,
     payments,
     installments,

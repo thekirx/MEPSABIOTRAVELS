@@ -8,6 +8,7 @@ import { Field } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMe } from "@/store/use-me";
+import { quoteAgentId } from "@/store/selectors";
 type Props = {
   q: Quotation;
   locked: boolean;
@@ -125,8 +126,11 @@ export function QuoteTripSection({ q, locked, update }: Props) {
   );
 }
 export function QuoteServicesSection({ q, locked, update }: Props) {
-  const t = quoteTotals(q),
-    { canPrice, canSeeMargins } = useMe();
+  const s = useTravelStore(),
+    t = quoteTotals(q),
+    { owns } = useMe(),
+    canSeeMargins = owns(quoteAgentId(s, q)),
+    canPrice = canSeeMargins;
   const line = (id: string, patch: Partial<QuoteLine>) =>
     update({
       lines: q.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)),
@@ -138,7 +142,7 @@ export function QuoteServicesSection({ q, locked, update }: Props) {
       note={
         canSeeMargins
           ? "Costs and suppliers are staff only"
-          : "Costs are visible to Sales and the owner"
+          : "Costs are visible to this quote's staff member and the owner"
       }
       action={
         <Button

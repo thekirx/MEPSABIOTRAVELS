@@ -30,7 +30,8 @@ describe("peso markup and insurance", () => {
     const id = s.createQuotation("l2");
     const q = useTravelStore.getState().quotations.find((x) => x.id === id)!;
     expect(hasInsurance(q)).toBe(true);
-    expect(q.markupPerPaxCentavos).toBe(100000);
+    // Starts at the owner's usual markup.
+    expect(q.markupPerPaxCentavos).toBe(150000);
     expect(q.markupPct).toBeUndefined();
   });
   it("rejects negative or fractional peso markup", () => {
@@ -54,7 +55,7 @@ describe("saved data from the percentage version", () => {
     }
     const before = old.quotations.map((q) => quoteTotals(q).selling);
     const next = migrateSaved(old)!;
-    expect(next.schemaVersion).toBe(3);
+    expect(next.schemaVersion).toBe(4);
     next.quotations!.forEach((q, i) => {
       if (q.status === "Accepted") {
         // Locked prices keep their original percentage exactly.

@@ -6,8 +6,11 @@ import { useTravelStore } from "@/store";
 import { PageHeader, Field, Modal, notify } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useMe } from "@/store/use-me";
+import { PricingSettings } from "./pricing-settings";
 export function SettingsPage() {
-  const s = useTravelStore();
+  const s = useTravelStore(),
+    { canSetPricing } = useMe();
   const [reset, setReset] = useState(false);
   const [logoError, setLogoError] = useState("");
   return (
@@ -17,6 +20,7 @@ export function SettingsPage() {
         description="Make this workspace feel like your agency."
       />
       <div className="settings-layout">
+        {canSetPricing && <PricingSettings />}
         <section className="sheet">
           <div className="panel-header">
             <h2>Agency identity</h2>

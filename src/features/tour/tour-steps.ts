@@ -22,6 +22,12 @@ export const tourSteps: TourStep[] = [
     body: "Everyone starts here. TravelOS shows the few things that need doing today: late payments in red, tickets to issue, clients to call. One button per job.",
   },
   {
+    href: "/dashboard",
+    targets: [".approvals"],
+    title: "Needs your OK",
+    body: "Owner only. When staff want to quote below your minimum markup, or ask for a cash advance, it lands here. One tap to approve or decline.",
+  },
+  {
     href: "/inquiries",
     targets: [".g4", "main .hello"],
     title: "Everyone who asked about a trip",
@@ -37,7 +43,7 @@ export const tourSteps: TourStep[] = [
     href: "/quotations/view?id=q1",
     targets: [".ask", ".pays"],
     title: "Your markup, in pesos",
-    body: "Staff add a fixed amount per person on top of the cost. The client never sees your cost or markup, only the final price.",
+    body: "Each quote starts at your usual markup, or the customer's own rate if you set one. Staff can change it, but below your minimum it needs your OK. The client never sees your cost or markup.",
   },
   {
     href: "/quotations/view?id=q1",
@@ -85,16 +91,28 @@ export const tourSteps: TourStep[] = [
     href: "/dashboard",
     targets: [".me"],
     title: "Each person sees their own view",
-    body: "Staff sign in with their own account. Ticketing sees tickets, Visa sees visa papers, and only Sales and the owner see costs and profit. In this demo, switch people here.",
+    body: "There are two kinds of account. Staff see every job, but costs, markup and commission only on their own quotes. The owner also sees Money, Salary and the pricing rules. In this demo, switch people here.",
+  },
+  {
+    href: "/money",
+    targets: [".money-blocks", "main .block"],
+    title: "Money: how much you sold",
+    body: "Owner only. This month's sales up front, compared with last month at the same point. Pick any month to compare with, like the same month last year.",
+  },
+  {
+    href: "/money",
+    targets: ["#by-month"],
+    title: "Twelve months at a glance",
+    body: "Each month against the year before. Tap a bar to open that month and see sales by staff, destination and top customers.",
   },
   {
     href: "/salary",
     targets: [".salary-blocks", "main .block"],
     title: "Salary and commission",
-    body: "Owner only. TravelOS adds up base pay and commission from each person's bookings, takes off SSS, PhilHealth, Pag-IBIG and tax, and prepares payslips for you to approve.",
+    body: "Owner only. Commission follows the price of each booking, using brackets you set, and you can change any single one before approving. TravelOS takes off SSS, PhilHealth, Pag-IBIG and tax and prepares the payslips.",
   },
   {
-    title: "That's TravelOS",
-    body: "Everything you saw works in this demo. For your team we add personal logins, one shared online database, real emails and online payments. Ask us anything.",
+    title: "Now it's your turn",
+    body: "Everything you saw works in this demo, so click around. Switch to a staff member from the account menu to see their view. For your team we add personal logins, one shared online database, real emails and online payments.",
   },
 ];

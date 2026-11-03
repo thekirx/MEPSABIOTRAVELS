@@ -15,7 +15,8 @@ import { ServiceReferenceDialog } from "@/features/bookings/service-reference-di
 import { Modal } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { PaymentDialog } from "@/features/payments/payment-dialog";
-import { greeting, jobTypesFor } from "@/domain/roles";
+import { greeting } from "@/domain/roles";
+import { OwnerApprovals } from "./owner-approvals";
 import { TourInvite } from "@/features/tour/tour-invite";
 function Job({
   job,
@@ -100,7 +101,7 @@ function Job({
 export function Dashboard() {
   const s = useTravelStore(),
     me = s.agents.find((a) => a.id === s.currentAgentId) ?? s.agents[0],
-    jobs = homeJobs(s).filter((j) => jobTypesFor[me.role].includes(j.type));
+    jobs = homeJobs(s);
   const [ticket, setTicket] = useState<HomeJob | null>(null),
     [payment, setPayment] = useState<HomeJob | null>(null),
     [all, setAll] = useState(false),
@@ -115,10 +116,7 @@ export function Dashboard() {
           <p>
             {jobs.length
               ? `You have ${jobs.length} ${jobs.length === 1 ? "job" : "jobs"} today.`
-              : "All done for today. Nice work."}{" "}
-            {me.role !== "Owner" && (
-              <span className="role-note">Showing {me.role} jobs.</span>
-            )}
+              : "All done for today. Nice work."}
           </p>
         </div>
         <Link className="btn lime" href="/inquiries?new=1">
@@ -126,6 +124,7 @@ export function Dashboard() {
         </Link>
       </section>
       <TourInvite />
+      {me.role === "Owner" && <OwnerApprovals />}
       <section
         className="g3 home-jobs"
         aria-label="Today's jobs"

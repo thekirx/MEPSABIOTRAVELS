@@ -5,7 +5,8 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
 import { useTravelStore } from "@/store";
-import { destination } from "@/store/selectors";
+import { destination, quoteAgentId } from "@/store/selectors";
+import { needsOwnerOk } from "@/domain/pricing";
 import { destinationCity } from "@/domain/places";
 import {
   quoteTotals,
@@ -23,7 +24,7 @@ import { EmailApprovalDialog } from "./email-approval";
 import { useMe } from "@/store/use-me";
 export function QuotationBuilder() {
   const s = useTravelStore(),
-    { canPrice, canSeeMargins } = useMe(),
+    { owns } = useMe(),
     params = useSearchParams(),
     router = useRouter();
   const [confirm, setConfirm] = useState(false),
@@ -35,7 +36,13 @@ export function QuotationBuilder() {
     first = customer.name.split(" ")[0],
     t = quoteTotals(q),
     locked = q.status === "Accepted",
-    booking = s.bookings.find((b) => b.quotationId === q.id);
+    booking = s.bookings.find((b) => b.quotationId === q.id),
+    agentId = quoteAgentId(s, q),
+    agentFirst =
+      s.agents.find((a) => a.id === agentId)?.name.split(" ")[0] ?? "Staff",
+    canSeeMargins = owns(agentId),
+    canPrice = canSeeMargins,
+    waiting = needsOwnerOk(q, customer, s.pricing);
   const setMarkup = (v: number) =>
     notify(
       () => s.updateQuotation(q.id, { markupPerPaxCentavos: v }),
@@ -86,9 +93,7 @@ export function QuotationBuilder() {
               <p>
                 {locked
                   ? "This quote was accepted, so the price is locked."
-                  : !canPrice
-                    ? "Only Sales and the owner can change the price."
-                    : `The trip costs us ${money(t.netCost)}. Add a fixed amount per person. ${first} never sees this.`}
+                  : `The trip costs us ${money(t.netCost)}. Add a fixed amount per person. ${first} never sees this.`}
               </p>
               <MarkupPicker
                 q={q}
@@ -104,10 +109,11 @@ export function QuotationBuilder() {
             <Block
               variant="white"
               className="staff-only"
-              title="Price set by Sales"
+              title={`Price set by ${agentFirst}`}
             >
               <p>
-                Only Sales and the owner can see costs and change the price.
+                This is {agentFirst}&apos;s quote. Only {agentFirst} and the
+                owner see its costs and markup.
               </p>
             </Block>
           )}
@@ -178,7 +184,7 @@ export function QuotationBuilder() {
               ) : (
                 <Button
                   aria-label="Accept & convert to booking"
-                  disabled={!q.lines.length || t.selling <= 0}
+                  disabled={!q.lines.length || t.selling <= 0 || waiting}
                   onClick={() => setConfirm(true)}
                 >
                   Yes, book it
@@ -201,7 +207,10 @@ export function QuotationBuilder() {
               Save
             </Button>
             <Button
-              disabled={locked || t.selling <= 0}
+              disabled={locked || t.selling <= 0 || waiting}
+              title={
+                waiting ? "Waiting for the owner's OK on the markup" : undefined
+              }
               onClick={() => setEmail(true)}
             >
               Email {first} for approval

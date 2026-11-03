@@ -32,7 +32,7 @@ export function TourInvite() {
         minutes.
       </p>
       <div>
-        <button type="button" className="btn lime" onClick={start}>
+        <button type="button" className="btn lime" onClick={() => start()}>
           Take the tour
         </button>
         <button

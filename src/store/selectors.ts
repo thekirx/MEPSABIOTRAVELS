@@ -1,7 +1,7 @@
 import { allocatedInstallments } from "./payment-selectors";
 import { dueLabel } from "@/domain/dates";
 import { money as moneyForStep } from "@/domain/money";
-import type { DemoData, Booking } from "@/domain/types";
+import type { DemoData, Booking, Quotation } from "@/domain/types";
 import { leadStages, visaStages } from "@/domain/types";
 import { bookingFinancials } from "@/domain/payments";
 import { quoteTotals } from "@/domain/quote";
@@ -400,3 +400,9 @@ export function tripSteps(s: DemoData, b: Booking): TripStep[] {
   }
   return steps;
 }
+/** Who a quote belongs to: its own agent, else the inquiry's. */
+export const quoteAgentId = (
+  s: Pick<DemoData, "leads">,
+  q: Pick<Quotation, "assignedAgentId" | "leadId">,
+) =>
+  q.assignedAgentId ?? s.leads.find((l) => l.id === q.leadId)?.assignedAgentId;
