@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEP website — four directions</title>
+<title>MEP website — directions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
@@ -48,16 +48,17 @@
 <body>
 <header><div class="wrap">
   <img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel">
-  <div><h1>MEP website: four directions</h1><p>Same content, same quote form and the same link into TravelOS. They differ in what comes first, layout, colour and type. Click any preview to open it full size, then try a trip and the form at phone width.</p></div>
+  <div><h1>MEP website: round 2, bold and energetic</h1><p>Three new directions, each built on one idea rather than a recoloured template. Same content, quote form and link into TravelOS. Photos are toned or cropped until MEP sends clean originals. Click a preview to open it, then try a trip and the form.</p></div>
 </div></header>
 
 <main class="wrap">
   <div class="rec">
-    <span class="badge">A</span>
-    <div><h2>Recommended: A · Postcard, with B's phone quote bar</h2>
-    <p>MEP sells trips people dream about, and its best asset is ten years of real group photos. Postcard leads with those photos and keeps the quote one tap away. On phones, B's floating "Get a free quote" bar would make the form reachable from anywhere on the page. Mixing is fine: tell me the parts you like.</p></div>
+    <span class="badge">E</span>
+    <div><h2>Recommended: E · Boarding Pass</h2>
+    <p>It's the most "MEP": a travel agency's whole job is getting you a ticket, and the ticket idea runs through everything (trip cards, services as gates, the quote form as check-in). It looks strong with today's weak photos, and the destination codes give each trip a memorable tag. F is the most fun; G is the most striking but leans hardest on photos.</p></div>
   </div>
   <div id="dirs"></div>
+  <details style="margin:8px 0 24px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">Round 1 (looked too generic)</summary><div id="round1"></div></details>
 
   <section class="more">
     <div class="box">
@@ -96,12 +97,17 @@
 <script src="data.js"></script>
 <script>
   const dirs = [
+    ["E", "Boarding Pass", "e-boarding-pass.html", "Every trip is a ticket: MNL → ENI codes, perforated stubs, a live boarding pass in the hero you can switch between destinations. Lime, charcoal and a red accent.", "Making MEP memorable and different from every other agency site.", "The ticket theme has to stay disciplined, or it turns gimmicky.", true],
+    ["F", "Island Hop", "f-island-hop.html", "Each destination owns a bold colour. Scrolling is hopping island to island, with photos toned into round portholes, stickers and a playful Taglish voice.", "Barkadas and young travellers coming from Facebook and TikTok.", "Loud and casual; corporate and visa clients may want calmer."],
+    ["G", "Travel Poster", "g-poster.html", "Every destination is a printed poster: the place name huge, with the photo showing through the letters. Hard lines, Anton type, cream, black and red.", "A striking, editorial brand that stands out on a big screen.", "Needs great photos to fill the letters; for now they're cropped hard."],
+  ];
+  const round1 = [
     ["A", "Postcard", "a-postcard.html", "Photo-led and airy. A full-screen MEP group photo, then trips as a magazine grid of postcards with filters.", "Families and barkadas browsing for their next trip.", "Needs good photos to shine. The poster-style destination images show their captions.", true],
     ["B", "Quick Quote", "b-quick-quote.html", "The quote form is the hero. Clean white, system font, trips in a swipeable row, services as a tidy list.", "People who already know they want a quote, mostly on phones.", "Less inspiring for someone just browsing. Looks more like an app than a travel brand."],
     ["C", "Charcoal & Lime", "c-charcoal.html", "Dark, in the logo's own colours, with big condensed type. Trips as a numbered list, like a departures board.", "A bold, consistent brand with TravelOS. Strong for social-media visitors.", "Dark pages feel less sunny for beach trips, and long reading is harder."],
     ["D", "Front Desk", "d-front-desk.html", "Trust first: phone and office on top, nine services before trips, visa steps explained, a calmer serif look.", "Corporate, MICE and visa clients who want a reliable agency.", "Busier page. Trips feel secondary, which may undersell the packages."],
   ];
-  document.getElementById("dirs").innerHTML = dirs.map(([l, n, f, idea, who, trade, pick]) => `
+  const card = (pickAll) => ([l, n, f, idea, who, trade, pick]) => `
     <article class="dir ${pick ? "pick" : ""}"><div class="dir-in">
       <div><span class="letter">Direction ${l}${pick ? " · recommended" : ""}</span><h3>${n}</h3>
         <dl><div><dt>Idea</dt><dd>${idea}</dd></div><div><dt>Best for</dt><dd>${who}</dd></div><div><dt>Trade-off</dt><dd>${trade}</dd></div></dl>
@@ -109,7 +115,9 @@
       <div class="shots">
         <a href="${f}" target="_blank" aria-label="Open ${n} on a computer"><div class="frame desk"><iframe src="${f}" title="${n} desktop preview" loading="lazy" tabindex="-1"></iframe></div><div class="cap">Computer, 1280px</div></a>
         <a href="${f}" target="_blank" aria-label="Open ${n} on a phone"><div class="frame phone"><iframe src="${f}" title="${n} phone preview" loading="lazy" tabindex="-1"></iframe></div><div class="cap">Phone, 390px</div></a>
-      </div></div></article>`).join("");
+      </div></div></article>`;
+  document.getElementById("dirs").innerHTML = dirs.map(card()).join("");
+  document.getElementById("round1").innerHTML = round1.map((d) => card()([...d.slice(0, 6), false])).join("");
   const fit = () => document.querySelectorAll(".frame").forEach((fr) => { const ifr = fr.querySelector("iframe"); ifr.style.transform = `scale(${fr.clientWidth / parseFloat(getComputedStyle(ifr).width)})`; });
   new ResizeObserver(fit).observe(document.body); addEventListener("load", fit);
 </script>
