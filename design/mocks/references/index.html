@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEP website — real sites to react to</title>
+<style>
+  :root { --ink:#1b1c1f; --muted:#62656c; --line:#e3e1db; --bg:#f6f5f1; --char:#292b2f; --lime:#c8e63c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--char); color: #fff; padding: 28px 0; }
+  .wrap { width: min(1280px, calc(100% - 40px)); margin-inline: auto; }
+  header .wrap { display: flex; gap: 24px; align-items: center; }
+  header img { height: 48px; width: auto; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: -0.02em; text-wrap: balance; }
+  header p { margin: 0; color: #c3c5ca; max-width: 70ch; }
+  .how { margin: 24px auto 8px; padding: 16px 20px; background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); }
+  .how b { font-weight: 650; }
+  article { background: #fff; border-radius: 18px; margin: 18px auto; padding: 20px; box-shadow: 0 0 0 1px var(--line), 0 6px 20px oklch(0 0 0 / .04); border: 1px solid transparent; }
+  .top { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; flex-wrap: wrap; margin-bottom: 14px; }
+  .top h2 { margin: 0; font-size: 1.35rem; letter-spacing: -0.015em; }
+  .top h2 span { color: var(--muted); font-weight: 500; font-size: 1rem; margin-left: 8px; }
+  .top a { color: var(--muted); font-size: .9375rem; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr 180px; gap: 12px; align-items: start; }
+  .shots figure { margin: 0; }
+  .shots img { display: block; width: 100%; height: auto; border-radius: 10px; outline: 1px solid oklch(0 0 0 / .1); outline-offset: -1px; cursor: zoom-in; }
+  .shots figcaption { font-size: .8125rem; color: var(--muted); margin-top: 4px; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-top: 16px; }
+  .notes h3 { margin: 0 0 4px; font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .notes p, .notes ul { margin: 0; } .notes ul { padding-left: 18px; }
+  .vote { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .vote button { font: inherit; padding: 8px 14px; border-radius: 999px; border: 0; background: #efeee9; color: var(--ink); cursor: pointer; transition: transform 140ms cubic-bezier(.23,1,.32,1), background-color 140ms ease; -webkit-tap-highlight-color: transparent; }
+  .vote button:active { transform: scale(.97); }
+  .vote button[aria-pressed="true"][data-v="love"] { background: var(--lime); }
+  .vote button[aria-pressed="true"][data-v="some"] { background: #ffe08a; }
+  .vote button[aria-pressed="true"][data-v="no"] { background: #f3c1bd; }
+  .vote input { flex: 1 1 260px; font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid #cfccc3; }
+  .bar { position: sticky; bottom: 0; background: oklch(1 0 0 / .85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 -1px 0 var(--line); padding: 12px 0; margin-top: 24px; }
+  .bar .wrap { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .bar button { font: 600 1rem system-ui; padding: 12px 20px; border-radius: 999px; border: 0; background: var(--char); color: var(--lime); cursor: pointer; transition: transform 140ms cubic-bezier(.23,1,.32,1); }
+  .bar button:active { transform: scale(.97); }
+  .bar span { color: var(--muted); }
+  dialog { border: 0; border-radius: 14px; padding: 0; max-width: min(1440px, 96vw); background: #111; overscroll-behavior: contain; }
+  dialog img { display: block; max-width: 96vw; max-height: 92vh; }
+  dialog::backdrop { background: oklch(0 0 0 / .7); }
+  @media (hover: hover) { .vote button:hover { background: #e5e3dc; } }
+  @media (max-width: 860px) { .shots { grid-template-columns: 1fr 1fr; } .shots figure:nth-child(2) { display: none; } .notes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <img src="../website/mep-logo-horizontal.png" alt="MEP Sabio Travel">
+  <div><h1>Real travel sites to react to</h1>
+  <p>Ten live websites from travel companies, captured 17 Dec 2026. Mostly group-tour brands with energy, plus one Philippine agency for comparison. React to the look; ignore their content. Some sites play a video behind the headline; those videos didn't load in the screenshots, so open the live site to see them.</p></div>
+</div></header>
+
+<main class="wrap">
+  <div class="how"><b>How to use this:</b> click any screenshot to see it big. For each site pick <b>Love it</b>, <b>Some of it</b> or <b>Not for us</b>, and add a few words if something specific grabs you (“the giant headline”, “the colours”). Then press <b>Copy my picks</b> at the bottom and paste it into the chat.</div>
+  <div id="list"></div>
+</main>
+<div class="bar"><div class="wrap"><span id="count">0 of 10 rated</span><button id="copy" type="button">Copy my picks</button></div></div>
+<dialog id="zoom"><img alt=""></dialog>
+
+<script>
+  const sites = [
+    ["intrepid", "Intrepid Travel", "Australia · small-group tours worldwide", "https://www.intrepidtravel.com/",
+      "Clean and white. A search bar comes first, then a big rounded photo slider with one red button. A Trustpilot rating sits right under it.",
+      ["Search and trust before anything else", "One accent colour used only for actions", "Calm enough for families and companies"],
+      "Safe and corporate. On its own it could feel like any big booking site."],
+    ["contiki", "Contiki", "Global · trips for 18–35s", "https://www.contiki.com/",
+      "Full-screen beach footage with an enormous serif headline (“Go wander”) laid over it, and a single orange accent.",
+      ["Huge, confident type as the main design element", "One bright accent colour", "Feels young without being cartoonish"],
+      "Only works with great video or photos behind the type."],
+    ["flashpack", "Flash Pack", "UK · group trips for solo travellers 30–65", "https://www.flashpack.com/",
+      "Real people laughing on a boat, an elegant serif headline, and a live “207,249 friends made so far” counter with four short proof points.",
+      ["Real group photos of real customers as the hero", "Social proof as a number, not a slogan", "Premium but warm"],
+      "Depends on a library of good customer photos."],
+    ["onelife", "One Life Adventures", "Ireland · group tours, incl. the Philippines", "https://www.onelifeadventures.com/",
+      "Teal bar, video hero, a big review badge and photo cards of trips. Sells Philippine island-hopping to young Europeans.",
+      ["Review score front and centre", "Trip cards that lead with the photo", "Social icons and WhatsApp in the header"],
+      "Gets busy; lots of competing elements."],
+    ["trutravels", "TruTravels", "UK · backpacker group trips in Asia", "https://www.trutravels.com/",
+      "Deep navy with hot pink. Giant all-caps headlines that rotate by destination (“Vietnam is calling”), a handwritten subline and one pink button. Trip cards show price tags in pink circles.",
+      ["A bold two-colour palette you remember", "Big, short headline with lots of space around it", "Energetic but still tidy"],
+      "Can feel like a party brand; may not suit corporate clients."],
+    ["muchbetter", "Much Better Adventures", "UK · adventure trips", "https://www.muchbetteradventures.com/",
+      "Dark green and photo-led. Right under the hero, tabs let you browse by destination, activity or collection, with a strip of photo tiles.",
+      ["Browse by region or activity straight away", "Photo tiles with short labels", "A seasonal banner for the current promotion"],
+      "Outdoorsy look; the dark tones feel serious."],
+    ["gadventures", "G Adventures", "Canada · small-group tours", "https://www.gadventures.com/",
+      "A floating purple pill-shaped menu, a heavy rounded headline (“Travel your heart out”) and a where/when search over a warm photo of real people.",
+      ["One signature colour (purple) used everywhere", "Floating rounded menu bar", "Warm, human photos rather than scenery"],
+      "The search box assumes a big online catalogue."],
+    ["under30", "Under30Experiences", "USA · group trips for 21–35s", "https://www.under30experiences.com/",
+      "Condensed all-caps headline over a group photo, pink buttons for “Trip calendar” and “Last-minute seats”, and it says exactly who it is for.",
+      ["States plainly who the trips are for", "A departure calendar and last-minute seats", "Announcement bar for the mailing list"],
+      "Looks closer to a template than the others."],
+    ["topdeck", "Topdeck", "Global · trips for 18–30s", "https://www.topdeck.travel/",
+      "Bright yellow and black. A short, punchy headline (“Euro summer 2027, sorted”), a where/when search, a rating bar, then “Leaving soon, on sale now” cards with dates and prices.",
+      ["One loud brand colour carrying the whole page", "Departure dates and prices visible on every card", "Short, human headlines"],
+      "Very sales-heavy; lots of discount badges."],
+    ["lindela", "Lindela Travel & Tours", "Philippines · travel agency", "https://lindelatravel.com/",
+      "A Philippine agency. Dark, with a yellow “Inquire now” button and a three-choice starter (Tour package, Visa assistance, Airline ticket). IATA and Tourism Promotions Board badges shown.",
+      ["A “What are you looking for?” starter that maps to services", "Accreditation badges (IATA, TPB) up front", "Inquiry-first, not booking-first, like MEP"],
+      "Mostly empty when the background video doesn't load."],
+  ];
+  const picks = JSON.parse(localStorage.getItem("mep-ref-picks") || "{}");
+  const save = () => { localStorage.setItem("mep-ref-picks", JSON.stringify(picks)); document.getElementById("count").textContent = `${Object.values(picks).filter((p) => p.v).length} of ${sites.length} rated`; };
+  document.getElementById("list").innerHTML = sites.map(([id, name, kind, url, look, take, risk], i) => `
+    <article data-id="${id}">
+      <div class="top"><h2>${i + 1}. ${name}<span>${kind}</span></h2><a href="${url}" target="_blank" rel="noopener">Open the live site ↗</a></div>
+      <div class="shots">
+        <figure><img src="shots/${id}-d.jpg" alt="${name} homepage, first screen" loading="lazy"><figcaption>Computer, first screen</figcaption></figure>
+        <figure><img src="shots/${id}-d2.jpg" alt="${name} homepage, scrolled" loading="lazy"><figcaption>Computer, scrolled down</figcaption></figure>
+        <figure><img src="shots/${id}-m.jpg" alt="${name} on a phone" loading="lazy"><figcaption>Phone</figcaption></figure>
+      </div>
+      <div class="notes"><div><h3>What it looks like</h3><p>${look}</p></div><div><h3>Worth borrowing</h3><ul>${take.map((t) => `<li>${t}</li>`).join("")}</ul></div><div><h3>Watch out</h3><p>${risk}</p></div></div>
+      <div class="vote">
+        <button type="button" data-v="love">Love it</button><button type="button" data-v="some">Some of it</button><button type="button" data-v="no">Not for us</button>
+        <input type="text" placeholder="What exactly? (optional)" aria-label="Notes on ${name}">
+      </div>
+    </article>`).join("");
+  document.querySelectorAll("article").forEach((a) => {
+    const id = a.dataset.id, p = (picks[id] ||= {});
+    const btns = a.querySelectorAll(".vote button"), input = a.querySelector("input");
+    const paint = () => btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === p.v)));
+    btns.forEach((b) => b.addEventListener("click", () => { p.v = p.v === b.dataset.v ? undefined : b.dataset.v; paint(); save(); }));
+    input.value = p.note || ""; input.addEventListener("input", () => { p.note = input.value; save(); });
+    paint();
+  });
+  save();
+  const zoom = document.getElementById("zoom");
+  document.addEventListener("click", (e) => { const img = e.target.closest(".shots img"); if (img) { zoom.querySelector("img").src = img.src; zoom.showModal(); } else if (e.target === zoom || e.target.closest("dialog")) zoom.close(); });
+  const label = { love: "Love it", some: "Some of it", no: "Not for us" };
+  document.getElementById("copy").addEventListener("click", async (e) => {
+    const lines = sites.filter(([id]) => picks[id]?.v || picks[id]?.note).map(([id, name]) => `- ${name}: ${label[picks[id].v] || "no rating"}${picks[id].note ? " — " + picks[id].note : ""}`);
+    const text = lines.length ? "My picks:\n" + lines.join("\n") : "No picks yet";
+    try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied, paste it in the chat"; } catch { prompt("Copy this:", text); }
+    setTimeout(() => (e.target.textContent = "Copy my picks"), 2400);
+  });
+</script>
+</body>
+</html>
