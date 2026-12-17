@@ -48,17 +48,18 @@
 <body>
 <header><div class="wrap">
   <img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel">
-  <div><h1>MEP website: round 2, bold and energetic</h1><p>Three new directions, each built on one idea rather than a recoloured template. Same content, quote form and link into TravelOS. Photos are toned or cropped until MEP sends clean originals. Click a preview to open it, then try a trip and the form.</p></div>
+  <div><h1>MEP website: round 3, from your picks</h1><p>One direction done properly instead of three quick ones. It follows the site you loved (Contiki: one huge, confident headline over a real photo, one accent colour) and avoids what you turned down (busy layouts, party colours, dark empty pages). Uses MEP's own group photos; the logo stays on charcoal as in TravelOS.</p></div>
 </div></header>
 
 <main class="wrap">
   <div class="rec">
-    <span class="badge">E</span>
-    <div><h2>Recommended: E · Boarding Pass</h2>
-    <p>It's the most "MEP": a travel agency's whole job is getting you a ticket, and the ticket idea runs through everything (trip cards, services as gates, the quote form as check-in). It looks strong with today's weak photos, and the destination codes give each trip a memorable tag. F is the most fun; G is the most striking but leans hardest on photos.</p></div>
+    <span class="badge">H</span>
+    <div><h2>H · Headline</h2>
+    <p>Big moments only where they matter: the hero, the groups band and the quote. Everything else is calm and easy to scan: trips with price and length, nine services, three steps, contact details next to the form. Destination photos are cropped to hide their printed captions until MEP sends clean originals. Click a trip to see the detail sheet and quote form.</p></div>
   </div>
   <div id="dirs"></div>
-  <details style="margin:8px 0 24px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">Round 1 (looked too generic)</summary><div id="round1"></div></details>
+  <details style="margin:8px 0 12px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">Round 2 (looked AI-made)</summary><div id="round2"></div></details>
+  <details style="margin:0 0 24px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">Round 1 (looked too generic)</summary><div id="round1"></div></details>
 
   <section class="more">
     <div class="box">
@@ -97,7 +98,10 @@
 <script src="data.js"></script>
 <script>
   const dirs = [
-    ["E", "Boarding Pass", "e-boarding-pass.html", "Every trip is a ticket: MNL → ENI codes, perforated stubs, a live boarding pass in the hero you can switch between destinations. Lime, charcoal and a red accent.", "Making MEP memorable and different from every other agency site.", "The ticket theme has to stay disciplined, or it turns gimmicky.", true],
+    ["H", "Headline", "h-headline.html", "One big serif headline over MEP's own group photo, then calm, well-spaced sections in charcoal, cream and lime.", "Families, barkadas and companies who want to trust the agency quickly.", "Needs a few great photos for the hero over time.", true],
+  ];
+  const round2 = [
+    ["E", "Boarding Pass", "e-boarding-pass.html", "Every trip is a ticket: MNL → ENI codes, perforated stubs, a live boarding pass in the hero you can switch between destinations. Lime, charcoal and a red accent.", "Making MEP memorable and different from every other agency site.", "The ticket theme has to stay disciplined, or it turns gimmicky.", false],
     ["F", "Island Hop", "f-island-hop.html", "Each destination owns a bold colour. Scrolling is hopping island to island, with photos toned into round portholes, stickers and a playful Taglish voice.", "Barkadas and young travellers coming from Facebook and TikTok.", "Loud and casual; corporate and visa clients may want calmer."],
     ["G", "Travel Poster", "g-poster.html", "Every destination is a printed poster: the place name huge, with the photo showing through the letters. Hard lines, Anton type, cream, black and red.", "A striking, editorial brand that stands out on a big screen.", "Needs great photos to fill the letters; for now they're cropped hard."],
   ];
@@ -117,6 +121,7 @@
         <a href="${f}" target="_blank" aria-label="Open ${n} on a phone"><div class="frame phone"><iframe src="${f}" title="${n} phone preview" loading="lazy" tabindex="-1"></iframe></div><div class="cap">Phone, 390px</div></a>
       </div></div></article>`;
   document.getElementById("dirs").innerHTML = dirs.map(card()).join("");
+  document.getElementById("round2").innerHTML = round2.map(card()).join("");
   document.getElementById("round1").innerHTML = round1.map((d) => card()([...d.slice(0, 6), false])).join("");
   const fit = () => document.querySelectorAll(".frame").forEach((fr) => { const ifr = fr.querySelector("iframe"); ifr.style.transform = `scale(${fr.clientWidth / parseFloat(getComputedStyle(ifr).width)})`; });
   new ResizeObserver(fit).observe(document.body); addEventListener("load", fit);
