@@ -1,0 +1,111 @@
+/* Shared craft rules for all directions (apple-design, emil-design-eng, better-ui).
+   Each direction sets the variables; this file holds behaviour and polish only. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --press: 0.97;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+[id] { scroll-margin-top: 96px; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.i { width: 1.25em; height: 1.25em; flex: none; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Press feedback on pointer-down, instant (apple §1, emil). Never on keyboard repeat. */
+.btn { white-space: nowrap; }
+.btn, .press { transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.btn:active, .press:active { transform: scale(var(--press)); }
+.btn[data-busy="1"] { opacity: 0.7; cursor: progress; }
+
+/* Content images: 1px pure-black outline inset 1px (better-ui). */
+.ph { position: relative; overflow: hidden; }
+.ph > img { width: 100%; height: 100%; object-fit: cover; }
+.ph::after { content: ""; position: absolute; inset: 0; border-radius: inherit; outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; pointer-events: none; }
+.dark .ph::after { outline-color: oklch(1 0 0 / 0.1); }
+
+/* Card lift only on hover-capable pointers (better-ui / emil). Short, ease. */
+.lift { transition: transform 200ms var(--ease-out), box-shadow 200ms ease; }
+.lift .ph > img { transition: transform 600ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { transform: translateY(-2px); }
+  .lift:hover .ph > img { transform: scale(1.03); }
+}
+.lift:active { transform: scale(var(--press)); }
+
+/* Focus is always visible. */
+:focus-visible { outline: 2px solid var(--focus, #2a6df4); outline-offset: 2px; }
+
+/* ---------- Trip sheet ----------
+   Desktop: centred modal, scale .96 → 1 + fade, 260ms ease-out in, 180ms out.
+   Phone: bottom sheet that rises from and returns to the bottom edge (same path),
+   drag-to-dismiss on the grabber. @starting-style for the enter, transitions so it can be interrupted. */
+dialog[data-sheet] {
+  padding: 0; border: 1px solid transparent; max-height: min(92vh, 860px); width: min(980px, calc(100vw - 48px));
+  overscroll-behavior: contain; overflow: hidden;
+  opacity: 1; transform: translateY(var(--drag, 0px)) scale(1);
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out), overlay 260ms allow-discrete, display 260ms allow-discrete;
+}
+dialog[data-sheet] .sheet-scroll { max-height: inherit; overflow: auto; overscroll-behavior: contain; }
+@starting-style { dialog[data-sheet][open] { opacity: 0; transform: scale(0.96); } }
+dialog[data-sheet][data-closing="1"] { opacity: 0; transform: scale(0.98); transition-duration: 180ms; }
+dialog[data-sheet]::backdrop { background: oklch(0.15 0 0 / 0.5); backdrop-filter: blur(4px); transition: opacity 260ms ease, overlay 260ms allow-discrete, display 260ms allow-discrete; }
+@starting-style { dialog[data-sheet][open]::backdrop { opacity: 0; } }
+dialog[data-sheet][data-closing="1"]::backdrop { opacity: 0; }
+dialog[data-sheet][data-dragging="1"] { transition: none; }
+.grabber { display: none; }
+
+@media (max-width: 720px) {
+  dialog[data-sheet] {
+    width: 100vw; max-width: 100vw; max-height: 94vh; margin: auto 0 0; border-radius: 22px 22px 0 0;
+    transition: transform 420ms var(--ease-drawer), overlay 420ms allow-discrete, display 420ms allow-discrete;
+  }
+  @starting-style { dialog[data-sheet][open] { opacity: 1; transform: translateY(100%); } }
+  dialog[data-sheet][data-closing="1"] { opacity: 1; transform: translateY(100%); transition-duration: 280ms; }
+  .grabber { display: grid; place-items: center; height: 28px; touch-action: none; cursor: grab; position: sticky; top: 0; z-index: 3; }
+  .grabber::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.3; }
+}
+
+/* Reduced motion: cross-fade only, no movement (apple §14, emil). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-property: opacity, background-color, color !important; }
+  dialog[data-sheet], dialog[data-sheet][data-closing="1"] { transform: none !important; }
+  @starting-style { dialog[data-sheet][open] { transform: none; } }
+  .lift:hover, .lift:hover .ph > img, .btn:active, .press:active { transform: none; }
+  .rise { animation: none !important; opacity: 1 !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-bar] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--bar-solid) !important; }
+}
+
+/* One entrance for the hero only, short non-uniform stagger (emil). */
+.rise { opacity: 0; transform: translateY(10px); animation: rise 520ms var(--ease-out) forwards; }
+.rise.d1 { animation-delay: 60ms; } .rise.d2 { animation-delay: 130ms; } .rise.d3 { animation-delay: 220ms; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+/* Form basics shared by all directions; colours come from each direction. */
+.field { display: grid; gap: 6px; }
+.field label { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; }
+.field input, .field select, .field textarea {
+  font: inherit; font-size: 1rem; padding: 12px 14px; border-radius: var(--r-input, 12px); width: 100%;
+  border: 1px solid var(--line-strong, #9a9a9a); background: var(--input-bg, #fff); color: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.field textarea { min-height: 88px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in oklch, var(--focus) 25%, transparent); }
+.field [aria-invalid="true"] { border-color: var(--error, #b42318); }
+.err { color: var(--error, #b42318); font-size: 0.8125rem; min-height: 0; }
+.err:empty { display: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+.note { font-size: 0.8125rem; opacity: 0.75; }
+
+/* MEP's destination photos are posters with a white frame and caption baked in.
+   Crop the frame off until clean originals arrive (open question for MEP). */
+.ph img:is([src*="big-lagoon"],[src*="kayangan-lake"],[src*="boracay-"],[src*="chocolate-hills"],[src*="siargao-"],[src*="batanes-"],[src*="ilocos-"]) {
+  width: 116%; height: 116%; max-width: none; margin: -8%;
+}

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D · Front Desk — MEP Sabio Travel concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Trust first: who we are, what we do, how to reach us. Services lead; trips support. */
+  :root { --bg:#fbfaf6; --white:#fff; --ink:#1d1f22; --muted:#5f636a; --char:#292b2f; --lime:#c8e63c; --green:#3d6b00; --sand:#efece2; --line:#e2dfd4; --line-strong:#9c988c; --focus:#3d6b00; --error:#b42318; --r:14px; --r-input:10px; --bar-solid:#fff;
+    --shadow: 0 1px 2px oklch(0 0 0 / .05), 0 6px 20px oklch(0 0 0 / .05); }
+  body { font-family: Barlow, system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.6; }
+  .wrap { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+  .serif { font-family: Fraunces, Georgia, serif; font-weight: 600; font-optical-sizing: auto; letter-spacing: -0.02em; line-height: 1.08; }
+  .over { font-size: .8125rem; font-weight: 600; color: var(--green); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 10px; padding: 13px 20px; font: 600 1rem/1 Barlow, sans-serif; text-decoration: none; }
+  .btn-primary { background: var(--char); color: #fff; } .btn-primary .i { color: var(--lime); }
+  .btn-ghost { border-color: var(--line-strong); color: var(--ink); background: var(--white); }
+  @media (hover:hover) { .btn-primary:hover { background: #000; } .btn-ghost:hover { border-color: var(--ink); } }
+
+  .util { background: var(--char); color: oklch(1 0 0 / .85); font-size: .875rem; }
+  .util .wrap { display: flex; gap: 22px; align-items: center; height: 40px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .util span { display: inline-flex; gap: 7px; align-items: center; } .util .i { width: 15px; height: 15px; color: var(--lime); }
+  .util .r { margin-left: auto; }
+  header[data-bar] { position: sticky; top: 0; z-index: 20; background: oklch(0.99 0.005 95 / .85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  header[data-bar][data-scrolled] { box-shadow: 0 1px 0 var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 28px; height: 72px; }
+  .logo { height: 44px; border-radius: 10px; overflow: hidden; background: var(--char); padding: 0 10px; display: block; } .logo img { height: 100%; width: auto; }
+  header nav { display: flex; gap: 24px; margin-left: auto; } header nav a { color: var(--ink); text-decoration: none; font-weight: 500; }
+  @media (max-width: 860px) { header nav { display: none; } header .btn { margin-left: auto; } }
+  @media (max-width: 480px) { header .logo, header .logo img { height: 36px; } header .btn { padding: 10px 12px; font-size: .875rem; } }
+
+  .hero { padding: clamp(40px, 6vw, 80px) 0; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .hero h1 { font-size: clamp(2.6rem, 5.4vw, 4.4rem); margin: 0 0 18px; }
+  .hero p.lede { font-size: 1.1875rem; color: var(--muted); margin: 0 0 26px; max-width: 42ch; }
+  .hero .ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero .pics { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; height: clamp(340px, 42vw, 500px); }
+  .hero .pics .ph { border-radius: var(--r); } .hero .pics .ph:first-child { grid-row: span 2; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } .hero .pics { height: 320px; } }
+
+  .trust { border-block: 1px solid var(--line); background: var(--white); }
+  .trust .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .trust div { padding: 22px 18px; display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+  .trust div + div { border-left: 1px solid var(--line); }
+  .trust .ic { width: 36px; height: 36px; border-radius: 10px; background: var(--sand); color: var(--green); display: grid; place-items: center; } .trust .ic .i { width: 20px; height: 20px; }
+  .trust b { display: block; line-height: 1.3; } .trust span { color: var(--muted); font-size: .9375rem; line-height: 1.4; display: block; }
+  @media (max-width: 860px) { .trust .wrap { grid-template-columns: 1fr 1fr; } .trust div:nth-child(3) { border-left: 0; } .trust div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+  @media (max-width: 480px) { .trust .wrap { grid-template-columns: 1fr; } .trust div + div { border-left: 0; border-top: 1px solid var(--line); } }
+
+  section.s { padding-block: clamp(56px, 8vw, 104px); }
+  .head { max-width: 640px; margin-bottom: 32px; } .head h2 { font-size: clamp(2rem, 3.8vw, 3rem); margin: 0 0 10px; } .head p { color: var(--muted); margin: 0; }
+
+  .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .svc a { background: var(--white); border-radius: var(--r); padding: 22px; display: grid; gap: 8px; color: inherit; text-decoration: none; box-shadow: var(--shadow); border: 1px solid transparent; align-content: start; }
+  .svc .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--sand); color: var(--char); } .svc .ic .i { width: 22px; height: 22px; }
+  .svc b { font-size: 1.125rem; } .svc span { color: var(--muted); font-size: .9375rem; }
+  .svc .more { color: var(--green); font-weight: 600; font-size: .9375rem; display: inline-flex; gap: 4px; align-items: center; margin-top: 4px; } .svc .more .i { width: 16px; height: 16px; }
+  @media (max-width: 900px) { .svc { grid-template-columns: 1fr 1fr; } } @media (max-width: 560px) { .svc { grid-template-columns: 1fr; } }
+
+  .visa { background: var(--sand); }
+  .visa .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .visa ol { list-style: none; counter-reset: v; padding: 0; margin: 0 0 18px; display: grid; gap: 0; }
+  .visa li { counter-increment: v; display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line-strong); }
+  .visa li::before { content: counter(v); font: 600 1.6rem/1 Fraunces, serif; color: var(--green); }
+  .visa .ph { border-radius: var(--r); aspect-ratio: 4/3.2; }
+  .callout { background: var(--white); border-radius: 12px; padding: 14px 16px; font-size: .9375rem; color: var(--muted); display: grid; grid-template-columns: 22px 1fr; gap: 10px; } .callout .i { color: var(--green); }
+  @media (max-width: 860px) { .visa .wrap { grid-template-columns: 1fr; } }
+
+  .trips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .tc { background: var(--white); border-radius: var(--r); overflow: hidden; color: inherit; text-decoration: none; box-shadow: var(--shadow); border: 1px solid transparent; display: grid; grid-template-columns: 120px 1fr; align-items: stretch; }
+  .tc .ph { min-height: 120px; }
+  .tc .m { padding: 14px 16px; display: grid; gap: 2px; align-content: center; }
+  .tc b { font-size: 1.0625rem; line-height: 1.25; } .tc small { color: var(--muted); } .tc .p { font-size: .9375rem; margin-top: 4px; } .tc .p b { font-size: 1rem; }
+  @media (max-width: 900px) { .trips { grid-template-columns: 1fr 1fr; } } @media (max-width: 600px) { .trips { grid-template-columns: 1fr; } }
+
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .about .ph { border-radius: var(--r); aspect-ratio: 4/3; }
+  .about blockquote { margin: 0; font: 500 clamp(1.4rem, 2.4vw, 1.9rem)/1.3 Fraunces, serif; letter-spacing: -0.01em; }
+  .about cite { display: block; margin-top: 14px; color: var(--muted); font-style: normal; font-size: .9375rem; }
+  @media (max-width: 860px) { .about { grid-template-columns: 1fr; } }
+
+  .contact { background: var(--white); border-top: 1px solid var(--line); }
+  .contact .wrap { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(28px, 5vw, 64px); }
+  .office { display: grid; gap: 0; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); }
+  .office div { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 16px; } .office div + div { border-top: 1px solid var(--line); }
+  .office .i { color: var(--green); } .office b { display: block; }
+  .qform { display: grid; gap: 14px; } .qform .btn-primary { justify-self: start; }
+  .success { display: grid; gap: 6px; justify-items: start; padding: 20px; background: var(--sand); border-radius: var(--r); }
+  .success-mark { width: 44px; height: 44px; border-radius: 999px; background: var(--green); color: #fff; display: grid; place-items: center; } .success-mark .i { width: 24px; height: 24px; }
+  .success h3 { font: 600 1.6rem Fraunces, serif; margin: 6px 0 0; } .success p { color: var(--muted); margin: 0 0 6px; }
+  @media (max-width: 860px) { .contact .wrap { grid-template-columns: 1fr; } }
+
+  footer { background: var(--char); color: oklch(1 0 0 / .75); padding: 32px 0; font-size: .875rem; } footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  dialog[data-sheet] { background: var(--white); color: var(--ink); border-radius: 18px; }
+  .sheet-x { position: absolute; z-index: 4; right: 14px; top: 14px; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--white); color: var(--ink); }
+  .sheet-grid { display: grid; grid-template-columns: 1fr 1.2fr; } .sheet-media { min-height: 100%; } .sheet-media img { position: absolute; inset: 0; }
+  .sheet-body { padding: 30px; } .sheet-kicker { margin: 0; color: var(--green); font-weight: 600; } .sheet-title { font: 600 2.3rem/1.05 Fraunces, serif; letter-spacing: -0.02em; margin: 6px 0 12px; }
+  .sheet-summary { color: var(--muted); } .sheet-price b { font-size: 1.25rem; }
+  .sheet-body h3 { font-size: 1rem; margin: 20px 0 6px; }
+  .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; } .ticks li { padding-left: 24px; position: relative; color: var(--muted); }
+  .ticks li::before { content: ""; position: absolute; left: 3px; top: .55em; width: 10px; height: 6px; border-left: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: rotate(-45deg); }
+  .days { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--muted); }
+  .sheet-form { padding: 26px 30px 30px; background: var(--bg); border-top: 1px solid var(--line); } .sheet-form > h3 { font: 600 1.5rem Fraunces, serif; margin: 0 0 12px; }
+  @media (max-width: 720px) { .sheet-grid { grid-template-columns: 1fr; } .sheet-media { aspect-ratio: 16/10; } .sheet-body, .sheet-form { padding: 20px; } .sheet-x { top: 36px; } }
+</style>
+</head>
+<body>
+<div class="util"><div class="wrap" id="util"></div></div>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#top" aria-label="M.E.P. Sabio Travel home"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav aria-label="Main"><a href="#services">Services</a><a href="#visa">Visa help</a><a href="#trips">Trips</a><a href="#about">About us</a><a href="#contact">Contact</a></nav>
+  <a class="btn btn-primary" href="#contact">Request a quote</a>
+</div></header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="over rise">Travel agency · Las Piñas City · Since 2014</p>
+        <h1 class="serif rise d1">Your reliable travel partner</h1>
+        <p class="lede rise d2">Flights, hotels, tours, visas and company events, arranged by one team you can call, visit or message.</p>
+        <div class="ctas rise d3"><a class="btn btn-primary" href="#contact">Request a quote <span data-icon="arrow"></span></a><a class="btn btn-ghost" href="#services">See our services</a></div>
+      </div>
+      <div class="pics rise d2">
+        <div class="ph"><img src="media/coron-group.jpg" alt="A tour group in life vests on a boat in Coron"></div>
+        <div class="ph"><img src="media/event-stage.jpg" alt="Live band performing at a corporate event"></div>
+        <div class="ph"><img src="media/visa-stamps.jpg" alt="Passport pages with visa stamps"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="trust"><div class="wrap" id="trust"></div></div>
+
+  <section class="s" id="services">
+    <div class="wrap">
+      <div class="head"><p class="over">What we do</p><h2 class="serif">Nine services under one roof</h2><p>Pick one or combine them. Every request gets a written quote from our team before anything is booked.</p></div>
+      <div class="svc" id="svc"></div>
+    </div>
+  </section>
+
+  <section class="s visa" id="visa">
+    <div class="wrap">
+      <div>
+        <p class="over">Visa assistance</p>
+        <h2 class="serif" style="font-size:clamp(2rem,3.8vw,3rem);margin:0 0 14px">Visa paperwork, explained step by step</h2>
+        <p style="color:var(--muted)">Applying for a visa can be confusing. We help you understand what's needed, check your documents and prepare your application.</p>
+        <ol id="vsteps"></ol>
+        <div class="callout"><span data-icon="shield"></span><span>Approval and processing times are decided by the embassy or consulate. Requirements change, so we confirm them with you for each application.</span></div>
+      </div>
+      <div class="ph"><img src="media/passport.jpg" alt="Traveler holding a passport" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="s" id="trips">
+    <div class="wrap">
+      <div class="head"><p class="over">Ready-made trips</p><h2 class="serif">Popular trips to start from</h2><p>Prices are per person and for planning only. Your quote shows the final price.</p></div>
+      <div class="trips" id="trips-list"></div>
+    </div>
+  </section>
+
+  <section class="s" id="about" style="padding-top:0">
+    <div class="wrap about">
+      <div class="ph"><img src="media/coron-dock.jpg" alt="MEP travelers on a wooden dock in Coron" loading="lazy"></div>
+      <div><p class="over">About us</p><blockquote>M.E.P. Sabio Travel Services started on 21 July 2014 in Las Piñas City. We plan affordable, customized trips in the Philippines and abroad.</blockquote><cite>From family holidays to company incentive tours, our team handles the arrangements so you can focus on the trip.</cite></div>
+    </div>
+  </section>
+
+  <section class="s contact" id="contact">
+    <div class="wrap">
+      <div><p class="over">Contact</p><h2 class="serif" style="font-size:clamp(2rem,3.8vw,3rem);margin:0 0 18px">Talk to our team</h2><div class="office" id="office"></div></div>
+      <div data-form-slot></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>© M.E.P. Sabio Travel Services · Las Piñas City</span><span>Demo concept · prices are illustrative</span></div></footer>
+<dialog data-sheet aria-label="Trip details"></dialog>
+
+<script src="data.js"></script>
+<script>
+  const { trips, services, contact } = MEP;
+  const peso = (n) => "₱" + n.toLocaleString("en-PH");
+  document.getElementById("util").innerHTML = `<span data-icon="phone"></span>${contact.phone}<span><span data-icon="mail"></span>${contact.email}</span><span class="r"><span data-icon="pin"></span>Pulang Lupa Dos, Las Piñas City</span>`;
+  document.getElementById("trust").innerHTML = [["calendar", "Since 2014", "Over ten years planning trips"], ["pin", "Visit our office", "Las Piñas City, Metro Manila"], ["shield", "Insurance included", "On every trip we quote"], ["users", "Groups & companies", "Outings, MICE and team building"]]
+    .map(([i, a, b]) => `<div><span class="ic" data-icon="${i}"></span><span><b>${a}</b><span>${b}</span></span></div>`).join("");
+  document.getElementById("svc").innerHTML = services.map((s) => `<a href="#contact" class="lift"><span class="ic" data-icon="${s.key}"></span><b>${s.title}</b><span>${s.summary}</span><span class="more">Ask about this <span data-icon="arrow"></span></span></a>`).join("");
+  document.getElementById("vsteps").innerHTML = ["Tell us your destination and travel dates", "We send the document checklist for your visa type", "We review your documents and help fill in the forms", "You attend your appointment or we lodge your application"].map((x) => `<li>${x}</li>`).join("");
+  document.getElementById("trips-list").innerHTML = trips.map((t) => `<a class="tc lift" href="#" data-trip="${t.id}"><div class="ph"><img src="media/${t.img}.jpg" alt="" loading="lazy"></div><div class="m"><small>${t.dest} · ${t.len}</small><b>${t.title}</b><span class="p">From <b class="num">${peso(t.price)}</b></span></div></a>`).join("");
+  document.getElementById("office").innerHTML = [["pin", "Office", contact.address], ["phone", "Landline", contact.phone], ["phone", "Mobile", contact.mobile], ["mail", "Email", contact.email], ["clock", "Replies", contact.hours]]
+    .map(([i, a, b]) => `<div><span data-icon="${i}"></span><span><b>${a}</b>${b}</span></div>`).join("");
+</script>
+<script src="kit.js"></script>
+</body>
+</html>

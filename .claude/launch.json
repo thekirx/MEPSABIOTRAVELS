@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "design-mocks",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/serve-mocks.mjs",
+        "design/mocks",
+        "4300"
+      ],
+      "port": 4300
+    }
+  ]
+}
