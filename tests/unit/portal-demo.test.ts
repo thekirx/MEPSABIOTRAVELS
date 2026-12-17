@@ -292,7 +292,7 @@ describe("saved data from version 2", () => {
     );
     v2.quotations![0].discountCentavos = 12345;
     const next = migrateSaved(v2)!;
-    expect(next.schemaVersion).toBe(4);
+    expect(next.schemaVersion).toBe(5);
     expect(next.currentAgentId).toBe("a1");
     expect(next.quotations![0].discountCentavos).toBe(12345);
     expect(next.agents!.find((a) => a.id === "a2")!.monthlyBaseCentavos).toBe(
@@ -339,7 +339,7 @@ describe("saved data from version 3", () => {
       },
     ];
     const next = migrateSaved(v3)!;
-    expect(next.schemaVersion).toBe(4);
+    expect(next.schemaVersion).toBe(5);
     expect(next.agents!.map((a) => a.role)).toContain("Staff");
     expect(next.agents!.some((a) => (a.role as string) === "Ticketing")).toBe(
       false,

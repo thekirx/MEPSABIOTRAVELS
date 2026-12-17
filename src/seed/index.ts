@@ -16,6 +16,7 @@ import type {
 } from "@/domain/types";
 import { leadStages, sources } from "@/domain/types";
 import { schemaVersion } from "@/store/migrate";
+import { buildWebsite } from "./website";
 import { quoteTotals, insuranceLine } from "@/domain/quote";
 export const checklistItems = [
   "Passport (valid at least 6 months)",
@@ -441,13 +442,50 @@ export function buildSeed(today = new Date()): DemoData {
     commissionBrackets: demoBrackets.map((b) => ({ ...b })),
     salesLog: demoSalesLog(today, names),
     agents,
-    customers,
-    leads,
+    // One inquiry from the public website, so its context shows in TravelOS.
+    customers: [
+      ...customers,
+      {
+        id: `c${customers.length + 1}`,
+        name: "Trisha Gonzales",
+        phone: "0900 000 0099",
+        email: "trisha.gonzales@example.com",
+        city: "Las Piñas",
+        source: "Website" as const,
+        createdAt: date(-1),
+      },
+    ],
+    leads: [
+      ...leads,
+      {
+        id: `l${leads.length + 1}`,
+        customerId: `c${customers.length + 1}`,
+        destination: "El Nido, Palawan",
+        travelMonth: format(addDays(day, 75), "yyyy-MM"),
+        paxCount: 6,
+        stage: "New Inquiry" as const,
+        assignedAgentId: "a2",
+        notes: [],
+        createdAt: date(-1),
+        lastContactAt: date(-1),
+        source: "Website" as const,
+        service: "tours" as const,
+        sitePackageId: "sp1",
+        packageTitle: "El Nido Island Days",
+        operationalPackageId: "pkg5",
+        travelDates: "Long weekend, flexible",
+        message:
+          "Barkada trip for 6. Can we add a private island-hopping boat?",
+        websiteRef: "WEB-2026-0001",
+        submissionId: "seed-web-1",
+      },
+    ],
     packages,
     quotations: [...quotations, waiting],
     bookings,
     payments,
     installments,
     visas,
+    website: buildWebsite(day),
   };
 }

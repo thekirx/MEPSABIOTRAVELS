@@ -39,6 +39,7 @@ export const useTravelStore = create<TravelStore>()(
         payments,
         installments,
         visas,
+        website,
       } = s;
       return {
         schemaVersion,
@@ -58,6 +59,7 @@ export const useTravelStore = create<TravelStore>()(
         payments,
         installments,
         visas,
+        website,
       };
     },
     onRehydrateStorage: () => (state, error) => {

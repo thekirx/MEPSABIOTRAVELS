@@ -1,4 +1,4 @@
-import type { Quotation, QuoteLine } from "./types";
+import type { Package, Quotation, QuoteLine } from "./types";
 /** Default travel insurance cost per traveler (₱1,500), editable on each quote. */
 export const defaultInsuranceCentavos = 150000;
 export const insuranceLine = (id: string): QuoteLine => ({
@@ -32,3 +32,35 @@ export function quoteTotals(q: Quotation) {
 /** Markup per traveler in centavos, for showing and editing. */
 export const markupPerPax = (q: Quotation) =>
   q.markupPerPaxCentavos ?? Math.round(quoteTotals(q).markup / q.paxCount);
+
+/**
+ * Fields to change when a quote uses a package (or none = custom trip).
+ * Used by the quote editor and by quotes started from website inquiries.
+ * Insurance stays on every trip, whatever the package.
+ */
+export function packagePatch(
+  q: Pick<Quotation, "id" | "lines" | "version">,
+  p: Package | undefined,
+): Partial<Quotation> {
+  const insurance = q.lines.filter((l) => l.category === "Insurance");
+  if (!insurance.length)
+    insurance.push(insuranceLine(`${q.id}-ins-${q.version}`));
+  if (!p) return { packageId: undefined, itineraryDays: [], lines: insurance };
+  return {
+    packageId: p.id,
+    itineraryDays: p.itineraryDays,
+    inclusions: p.inclusions,
+    exclusions: p.exclusions,
+    lines: [
+      {
+        id: `${q.id}-pkg`,
+        category: "Other",
+        description: p.name,
+        supplierName: "Wanderlight Travel (fictional)",
+        costCentavos: Math.round(p.basePricePerPaxCentavos / 1.1),
+        basis: "per_pax",
+      },
+      ...insurance,
+    ],
+  };
+}

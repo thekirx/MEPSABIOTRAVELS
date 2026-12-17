@@ -7,6 +7,8 @@ export default defineConfig([
   globalIgnores([
     ".next/**",
     "design/mocks/**",
+    // Scraped copy of the old website (evidence, not app code).
+    "docs/website-audit-2026-11-06/**",
     "out/**",
     "test-results/**",
     "playwright-report/**",

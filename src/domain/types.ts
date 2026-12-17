@@ -157,6 +157,21 @@ export type Lead = {
   notes: string[];
   createdAt: string;
   lastContactAt: string;
+  /** Where this inquiry came from (older inquiries use the customer's source). */
+  source?: (typeof sources)[number];
+  /** Website inquiries: what the visitor asked about, kept as submitted. */
+  service?: ServiceKey;
+  sitePackageId?: string;
+  /** Package title when submitted, so later website edits don't change it. */
+  packageTitle?: string;
+  /** Operational package linked to the website package when submitted. */
+  operationalPackageId?: string;
+  travelDates?: string;
+  message?: string;
+  /** Reference shown to the visitor, e.g. WEB-2026-0001. */
+  websiteRef?: string;
+  /** One id per website form, so a double click can't make two inquiries. */
+  submissionId?: string;
 };
 export type Package = {
   id: string;
@@ -296,4 +311,117 @@ export type DemoData = {
   payments: Payment[];
   installments: Installment[];
   visas: VisaCase[];
+  website: Website;
+};
+
+/* ---------- Public website content (CMS add-on) ---------- */
+export const serviceKeys = [
+  "tours",
+  "air",
+  "hotel",
+  "visa",
+  "passport",
+  "land",
+  "mice",
+  "yacht",
+  "helicopter",
+] as const;
+export type ServiceKey = (typeof serviceKeys)[number];
+/** Draft that staff edit, plus the snapshot visitors see. */
+export type Versioned<T> = {
+  draft: T;
+  /** What the public website shows. Missing = not on the website. */
+  published?: T;
+  publishedAt?: string;
+  publishedBy?: string;
+  /** Last draft save. */
+  updatedAt: string;
+};
+export type SitePackageContent = {
+  title: string;
+  destination: string;
+  region: "Domestic" | "International";
+  /** e.g. "4D3N" */
+  durationLabel: string;
+  summary: string;
+  /** Public "from" price per traveler. Display only: never reprices a quote. */
+  startingPriceCentavos?: number;
+  imageIds: string[];
+  highlights: string[];
+  itinerary: string[];
+  inclusions: string[];
+  exclusions: string[];
+  /** yyyy-MM-dd; the offer is hidden outside these dates. */
+  validFrom?: string;
+  validUntil?: string;
+  featured: boolean;
+  order: number;
+  /** Package used to start a quote from a website inquiry. */
+  operationalPackageId?: string;
+};
+export type SitePackage = Versioned<SitePackageContent> & {
+  id: string;
+  archived?: boolean;
+};
+export type SiteService = {
+  key: ServiceKey;
+  title: string;
+  summary: string;
+  body: string;
+  imageId?: string;
+  ctaLabel: string;
+};
+export type SitePages = {
+  home: {
+    headline: string;
+    subheadline: string;
+    heroImageId: string;
+    introTitle: string;
+    introBody: string;
+    groupsTitle: string;
+    groupsBody: string;
+    groupsImageId: string;
+  };
+  about: { title: string; body: string; imageIds: string[] };
+  visa: { intro: string; steps: string[]; note: string; imageId: string };
+  contact: {
+    phone: string;
+    mobile: string;
+    email: string;
+    address: string;
+    hours: string;
+    facebookUrl: string;
+  };
+  seo: { title: string; description: string };
+};
+export type SiteMedia = {
+  id: string;
+  /** Path under /site-media/ or a compressed data URL for uploads. */
+  src: string;
+  alt: string;
+  tags: string[];
+  uploaded?: boolean;
+};
+export type Website = {
+  packages: SitePackage[];
+  /** Services publish together. */
+  services: Versioned<SiteService[]>;
+  pages: Versioned<SitePages>;
+  media: SiteMedia[];
+};
+/** What a visitor sends from the website form. */
+export type WebsiteInquiryInput = {
+  submissionId: string;
+  name: string;
+  email: string;
+  phone: string;
+  service?: ServiceKey;
+  sitePackageId?: string;
+  destination?: string;
+  /** Free text, e.g. "Dec 20–27" or "flexible". */
+  travelDates?: string;
+  /** yyyy-MM if the visitor picked a month. */
+  travelMonth?: string;
+  travelers: number;
+  message?: string;
 };

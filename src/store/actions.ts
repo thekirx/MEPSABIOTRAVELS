@@ -13,10 +13,18 @@ import type {
   Booking,
   CommissionBracket,
   PricingRules,
+  SiteMedia,
+  SitePackage,
+  SitePackageContent,
+  SitePages,
+  SiteService,
+  WebsiteInquiryInput,
 } from "@/domain/types";
+import { serviceKeys } from "@/domain/types";
+import { publicPackage, publishProblem, today } from "@/domain/website";
 import { markupFloor, needsOwnerOk, suggestedMarkup } from "@/domain/pricing";
 import { buildSeed, checklistItems } from "@/seed";
-import { quoteTotals, insuranceLine } from "@/domain/quote";
+import { quoteTotals, insuranceLine, packagePatch } from "@/domain/quote";
 import { bookingFinancials } from "@/domain/payments";
 import { addDays, format, isMatch } from "date-fns";
 import { persistGate } from "./persist-gate";
@@ -105,9 +113,93 @@ export type Actions = {
     note: string,
   ) => void;
   approvePayday: (period: string, slips: PayslipRecord[]) => void;
+  /* Website CMS. Owner and Staff can both edit and publish. */
+  /** Saves a draft only; the website keeps showing the published version. */
+  saveSitePackageDraft: (
+    id: string | undefined,
+    content: SitePackageContent,
+  ) => string;
+  publishSitePackage: (id: string) => void;
+  unpublishSitePackage: (id: string) => void;
+  /** Puts the draft back to what the website shows. */
+  revertSitePackageDraft: (id: string) => void;
+  /** Archiving also takes the package off the website. */
+  archiveSitePackage: (id: string, archived: boolean) => void;
+  saveSiteServicesDraft: (services: SiteService[]) => void;
+  saveSitePagesDraft: (pages: SitePages) => void;
+  publishSiteSection: (section: "services" | "pages") => void;
+  revertSiteSection: (section: "services" | "pages") => void;
+  addSiteMedia: (media: Omit<SiteMedia, "id">) => string;
+  /** Public website form → new customer + inquiry. Safe to call twice. */
+  submitWebsiteInquiry: (input: WebsiteInquiryInput) => {
+    leadId: string;
+    ref: string;
+  };
 };
 export type TravelStore = DemoData & Actions;
 const clone = <T>(v: T): T => structuredClone(v);
+/** Trimmed text, cut to a maximum length. */
+const text = (v: unknown, max: number) =>
+  typeof v === "string" ? v.trim().slice(0, max) : "";
+const list = (v: string[], max = 20) =>
+  v.map((x) => text(x, 200)).filter(Boolean).slice(0, max);
+/** Next id like sp9 / upload3, safe even if records were removed. */
+const nextId = (prefix: string, items: { id: string }[]) =>
+  `${prefix}${
+    Math.max(
+      0,
+      ...items.map((x) =>
+        x.id.startsWith(prefix) ? Number(x.id.slice(prefix.length)) || 0 : 0,
+      ),
+    ) + 1
+  }`;
+function cleanPackage(c: SitePackageContent): SitePackageContent {
+  const title = text(c.title, 80);
+  if (!title) throw new Error("Give the package a title.");
+  for (const d of [c.validFrom, c.validUntil])
+    if (d && !isMatch(d, "yyyy-MM-dd")) throw new Error("Check the dates.");
+  if (
+    c.startingPriceCentavos !== undefined &&
+    (!Number.isSafeInteger(c.startingPriceCentavos) ||
+      c.startingPriceCentavos < 0)
+  )
+    throw new Error("Enter a starting price of ₱0 or more.");
+  return {
+    ...c,
+    title,
+    destination: text(c.destination, 80),
+    durationLabel: text(c.durationLabel, 20),
+    summary: text(c.summary, 400),
+    region: c.region === "International" ? "International" : "Domestic",
+    imageIds: c.imageIds.slice(0, 8),
+    highlights: list(c.highlights, 8),
+    itinerary: list(c.itinerary, 21),
+    inclusions: list(c.inclusions),
+    exclusions: list(c.exclusions),
+    validFrom: c.validFrom || undefined,
+    validUntil: c.validUntil || undefined,
+    featured: !!c.featured,
+    order: Number.isFinite(c.order) ? c.order : 999,
+    operationalPackageId: c.operationalPackageId || undefined,
+  };
+}
+function sitePackage(s: DemoData, id: string) {
+  const p = s.website.packages.find((x) => x.id === id);
+  if (!p) throw new Error("Package not found.");
+  return p;
+}
+function setPackage(
+  set: (fn: (s: TravelStore) => Partial<TravelStore>) => void,
+  id: string,
+  fn: (p: SitePackage) => SitePackage,
+) {
+  set((s) => ({
+    website: {
+      ...s.website,
+      packages: s.website.packages.map((p) => (p.id === id ? fn(p) : p)),
+    },
+  }));
+}
 export const createActions: StateCreator<TravelStore, [], [], Actions> = (
   set,
   get,
@@ -201,6 +293,9 @@ export const createActions: StateCreator<TravelStore, [], [], Actions> = (
       createdAt: date(),
       itineraryDays: [],
     };
+    // Website inquiry about a package linked to one of ours: start from it.
+    const pkg = get().packages.find((p) => p.id === l.operationalPackageId);
+    if (pkg) Object.assign(q, packagePatch(q, pkg));
     set((s) => ({ quotations: [...s.quotations, q] }));
     return id;
   },
@@ -751,6 +846,271 @@ export const createActions: StateCreator<TravelStore, [], [], Actions> = (
         },
       ],
     });
+  },
+  saveSitePackageDraft: (id, content) => {
+    const c = cleanPackage(content);
+    const now = new Date().toISOString();
+    if (id) {
+      if (!get().website.packages.some((p) => p.id === id))
+        throw new Error("Package not found.");
+      set((s) => ({
+        website: {
+          ...s.website,
+          packages: s.website.packages.map((p) =>
+            p.id === id ? { ...p, draft: c, updatedAt: now } : p,
+          ),
+        },
+      }));
+      return id;
+    }
+    const next = nextId("sp", get().website.packages);
+    const order =
+      Math.max(0, ...get().website.packages.map((p) => p.draft.order)) + 1;
+    set((s) => ({
+      website: {
+        ...s.website,
+        packages: [
+          ...s.website.packages,
+          { id: next, draft: { ...c, order }, updatedAt: now },
+        ],
+      },
+    }));
+    return next;
+  },
+  publishSitePackage: (id) => {
+    const s = get(),
+      p = sitePackage(s, id);
+    if (p.archived) throw new Error("Restore the package before publishing.");
+    const problem = publishProblem(p.draft);
+    if (problem) throw new Error(problem);
+    setPackage(set, id, (x) => ({
+      ...x,
+      published: structuredClone(x.draft),
+      publishedAt: new Date().toISOString(),
+      publishedBy: s.currentAgentId,
+    }));
+  },
+  unpublishSitePackage: (id) => {
+    sitePackage(get(), id);
+    setPackage(set, id, (x) => ({
+      ...x,
+      published: undefined,
+      publishedAt: undefined,
+      publishedBy: undefined,
+    }));
+  },
+  revertSitePackageDraft: (id) => {
+    const p = sitePackage(get(), id);
+    if (!p.published) throw new Error("Nothing published to go back to.");
+    setPackage(set, id, (x) => ({
+      ...x,
+      draft: structuredClone(x.published!),
+      updatedAt: new Date().toISOString(),
+    }));
+  },
+  archiveSitePackage: (id, archived) => {
+    sitePackage(get(), id);
+    setPackage(set, id, (x) => ({
+      ...x,
+      archived: archived || undefined,
+      ...(archived && {
+        published: undefined,
+        publishedAt: undefined,
+        publishedBy: undefined,
+      }),
+    }));
+  },
+  saveSiteServicesDraft: (services) => {
+    const keys = services.map((x) => x.key);
+    if (
+      new Set(keys).size !== keys.length ||
+      keys.some((k) => !serviceKeys.includes(k)) ||
+      services.some((x) => !x.title.trim() || !x.summary.trim())
+    )
+      throw new Error("Each service needs a title and a summary.");
+    const draft = services.map((x) => ({
+      ...x,
+      title: text(x.title, 80),
+      summary: text(x.summary, 200),
+      body: text(x.body, 1200),
+      ctaLabel: text(x.ctaLabel, 40) || "Request a quote",
+    }));
+    set((s) => ({
+      website: {
+        ...s.website,
+        services: {
+          ...s.website.services,
+          draft,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    }));
+  },
+  saveSitePagesDraft: (pages) => {
+    if (!pages.home.headline.trim() || !pages.contact.email.trim())
+      throw new Error("The homepage headline and contact email are required.");
+    if (!/^https?:\/\//.test(pages.contact.facebookUrl || "https://"))
+      throw new Error("Facebook link must start with https://");
+    set((s) => ({
+      website: {
+        ...s.website,
+        pages: {
+          ...s.website.pages,
+          draft: structuredClone(pages),
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    }));
+  },
+  publishSiteSection: (section) =>
+    set((s) => ({
+      website: {
+        ...s.website,
+        [section]: {
+          ...s.website[section],
+          published: structuredClone(s.website[section].draft),
+          publishedAt: new Date().toISOString(),
+          publishedBy: s.currentAgentId,
+        },
+      },
+    })),
+  revertSiteSection: (section) =>
+    set((s) => {
+      const v = s.website[section];
+      if (!v.published) return {};
+      return {
+        website: {
+          ...s.website,
+          [section]: {
+            ...v,
+            draft: structuredClone(v.published),
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      };
+    }),
+  addSiteMedia: (media) => {
+    if (!media.alt.trim())
+      throw new Error("Describe the image for visitors who can't see it.");
+    if (media.src.startsWith("data:") && media.src.length > 400_000)
+      throw new Error(
+        "That image is too large for the demo's browser storage. Try a smaller one.",
+      );
+    if (!media.src.startsWith("data:image/") && !media.src.startsWith("/"))
+      throw new Error("Unsupported image.");
+    const id = nextId("upload", get().website.media);
+    set((s) => ({
+      website: {
+        ...s.website,
+        media: [
+          ...s.website.media,
+          { ...media, id, alt: text(media.alt, 160), uploaded: true },
+        ],
+      },
+    }));
+    return id;
+  },
+  submitWebsiteInquiry: (input) => {
+    const s = get();
+    const sid = text(input.submissionId, 80);
+    if (!sid) throw new Error("Something went wrong. Please try again.");
+    const dup = s.leads.find((l) => l.submissionId === sid);
+    if (dup) return { leadId: dup.id, ref: dup.websiteRef ?? dup.id };
+    const name = text(input.name, 80),
+      email = text(input.email, 120).toLowerCase(),
+      phone = text(input.phone, 30),
+      message = text(input.message ?? "", 1500),
+      travelDates = text(input.travelDates ?? "", 80);
+    const pkg = input.sitePackageId
+      ? publicPackage(s.website, input.sitePackageId)
+      : undefined;
+    if (input.sitePackageId && !pkg)
+      throw new Error(
+        "This package is no longer offered. Send us a general request instead.",
+      );
+    const destination = text(input.destination ?? "", 120) || pkg?.destination;
+    const problem =
+      name.length < 2
+        ? "Please enter your name."
+        : !email && !phone
+          ? "Please enter an email or mobile number so we can reply."
+          : email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+            ? "Please check your email address."
+            : phone && phone.replace(/\D/g, "").length < 7
+              ? "Please check your mobile number."
+              : !destination
+                ? "Tell us where you'd like to go."
+                : !Number.isInteger(input.travelers) ||
+                    input.travelers < 1 ||
+                    input.travelers > 100
+                  ? "Number of travelers must be between 1 and 100."
+                  : !input.travelMonth ||
+                      !isMatch(input.travelMonth, "yyyy-MM") ||
+                      input.travelMonth < today().slice(0, 7)
+                    ? "Choose the month you'd like to travel."
+                    : input.service && !serviceKeys.includes(input.service)
+                      ? "Choose a service."
+                      : undefined;
+    if (problem) throw new Error(problem);
+    // Always a new customer: people are never merged by name. Staff see
+    // possible matches (same email or phone) and decide.
+    const customerId = `c${s.customers.length + 1}`,
+      leadId = `l${s.leads.length + 1}`,
+      year = new Date().getFullYear(),
+      refNo =
+        Math.max(
+          0,
+          ...s.leads.map((l) => Number(l.websiteRef?.split("-")[2]) || 0),
+        ) + 1,
+      ref = `WEB-${year}-${String(refNo).padStart(4, "0")}`;
+    // The staff member with the fewest open inquiries picks it up.
+    const open = (id: string) =>
+      s.leads.filter(
+        (l) => l.assignedAgentId === id && !["Won", "Lost"].includes(l.stage),
+      ).length;
+    const staff = s.agents.filter((a) => a.role === "Staff");
+    const assignee =
+      [...staff].sort((a, b) => open(a.id) - open(b.id))[0]?.id ??
+      s.agents[0].id;
+    set((x) => ({
+      customers: [
+        ...x.customers,
+        {
+          id: customerId,
+          name,
+          email,
+          phone,
+          city: "",
+          source: "Website",
+          createdAt: date(),
+        },
+      ],
+      leads: [
+        ...x.leads,
+        {
+          id: leadId,
+          customerId,
+          destination: destination!,
+          travelMonth: input.travelMonth!,
+          paxCount: input.travelers,
+          stage: "New Inquiry",
+          assignedAgentId: assignee,
+          notes: [],
+          createdAt: date(),
+          lastContactAt: date(),
+          source: "Website",
+          service: input.service ?? (pkg ? "tours" : undefined),
+          sitePackageId: pkg?.id,
+          packageTitle: pkg?.title,
+          operationalPackageId: pkg?.operationalPackageId,
+          travelDates: travelDates || undefined,
+          message: message || undefined,
+          websiteRef: ref,
+          submissionId: sid,
+        },
+      ],
+    }));
+    return { leadId, ref };
   },
   updateSettings: (settings) => {
     if (!settings.agencyName.trim() || !settings.logoText.trim())

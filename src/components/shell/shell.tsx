@@ -48,6 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     const handler = (e: KeyboardEvent) => {
       const t = e.target;
       if (
+        !window.location.pathname.startsWith("/site") &&
         e.shiftKey &&
         e.key.toLowerCase() === "r" &&
         !(t instanceof HTMLInputElement) &&
@@ -95,6 +96,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
     : [...nav, ["/my-pay", "My pay"] as const];
   // Client demo front door: a full-screen welcome, no app bar.
   if (path === "/")
+    return (
+      <>
+        {children}
+        <Toaster position="bottom-center" />
+      </>
+    );
+  // Public website (client-facing): its own layout, no staff menus.
+  if (path.startsWith("/site"))
     return (
       <>
         {children}

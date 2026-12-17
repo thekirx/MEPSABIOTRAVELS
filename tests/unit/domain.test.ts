@@ -17,7 +17,7 @@ describe("deterministic seed and quotation math", () => {
       s.bookings.length,
       s.visas.length,
       // 9th quote: a low markup waiting for the owner's OK.
-    ]).toEqual([5, 24, 18, 6, 9, 7, 6]);
+    ]).toEqual([5, 25, 19, 6, 9, 7, 6]); // +1 website customer and inquiry
     expect(quoteTotals(s.quotations[0]).selling).toBe(22000000);
     expect(s.quotations[0].departDate).toBe("2026-12-05");
     expect(s).toEqual(buildSeed(today));
