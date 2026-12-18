@@ -14,69 +14,113 @@
      Hero: a framed photo that opens to full screen as you scroll (a still photo until MEP has a better video).
      The "Where to next?" bar sits on the hero's bottom edge, half on the photo and half on the Reels,
      so it reads as the bridge between them, not a section of its own. */
-  :root { --display: "Inter Tight", system-ui, sans-serif; --hdr: 72px; --half: 60px; }
-  @media (max-width: 600px) { :root { --hdr: 64px; } }
+  :root { --display: "Inter Tight", system-ui, sans-serif; --hdr: 84px; --half: 60px; --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
+  @media (max-width: 600px) { :root { --hdr: 72px; } }
   .display { font-family: var(--display); font-weight: 800; letter-spacing: -0.045em; }
 
-  /* ---------- Navbar ---------- */
-  .nav { position: sticky; top: 0; z-index: 40; background: var(--char); color: #fff; transition: transform 300ms var(--ease-out), box-shadow 200ms ease; }
-  .nav[data-scrolled] { box-shadow: 0 1px 0 oklch(1 0 0 / .06), 0 10px 30px oklch(0 0 0 / .16); }
-  .nav[data-hidden] { transform: translateY(-100%); transition-duration: 220ms; }
-  .nav .wrap { display: flex; align-items: center; gap: 20px; height: var(--hdr); }
-  .nav .logo { height: 44px; }
-  .nav .links { display: flex; gap: 4px; margin-left: 12px; }
-  .nav .links a { position: relative; color: #cfd1d6; text-decoration: none; font-weight: 500; padding: 10px 12px; border-radius: 10px; transition: color 150ms ease, background-color 150ms ease; }
-  @media (hover: hover) { .nav .links a:hover { color: #fff; background: oklch(1 0 0 / .06); } }
-  .nav .links a[aria-current] { color: #fff; }
-  .nav .links a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; border-radius: 2px; background: var(--lime); scale: 0 1; transition: scale 250ms var(--ease-out); }
-  .nav .links a[aria-current]::after { scale: 1 1; }
-  .nav .act { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-  .nav .call { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; padding: 6px 12px 6px 6px; border-radius: 999px; transition: background-color 150ms ease; }
-  @media (hover: hover) { .nav .call:hover { background: oklch(1 0 0 / .06); } }
-  .nav .call .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0 / .08); color: var(--lime); }
-  .nav .call .ic svg { width: 17px; height: 17px; }
-  .nav .call small { display: block; color: #a9acb2; font-size: .75rem; line-height: 1.1; } .nav .call b { font-weight: 600; font-size: .9375rem; line-height: 1.2; }
-  .nav .btn { padding: 12px 18px; }
-  .menu-btn { display: none; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid transparent; background: oklch(1 0 0 / .08); color: #fff; font: 600 .9375rem/1 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 140ms var(--ease-out); }
-  .menu-btn:active { transform: scale(.96); } .menu-btn svg { width: 18px; height: 18px; }
-  .nav :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-  @media (max-width: 1080px) { .nav .links { display: none; } .menu-btn { display: inline-flex; } }
-  @media (max-width: 760px) { .nav .call { padding: 0; } .nav .call span:last-child { display: none; } .nav .call .ic { width: 44px; height: 44px; } }
-  @media (max-width: 600px) { .nav .logo { height: 34px; } .nav .wrap { gap: 8px; } .nav .act { gap: 6px; } .nav .btn { padding: 11px 14px; } .menu-btn span { display: none; } .menu-btn { width: 44px; padding: 0; justify-content: center; } }
-  @media (max-width: 360px) { .nav .call { display: none; } }
+  /* ---------- Navbar: a floating charcoal pill; Menu grows it into the full Destinations panel ---------- */
+  header.nav { position: fixed; top: 12px; left: 0; right: 0; z-index: 40; pointer-events: none; background: none; box-shadow: none !important; transition: translate 300ms var(--ease-out); }
+  header.nav[data-hidden] { translate: 0 calc(-100% - 16px); transition-duration: 220ms; }
+  .pill { pointer-events: auto; width: min(1240px, calc(100% - 24px)); margin-inline: auto; background: var(--char); color: #fff; border-radius: 30px; border: 1px solid transparent;
+    box-shadow: 0 0 0 1px oklch(1 0 0 / .06) inset, 0 14px 36px oklch(0 0 0 / .24), 0 2px 6px oklch(0 0 0 / .12);
+    display: grid; grid-template-rows: auto 0fr; transition: grid-template-rows 240ms var(--ease-drawer); max-height: calc(100dvh - 24px); }
+  .pill.open { grid-template-rows: auto 1fr; transition-duration: 380ms; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; min-height: 60px; }
+  .row .logo img { height: 42px; width: auto; display: block; }
+  header nav.links { display: flex; gap: 2px; margin: 0 auto; }
+  header nav.links a { position: relative; color: #cfd1d6; text-decoration: none; font: 500 1rem/1 var(--body); padding: 12px; border-radius: 10px; transition: color 150ms ease, background-color 150ms ease; }
+  @media (hover: hover) { header nav.links a:hover { color: #fff; background: oklch(1 0 0 / .06); } }
+  header nav.links a[aria-current] { color: #fff; }
+  header nav.links a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--lime); scale: 0 1; transition: scale 250ms var(--ease-out); }
+  header nav.links a[aria-current]::after { scale: 1 1; }
+  .act { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  header nav.links + .act { margin-left: 0; }
+  .call { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; padding: 0 12px 0 0; border-radius: 999px; transition: background-color 150ms ease; }
+  @media (hover: hover) { .call:hover { background: oklch(1 0 0 / .06); } }
+  .round { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0 / .08); color: var(--lime); }
+  .round svg { width: 18px; height: 18px; }
+  .call small { display: block; color: #a9acb2; font-size: .75rem; line-height: 1.2; } .call b { font-weight: 600; font-size: .9375rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .pill .cta { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 999px; background: var(--lime); color: var(--char); font: 700 .9375rem/1 var(--body); text-decoration: none; white-space: nowrap; border: 1px solid transparent; transition: transform 140ms var(--ease-out); }
+  .menu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid transparent; background: oklch(1 0 0 / .08); color: #fff; font: 600 .9375rem/1 var(--body); cursor: pointer; transition: transform 140ms var(--ease-out), background-color 150ms ease; }
+  @media (hover: hover) { .menu-btn:hover { background: oklch(1 0 0 / .14); } }
+  .menu-btn svg { width: 18px; height: 18px; } .menu-btn .x { display: none; }
+  .menu-btn[aria-expanded="true"] .x { display: block; } .menu-btn[aria-expanded="true"] .h { display: none; }
+  .pill .cta:active, .menu-btn:active { transform: scale(.96); }
+  .pill a, .pill button { -webkit-tap-highlight-color: transparent; }
+  .pill :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+  @media (max-width: 1100px) { header nav.links, .call > span:last-child { display: none; } .call { padding: 0; } }
+  @media (max-width: 600px) { header.nav { top: 8px; } .pill { width: calc(100% - 16px); border-radius: 28px; } .row { padding-left: 12px; gap: 6px; min-height: 56px; } .row .logo img { height: 34px; }
+    .menu-btn span { display: none; } .menu-btn { padding: 0; } .pill .cta { padding: 0 14px; height: 44px; } .menu-btn { height: 44px; min-width: 44px; } }
+  @media (max-width: 350px) { .call { display: none; } }
 
-  /* Menu sheet (phones, tablets, foldables) */
-  dialog.menu { margin: 0; inset: var(--hdr) 0 auto; width: 100%; max-width: none; max-height: calc(100dvh - var(--hdr)); padding: 0; border: 0; background: var(--char); color: #fff;
-    overflow: auto; overscroll-behavior: contain; border-radius: 0 0 24px 24px; box-shadow: 0 30px 60px oklch(0 0 0 / .35);
-    opacity: 0; translate: 0 -12px; transition: opacity 180ms ease, translate 180ms var(--ease-out), display 180ms allow-discrete, overlay 180ms allow-discrete; }
-  dialog.menu[open] { opacity: 1; translate: 0 0; transition-duration: 260ms; }
-  @starting-style { dialog.menu[open] { opacity: 0; translate: 0 -12px; } }
-  dialog.menu::backdrop { background: oklch(0.16 0.005 260 / 0); transition: background-color 200ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete; }
-  dialog.menu[open]::backdrop { background: oklch(0.16 0.005 260 / .45); }
-  @starting-style { dialog.menu[open]::backdrop { background: oklch(0.16 0.005 260 / 0); } }
-  .menu .in { padding: 8px 0 24px; }
-  .menu nav a { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; color: #fff; text-decoration: none; font: 700 1.6rem/1.1 var(--display); letter-spacing: -0.03em; border-bottom: 1px solid oklch(1 0 0 / .08); }
-  .menu nav a svg { width: 20px; height: 20px; color: var(--lime); }
-  .menu .reach { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
-  .menu .reach a { display: grid; gap: 6px; justify-items: start; padding: 14px; border-radius: 16px; background: oklch(1 0 0 / .06); color: #fff; text-decoration: none; font-weight: 600; }
-  .menu .reach a small { color: #a9acb2; font-weight: 500; font-size: .8125rem; overflow-wrap: anywhere; }
-  .menu .reach svg { width: 20px; height: 20px; color: var(--lime); }
-  .menu .btn { margin-top: 14px; width: 100%; justify-content: center; min-height: 54px; }
-  @media (max-width: 420px) { .menu .reach { grid-template-columns: 1fr; } }
+  /* The panel inside the pill (C · Destinations) */
+  .panel { overflow: hidden; min-height: 0; }
+  .pill.open .panel { overflow: auto; overscroll-behavior: contain; }
+  .pin-in { padding: 6px 28px 28px; opacity: 0; translate: 0 -6px; transition: opacity 120ms ease, translate 120ms var(--ease-out); }
+  .pill.open .pin-in { opacity: 1; translate: 0 0; transition: opacity 260ms ease 80ms, translate 320ms var(--ease-out) 80ms; }
+  .mega { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 36px; padding-top: 18px; border-top: 1px solid oklch(1 0 0 / .08); }
+  .mega h3 { margin: 0 0 10px; font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #a9acb2; }
+  .mega ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .mega li a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 12px; margin-inline: -12px; border-radius: 12px; color: #fff; text-decoration: none; font-weight: 600; font-size: 1.0625rem; transition: background-color 150ms ease; }
+  .mega li a small { color: #a9acb2; font-weight: 500; font-size: .875rem; font-variant-numeric: tabular-nums; }
+  @media (hover: hover) { .mega li a:hover { background: oklch(1 0 0 / .06); } }
+  .mega .all { display: inline-flex; gap: 6px; align-items: center; margin-top: 10px; color: var(--lime); font-weight: 600; text-decoration: none; }
+  .mega .all svg, .more a svg { width: 16px; height: 16px; }
+  .more { display: grid; gap: 2px; margin-top: 22px; }
+  .more a { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; color: #fff; text-decoration: none; font: 700 1.25rem/1.1 var(--display); letter-spacing: -0.025em; border-bottom: 1px solid oklch(1 0 0 / .08); }
+  .more a svg { color: var(--lime); }
+  .feature { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 3; color: #fff; text-decoration: none; display: block; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; }
+  .feature img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; transition: scale 400ms var(--ease-out); }
+  @media (hover: hover) { .feature:hover img { scale: 1.03; } }
+  .feature::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, oklch(0.16 0.005 260 / .85), transparent 60%); }
+  .feature div { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: 16px; }
+  .feature small { color: var(--lime); font-weight: 600; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
+  .feature b { display: block; font: 800 1.5rem/1.1 var(--display); letter-spacing: -0.03em; margin-top: 4px; }
+  .reach { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; margin-top: 24px; }
+  .reach a { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: oklch(1 0 0 / .06); color: #fff; text-decoration: none; font-weight: 600; min-width: 0; }
+  .reach a small { display: block; color: #a9acb2; font-weight: 500; font-size: .8125rem; overflow-wrap: anywhere; }
+  .reach svg { width: 20px; height: 20px; color: var(--lime); flex: none; }
+  .reach .cta { height: auto; min-height: 52px; justify-content: center; gap: 8px; }
+  .reach .cta svg { color: var(--char); }
+  /* Phones and tablets: the same panel, stacked; the trip lists fold open */
+  .fold summary { display: none; }
+  @media (max-width: 860px) {
+    .pin-in { padding: 4px 16px 18px; }
+    .mega { grid-template-columns: 1fr; gap: 0; padding-top: 6px; }
+    .fold summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; font: 700 1.45rem/1.1 var(--display); letter-spacing: -0.03em; cursor: pointer; list-style: none; border-bottom: 1px solid oklch(1 0 0 / .08); }
+    .fold summary::-webkit-details-marker { display: none; }
+    .fold summary svg { width: 20px; height: 20px; color: var(--lime); transition: rotate 200ms var(--ease-out); }
+    .fold[open] summary svg { rotate: 180deg; }
+    .fold h3 { display: none; } .fold ul { padding: 6px 0 10px; } .fold .all { margin: 0 0 12px; }
+    .fold:not([open]) > :not(summary) { display: none; }
+    .more { margin-top: 0; } .more a { font-size: 1.45rem; padding: 14px 0; }
+    .feature { display: none; }
+    .reach { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
+    .reach a { display: grid; gap: 6px; padding: 12px; }
+    .reach .cta { grid-column: 1 / -1; min-height: 54px; }
+  }
+  @media (max-width: 420px) { .reach { grid-template-columns: 1fr; } .reach a { display: flex; } }
+  .scrim { position: fixed; inset: 0; z-index: 39; background: oklch(0.16 0.005 260 / .5); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .scrim.on { opacity: 1; pointer-events: auto; transition-duration: 300ms; }
+  @media (prefers-reduced-motion: reduce) { .pill, .pin-in, header.nav { transition: none !important; } }
 
   /* ---------- 1 · Hero: Unfold ---------- */
   .stage { position: relative; height: 460svh; background: var(--bg); --p: 0; --u: min(1, calc(var(--p) / 0.26)); }
-  .pin { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); overflow: hidden; }
-  .intro { position: absolute; inset: 0 0 auto; z-index: 1; text-align: center; padding-top: clamp(24px, 6vh, 72px);
+  .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .intro { position: absolute; inset: 0 0 auto; z-index: 1; text-align: center; padding-top: calc(var(--hdr) + clamp(20px, 6vh, 72px));
     opacity: calc(1 - var(--u) * 1.5); transform: translateY(calc(var(--u) * -40px)); }
-  .intro h1 { font-size: clamp(2.6rem, 7.2vw, 7.4rem); line-height: .92; margin: 0 auto; max-width: 13ch; color: var(--char); }
-  .intro h1 mark { background: var(--lime); color: var(--char); padding: 0 .12em; border-radius: .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .intro p { margin: 16px auto 0; max-width: 46ch; color: var(--muted); font-size: clamp(1rem, 1.3vw, 1.1875rem); }
-  .intro .btns { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  /* Headline: always two lines ("We plan it." / "You just show up."), lime highlighter under the last two words only */
+  .intro h1 { font-size: clamp(2.5rem, 6.4vw, 6.25rem); line-height: .96; letter-spacing: -0.045em; margin: 0 auto; color: var(--char); }
+  .intro h1 .l { display: block; white-space: nowrap; }
+  .intro h1 em { font-style: normal; white-space: nowrap; padding: 0 .04em; margin: 0 -.04em;
+    background: linear-gradient(to bottom, transparent 60%, var(--lime) 60%, var(--lime) 90%, transparent 90%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .intro p { margin: clamp(18px, 2.4vh, 26px) auto 0; max-width: 38ch; color: var(--muted); font-size: clamp(1.0625rem, 1.25vw, 1.25rem); line-height: 1.5; text-wrap: pretty; }
+  .intro .btns { display: flex; gap: 10px; justify-content: center; margin-top: clamp(22px, 3vh, 32px); flex-wrap: wrap; }
   .frame { --T: 53%; --S: 15%; --B: 4%; position: absolute; inset: 0; z-index: 2; overflow: hidden; background: var(--char);
     clip-path: inset(calc(var(--T) * (1 - var(--u))) calc(var(--S) * (1 - var(--u))) calc(var(--B) * (1 - var(--u))) round calc(28px * (1 - var(--u)))); }
-  .slide { position: absolute; inset: 0; opacity: 0; transform: translateY(calc((1 - var(--u)) * 14%)) scale(calc(1.16 - .16 * var(--u))); transform-origin: 50% 60%; }
-  .slide:first-child { opacity: 1; }
+  .slide { position: absolute; inset: 0; overflow: hidden; transform: translateY(calc((1 - var(--u)) * 14%)) scale(calc(1.16 - .16 * var(--u))); transform-origin: 50% 60%; }
+  .slide + .slide { translate: 0 100%; box-shadow: 0 -24px 48px oklch(0 0 0 / .35); }
+  .slide::after { content: ""; position: absolute; inset: 0; background: oklch(0.16 0.005 260); opacity: var(--dim, 0); pointer-events: none; }
   .slide img { transform: scale(var(--k, 1)); transform-origin: 50% 55%; }
   .frame::after { content: ""; position: absolute; inset: 0; opacity: var(--u); pointer-events: none;
     background: linear-gradient(to top, oklch(0.16 0.005 260 / .8) 0%, oklch(0.16 0.005 260 / .45) calc(var(--half) * 2 + 18%), transparent 70%),
@@ -85,7 +129,7 @@
     opacity: 0; transform: translateY(16px); transition: opacity 300ms ease, transform 400ms var(--ease-out); pointer-events: none; }
   .over.on { opacity: 1; transform: none; pointer-events: auto; transition-duration: 450ms, 600ms; }
   /* Where we are: three places, the current one lit */
-  .places { position: absolute; z-index: 3; top: 18px; right: max(24px, calc((100% - 1240px) / 2)); display: flex; gap: 6px; padding: 5px; border-radius: 999px;
+  .places { position: absolute; z-index: 3; top: calc(var(--hdr) + 6px); right: max(24px, calc((100% - 1240px) / 2)); display: flex; gap: 6px; padding: 5px; border-radius: 999px;
     background: oklch(0.16 0.005 260 / .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: calc(var(--u) * 2 - 1); }
   .places li { list-style: none; display: flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; color: #d9dbe0; font: 600 .8125rem/1 var(--body); transition: background-color 200ms ease, color 200ms ease; white-space: nowrap; }
   .places li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .6; }
@@ -96,21 +140,21 @@
   .over p { margin: 16px 0 0; max-width: 42ch; color: #eceef1; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); }
   @media (max-width: 700px) {
     .frame { --T: 52%; --S: 5%; --B: 3%; }
-    .places { top: 12px; left: 12px; right: auto; } .places li { padding: 6px 9px; font-size: .75rem; } .places li:not(.on) span { display: none; }
+    .places { top: calc(var(--hdr) + 4px); left: 12px; right: auto; } .places li { padding: 6px 9px; font-size: .75rem; } .places li:not(.on) span { display: none; }
     .intro .btns .btn { flex: 1 1 auto; justify-content: center; }
   }
-  @media (max-width: 380px) { .intro h1 { font-size: 2.35rem; } .intro p { font-size: .9375rem; } }
+  @media (max-width: 380px) { .intro h1 { font-size: 2.2rem; } .intro p { font-size: 1rem; } }
   /* Still layout: reduced motion, short landscape phones, dual-screen spanning */
   .stage.static { height: auto; }
   .stage.static .pin { position: relative; top: 0; height: auto; overflow: visible; }
   .stage.static .intro { position: static; opacity: 1; transform: none; padding-bottom: 28px; }
   .stage.static .frame { position: relative; height: max(560px, 86svh); clip-path: none; }
-  .stage.static .slide { transform: none; } .stage.static .slide:not(:first-child), .stage.static .over:not(:first-of-type), .stage.static .places { display: none; }
+  .stage.static .slide { transform: none; translate: none; } .stage.static .slide:not(:first-child), .stage.static .over:not(:first-of-type), .stage.static .places { display: none; }
   .stage.static .over:first-of-type { opacity: 1; transform: none; pointer-events: auto; }
   @media (horizontal-viewport-segments: 2) {
     .stage.static .pin { display: grid; grid-template-columns: env(viewport-segment-width 0 0, 50vw) 1fr; column-gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw)); }
     .stage.static .intro { align-self: center; }
-    .stage.static .frame { height: calc(100svh - var(--hdr)); }
+    .stage.static .frame { height: 100svh; }
     .stage.static .over { left: env(viewport-segment-left 1 0, 50vw); }
   }
 
@@ -178,44 +222,53 @@
 </style>
 </head>
 <body>
-<header class="nav" data-bar id="nav"><div class="wrap">
-  <a class="logo" href="#top"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel, home"></a>
-  <nav class="links" aria-label="Main">
-    <a href="#where" data-sec="where">Plan a trip</a>
-    <a href="#reels" data-sec="reels">Group trips</a>
-    <a href="#">Tours &amp; packages</a>
-    <a href="#">Visa &amp; passport</a>
-    <a href="#">About us</a>
-  </nav>
-  <div class="act">
-    <a class="call" href="tel:+63288870943" aria-label="Call MEP, (02) 8887-0943"><span class="ic" data-icon="phone"></span><span><small>Call us</small><b>(02) 8887-0943</b></span></a>
-    <a class="btn btn-lime press" href="#where" data-quote>Get a quote</a>
-    <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+<header class="nav" data-bar id="nav">
+  <div class="pill" id="pill">
+    <div class="row">
+      <a class="logo" href="#top"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel, home"></a>
+      <nav class="links" aria-label="Main">
+        <a href="#where" data-sec="where">Plan a trip</a>
+        <a href="#reels" data-sec="reels">Group trips</a>
+        <a href="#">Tours &amp; packages</a>
+        <a href="#">Visa &amp; passport</a>
+        <a href="#">About us</a>
+      </nav>
+      <div class="act">
+        <a class="call" href="tel:+63288870943" aria-label="Call MEP, (02) 8887-0943"><span class="round" data-icon="phone"></span><span><small>Call us</small><b>(02) 8887-0943</b></span></a>
+        <a class="cta" href="#where" data-quote>Get a quote</a>
+        <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="panel"><svg class="h" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Menu</span></button>
+      </div>
+    </div>
+    <div class="panel" id="panel" role="region" aria-label="Menu" inert><div class="pin-in">
+      <div class="mega">
+        <details class="fold" open><summary>Philippines <span data-icon="chev"></span></summary><h3>Philippines</h3><ul id="m-ph"></ul><a class="all" href="#" data-close>All Philippine trips <span data-icon="arrow"></span></a></details>
+        <div>
+          <details class="fold"><summary>Abroad <span data-icon="chev"></span></summary><h3>Abroad</h3><ul id="m-ab"></ul><a class="all" href="#" data-close>All trips abroad <span data-icon="arrow"></span></a></details>
+          <nav class="more" aria-label="More">
+            <a href="#reels" data-close>Group trips <span data-icon="arrow"></span></a>
+            <a href="#" data-close>Visa &amp; passport <span data-icon="arrow"></span></a>
+            <a href="#" data-close>About us <span data-icon="arrow"></span></a>
+          </nav>
+        </div>
+        <a class="feature" href="#reels" data-close><img src="media/hero/fort-santiago-wide.jpg" alt="" loading="lazy"><div><small>Group day tours</small><b>Intramuros &amp; old Manila</b></div></a>
+      </div>
+      <div class="reach">
+        <a href="tel:+63288870943"><span data-icon="phone"></span><span>Call<small>(02) 8887-0943</small></span></a>
+        <a href="#"><span data-icon="chat"></span><span>Text us<small>0917-868-9974</small></span></a>
+        <a href="mailto:reservations@meptravel.com"><span data-icon="mail"></span><span>Email<small>reservations@meptravel.com</small></span></a>
+        <a class="cta" href="#where" data-quote data-close>Get a group quote <span data-icon="arrow"></span></a>
+      </div>
+    </div></div>
   </div>
-</div></header>
-
-<dialog class="menu" id="menu" aria-label="Menu"><div class="wrap in">
-  <nav aria-label="Main">
-    <a href="#where" data-close>Plan a trip <span data-icon="arrow"></span></a>
-    <a href="#reels" data-close>Group trips <span data-icon="arrow"></span></a>
-    <a href="#" data-close>Tours &amp; packages <span data-icon="arrow"></span></a>
-    <a href="#" data-close>Visa &amp; passport <span data-icon="arrow"></span></a>
-    <a href="#" data-close>About us <span data-icon="arrow"></span></a>
-  </nav>
-  <div class="reach">
-    <a href="tel:+63288870943"><span data-icon="phone"></span>Call<small>(02) 8887-0943</small></a>
-    <a href="#"><span data-icon="chat"></span>Text us<small>0917-868-9974</small></a>
-    <a href="mailto:reservations@meptravel.com"><span data-icon="mail"></span>Email<small>reservations@meptravel.com</small></a>
-  </div>
-  <a class="btn btn-lime press" href="#where" data-quote data-close>Get a group quote <span data-icon="arrow"></span></a>
-</div></dialog>
+</header>
+<div class="scrim" id="scrim"></div>
 
 <main>
   <section class="stage" id="top" data-expand data-static-when="(orientation: landscape) and (max-height: 500px), (horizontal-viewport-segments: 2)">
     <div class="pin">
       <div class="intro"><div class="wrap">
-        <h1 class="display rise">We plan it. You just <mark>show up.</mark></h1>
-        <p class="rise d1">Group trips for companies, schools and families, in the Philippines and abroad, since 2014.</p>
+        <h1 class="display rise"><span class="l">We plan it.</span><span class="l">You just <em>show up.</em></span></h1>
+        <p class="rise d1">Group trips for companies, schools and families, around the Philippines and abroad, since&nbsp;2014.</p>
         <div class="btns rise d2"><a class="btn btn-dark press" href="#where" data-quote>Get a group quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#reels">See our trips</a></div>
       </div></div>
       <div class="frame" id="frame">
@@ -224,17 +277,17 @@
         <div class="slide"><picture><source media="(orientation: portrait)" srcset="media/hero/luneta-tall.jpg"><img class="fill" src="media/hero/luneta-wide.jpg" alt="The group posing in front of the Rizal Monument in Manila on a clear day" loading="lazy" style="object-position: 50% 55%"></picture></div>
         <ul class="places" aria-hidden="true"><li class="on"><span>National Museum</span></li><li><span>Fort Santiago</span></li><li><span>Rizal Park</span></li></ul>
       </div>
-      <div class="over" data-show="0.2" data-hide="0.47"><div class="wrap">
+      <div class="over" data-show="0.2" data-hide="0.44"><div class="wrap">
         <p class="eyebrow">First stop · National Museum of Natural History</p>
         <h2 class="display">We plan it. You enjoy it.</h2>
         <p>A company outing we ran last week. It started with a guide who knows the stories and time to look around.</p>
       </div></div>
-      <div class="over" data-show="0.5" data-hide="0.72"><div class="wrap">
+      <div class="over" data-show="0.55" data-hide="0.7"><div class="wrap">
         <p class="eyebrow">Next · Fort Santiago, Intramuros</p>
         <h2 class="display">Bring the whole office.</h2>
         <p>Then a walk through old Manila. The coach, the guide and every entrance fee were in one quote.</p>
       </div></div>
-      <div class="over" data-show="0.75" data-hide="1.01"><div class="wrap">
+      <div class="over" data-show="0.81" data-hide="1.01"><div class="wrap">
         <p class="eyebrow">Last stop · Rizal Park, Manila</p>
         <h2 class="display">Everyone in the picture.</h2>
         <p>One day, one plan, one price for the whole group. Where should yours go?</p>
@@ -290,10 +343,14 @@
   const clamp = (v) => Math.max(0, Math.min(1, v));
   const story = () => {
     const p = parseFloat(stage.style.getPropertyValue("--p")) || 0, still = stage.classList.contains("static");
-    const f2 = still ? 0 : clamp((p - 0.47) / 0.06), f3 = still ? 0 : clamp((p - 0.72) / 0.06);
-    slides[1].style.opacity = f2; slides[2].style.opacity = f3;
+    // Each next photo slides up over the last one; the one underneath drifts up a little and darkens.
+    const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const f2 = still ? 0 : ease(clamp((p - 0.44) / 0.11)), f3 = still ? 0 : ease(clamp((p - 0.70) / 0.11));
+    slides[0].style.translate = `0 ${-12 * f2}%`; slides[0].style.setProperty("--dim", (0.55 * f2).toFixed(3));
+    slides[1].style.translate = `0 ${(1 - f2) * 100 - 12 * f3}%`; slides[1].style.setProperty("--dim", (0.55 * f3).toFixed(3));
+    slides[2].style.translate = `0 ${(1 - f3) * 100}%`;
     // slow push-in on each photo while it's on screen
-    slides.forEach((s, i) => { const a = [0.26, 0.47, 0.72][i], b = [0.53, 0.78, 1][i]; s.style.setProperty("--k", (1.06 - 0.06 * clamp((p - a) / (b - a))).toFixed(4)); });
+    slides.forEach((s, i) => { const a = [0.26, 0.5, 0.76][i], b = [0.55, 0.81, 1][i]; s.style.setProperty("--k", (1.06 - 0.06 * clamp((p - a) / (b - a))).toFixed(4)); });
     const cur = f3 > 0.5 ? 2 : f2 > 0.5 ? 1 : 0;
     dots.forEach((d, i) => d.classList.toggle("on", i === cur));
     overs.forEach((o, i) => { const on = still ? i === 0 : p >= +o.dataset.show && p < +o.dataset.hide; o.classList.toggle("on", on); o.inert = !on; });
@@ -308,7 +365,7 @@
   let lastY = scrollY;
   addEventListener("scroll", () => {
     const y = scrollY, past = y > stage.offsetTop + stage.offsetHeight - innerHeight * 0.5;
-    const open = document.getElementById("menu").open || nav.contains(document.activeElement);
+    const open = pill.classList.contains("open") || nav.contains(document.activeElement);
     nav.toggleAttribute("data-hidden", !reduce && past && y > lastY + 4 && !open);
     if (y < lastY - 4 || !past) nav.removeAttribute("data-hidden");
     lastY = y;
@@ -325,18 +382,32 @@
   const where = document.getElementById("w-where");
   document.querySelectorAll("[data-quote]").forEach((a) => a.addEventListener("click", (ev) => {
     ev.preventDefault();
-    document.getElementById("menu").close();
+    setMenu(false, false);
     const y = bar.getBoundingClientRect().top + scrollY - innerHeight * 0.3;
     scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
     setTimeout(() => where.focus({ preventScroll: true }), reduce ? 0 : 500);
   }));
 
-  /* Menu sheet */
-  const menu = document.getElementById("menu"), mb = document.getElementById("menuBtn");
-  mb.addEventListener("click", () => { menu.open ? menu.close() : menu.showModal(); mb.setAttribute("aria-expanded", String(menu.open)); });
-  menu.addEventListener("close", () => mb.setAttribute("aria-expanded", "false"));
-  menu.addEventListener("click", (ev) => { if (ev.target === menu || ev.target.closest("[data-close]")) menu.close(); });
-  matchMedia("(min-width: 1081px)").addEventListener("change", (e) => { if (e.matches) menu.close(); });
+  /* Menu: the pill grows into the Destinations panel. Esc, the scrim or any link closes it. */
+  const pill = document.getElementById("pill"), panel = document.getElementById("panel"), mb = document.getElementById("menuBtn"), scrim = document.getElementById("scrim");
+  function setMenu(open, refocus = true) {
+    pill.classList.toggle("open", open); scrim.classList.toggle("on", open); panel.inert = !open; mb.setAttribute("aria-expanded", String(open));
+    if (open) { nav.removeAttribute("data-hidden"); [...panel.querySelectorAll("a, summary")].find((e) => e.offsetParent)?.focus({ preventScroll: true }); }
+    else if (refocus && pill.contains(document.activeElement)) mb.focus();
+  }
+  mb.addEventListener("click", () => setMenu(!pill.classList.contains("open")));
+  scrim.addEventListener("click", () => setMenu(false));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && pill.classList.contains("open")) setMenu(false); });
+  panel.addEventListener("click", (e) => { if (e.target.closest("[data-close]") && !e.target.closest("[data-quote]")) setMenu(false, false); });
+  const peso = (n) => "₱" + n.toLocaleString("en-PH");
+  const tripList = (arr) => arr.map((t) => `<li><a href="#" data-close>${t.dest.split(",")[0]} <small>from ${peso(t.price)}</small></a></li>`).join("");
+  document.getElementById("m-ph").innerHTML = tripList((window.MEP?.trips || []).filter((t) => t.region === "Domestic"));
+  document.getElementById("m-ab").innerHTML = tripList((window.MEP?.trips || []).filter((t) => t.region === "International"));
+  // On wide screens both trip lists stay open; on phones they fold.
+  const wide = matchMedia("(min-width: 861px)");
+  const folds = () => document.querySelectorAll(".fold").forEach((d, i) => { d.open = wide.matches || i === 0; });
+  wide.addEventListener("change", folds); folds();
+  if (new URLSearchParams(location.search).get("menu")) setMenu(true);
 
   /* Where to next? */
   const trips = window.MEP?.trips || [];
