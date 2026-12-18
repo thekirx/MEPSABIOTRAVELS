@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEP website · navbar options</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: #f3f1ea; color: #1d1e21; font-family: system-ui, sans-serif; }
+  .wrap { width: min(1320px, calc(100% - 40px)); margin-inline: auto; }
+  header.top { padding: 40px 0 8px; }
+  h1 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); letter-spacing: -0.02em; margin: 0 0 10px; }
+  .lede { max-width: 76ch; color: #4a4c52; margin: 0; }
+  .rec { margin: 22px 0 8px; padding: 18px 20px; border-radius: 16px; background: #292b2f; color: #fff; max-width: 900px; }
+  .rec b { color: #c8e63c; }
+  .h { padding: 36px 0; border-top: 1px solid #dcd8cc; }
+  .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 14px; }
+  .hd h2 { margin: 0; font-size: 1.6rem; letter-spacing: -0.01em; }
+  .hd h2 small { font-size: .9rem; font-weight: 600; color: #3f5f00; background: #c8e63c; padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+  .hd a { color: #1d1e21; font-weight: 600; }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 16px; color: #3a3c41; font-size: .9375rem; }
+  .notes b { display: block; color: #1d1e21; font-size: .8125rem; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .shots { display: grid; grid-template-columns: minmax(0, 1fr) 200px 200px; gap: 16px; align-items: start; }
+  .frame { position: relative; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px oklch(0 0 0 / .08), 0 12px 30px oklch(0 0 0 / .08); }
+  .frame iframe { border: 0; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .frame.desk { aspect-ratio: 1440 / 760; } .frame.desk iframe { width: 1440px; height: 760px; }
+  .frame.phone { aspect-ratio: 390 / 760; border-radius: 26px; } .frame.phone iframe { width: 390px; height: 760px; }
+  .cap { font-size: .8125rem; color: #6a6c72; margin-top: 6px; }
+  @media (max-width: 1000px) { .shots { grid-template-columns: 1fr 1fr; } .shots > :first-child { grid-column: 1 / -1; } .notes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Navbar options</h1>
+  <p class="lede">Four navbars on the same page, with the same hero underneath. All keep the logo on charcoal (the logo file has a charcoal background) and one lime "Get a quote" button. Every preview is live: click the menu, scroll inside it, or open it on its own. The phone on the right shows the menu open.</p>
+  <div class="rec">My pick: <b>B · Floating pill</b>, with <b>C's Destinations panel</b> added once the site has more trips. The pill gives the page air and looks the most current, and on phones it grows into the menu in place instead of covering the page.</div>
+</div></header>
+<main class="wrap" id="list"></main>
+<script>
+  const N = [
+    ["a", "A · Classic bar", "Today's bar, tidied: full-width charcoal strip, links centred, call button and lime quote button on the right. On phones a menu drops down from under the bar.", "Familiar and solid. Nobody has to think about it.", "Plain. A heavy dark strip across the top of a light page."],
+    ["b", "B · Floating pill", "The bar lifts off the top edge and floats as a rounded charcoal pill with a soft shadow, so the cream page and photo show around it. On phones, tapping Menu grows the pill downward into the menu.", "Lighter and more modern; the hero photo gets the whole screen behind it.", "Slightly less room for links on mid-size laptops.", true],
+    ["c", "C · Destinations panel", "\"Destinations\" opens a big panel listing every trip with its starting price, split into Philippines and Abroad, plus a featured group tour photo. On phones the same lists fold open inside the menu.", "Fastest way to a specific trip; shows what MEP sells right in the menu.", "More to build and keep up to date, and only worth it with more than a handful of trips."],
+    ["d", "D · Phone tab bar", "Computers keep the classic bar. On phones the top bar shrinks to logo and call, and an app-style bar sits at the bottom: Home, Trips, a lime Quote button, Call and Menu, all within thumb reach.", "Best for phone visitors: quote and call are always one thumb-tap away.", "Feels like an app; covers a strip of the page and can clash with the browser's own bottom bar."],
+  ];
+  document.getElementById("list").innerHTML = N.map(([v, n, idea, good, bad, pick]) => `
+    <section class="h">
+      <div class="hd"><h2>${n}${pick ? "<small>My pick</small>" : ""}</h2><a href="nav.html?v=${v}" target="_blank">Open on its own ↗</a></div>
+      <div class="notes"><div><b>Idea</b>${idea}</div><div><b>Best at</b>${good}</div><div><b>Trade-off</b>${bad}</div></div>
+      <div class="shots">
+        <div><div class="frame desk"><iframe src="nav.html?v=${v}${v === "c" ? "&open=1" : ""}" title="${n} on a computer" loading="lazy"></iframe></div><div class="cap">Computer${v === "c" ? ", Destinations open" : ""}</div></div>
+        <div><div class="frame phone"><iframe src="nav.html?v=${v}" title="${n} on a phone" loading="lazy"></iframe></div><div class="cap">Phone</div></div>
+        <div><div class="frame phone"><iframe src="nav.html?v=${v}&menu=1" title="${n} on a phone, menu open" loading="lazy"></iframe></div><div class="cap">Phone, menu open</div></div>
+      </div>
+    </section>`).join("");
+  const fit = () => document.querySelectorAll(".frame").forEach((fr) => { const i = fr.querySelector("iframe"); i.style.transform = `scale(${fr.clientWidth / parseFloat(getComputedStyle(i).width)})`; });
+  new ResizeObserver(fit).observe(document.body); addEventListener("load", fit);
+</script>
+</body>
+</html>

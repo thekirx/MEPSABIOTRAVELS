@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Navbar study · MEP Sabio Travel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="r4.css">
+<style>
+  /* One page, four navbars (?v=a|b|c|d). ?menu=1 opens the phone menu, ?open=1 opens C's Destinations panel.
+     The logo PNG has a charcoal background, so every option keeps the logo on charcoal. */
+  :root { --display: "Inter Tight", system-ui, sans-serif; --char: #292b2f; --ink2: #1d1e21; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); --hdr: 72px; }
+  body { background: var(--bg); }
+  .ic svg, .iconbtn svg { width: 18px; height: 18px; }
+  /* r4.css styles every header nav; reset it here so these options own their layout */
+  header nav { margin: 0; gap: 0; } header .msheet nav { display: block; } header .msheet nav a { color: #fff; }
+  @media (max-width: 1020px) { header nav.links { display: none; } }
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+  .nav a, .nav button { -webkit-tap-highlight-color: transparent; }
+  .logo img { height: 42px; width: auto; display: block; }
+  .cta { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; background: var(--lime); color: var(--char); font: 700 .9375rem/1 var(--body); text-decoration: none; border: 1px solid transparent; transition: transform 140ms var(--ease-out); white-space: nowrap; }
+  .cta:active, .iconbtn:active, .menu-btn:active { transform: scale(.96); }
+  .iconbtn { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0 / .08); color: var(--lime); border: 1px solid transparent; text-decoration: none; transition: transform 140ms var(--ease-out), background-color 150ms ease; }
+  @media (hover: hover) { .iconbtn:hover { background: oklch(1 0 0 / .14); } }
+  .menu-btn { display: none; align-items: center; justify-content: center; gap: 8px; height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid transparent; background: oklch(1 0 0 / .08); color: #fff; font: 600 .9375rem/1 var(--body); cursor: pointer; transition: transform 140ms var(--ease-out); }
+  .menu-btn svg { width: 18px; height: 18px; }
+  .menu-btn .x { display: none; } .menu-btn[aria-expanded="true"] .x { display: block; } .menu-btn[aria-expanded="true"] .h { display: none; }
+  .links { display: flex; gap: 2px; }
+  .links a, .links button { position: relative; color: #cfd1d6; text-decoration: none; font: 500 1rem/1 var(--body); padding: 12px 12px; border-radius: 10px; background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: color 150ms ease, background-color 150ms ease; }
+  @media (hover: hover) { .links a:hover, .links button:hover { color: #fff; background: oklch(1 0 0 / .06); } }
+  .links [aria-current] { color: #fff; }
+  .links [aria-current]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--lime); }
+  .links .chev { width: 14px; height: 14px; transition: rotate 200ms var(--ease-out); } .links [aria-expanded="true"] .chev { rotate: 180deg; }
+  .callpill { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; padding: 0 12px 0 0; border-radius: 999px; }
+  .callpill small { display: block; color: #a9acb2; font-size: .75rem; line-height: 1.2; } .callpill b { font-weight: 600; font-size: .9375rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  @media (max-width: 1100px) { .links, .callpill span { display: none; } .menu-btn { display: inline-flex; } .callpill { padding: 0; } }
+  @media (max-width: 600px) { :root { --hdr: 64px; } .logo img { height: 34px; } .menu-btn span { display: none; } .cta { padding: 0 14px; } }
+  @media (max-width: 350px) { .callpill { display: none; } }
+
+  /* ---------- A · Classic bar ---------- */
+  .v-a .nav { position: sticky; top: 0; z-index: 40; background: var(--char); color: #fff; }
+  .v-a .nav .wrap { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; height: var(--hdr); }
+  .v-a .links { justify-self: center; }
+  .v-a .act { display: flex; align-items: center; gap: 10px; }
+
+  /* ---------- B · Floating pill ---------- */
+  .v-b .nav { position: fixed; top: 12px; left: 0; right: 0; z-index: 40; pointer-events: none; }
+  .v-b .pill { pointer-events: auto; width: min(1180px, calc(100% - 24px)); margin-inline: auto; background: var(--char); color: #fff; border-radius: 28px; padding: 6px 6px 6px 16px;
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; border: 1px solid transparent;
+    box-shadow: 0 0 0 1px oklch(1 0 0 / .06) inset, 0 12px 32px oklch(0 0 0 / .22), 0 2px 6px oklch(0 0 0 / .12); }
+  .v-b .links { justify-self: center; }
+  .v-b .act { display: flex; align-items: center; gap: 6px; }
+  .v-b .callpill { padding-right: 10px; }
+  .v-b .pill .sheet { grid-column: 1 / -1; }
+  .v-b main { padding-top: calc(var(--hdr) + 24px); }
+  @media (max-width: 600px) { .v-b .nav { top: 8px; } .v-b .pill { width: calc(100% - 16px); padding-left: 12px; border-radius: 26px; } }
+
+  /* ---------- C · Destinations panel ---------- */
+  .v-c .nav { position: sticky; top: 0; z-index: 40; background: var(--char); color: #fff; }
+  .v-c .nav .wrap { display: flex; align-items: center; gap: 20px; height: var(--hdr); }
+  .v-c .links { margin-left: 8px; }
+  .v-c .act { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .mega { position: absolute; left: 0; right: 0; top: 100%; background: var(--char); color: #fff; border-top: 1px solid oklch(1 0 0 / .08); border-radius: 0 0 24px 24px;
+    box-shadow: 0 30px 60px oklch(0 0 0 / .3); opacity: 0; translate: 0 -8px; visibility: hidden; transition: opacity 150ms ease, translate 150ms var(--ease-out), visibility 0s 150ms; }
+  .mega.on { opacity: 1; translate: 0 0; visibility: visible; transition: opacity 200ms ease, translate 260ms var(--ease-out), visibility 0s; }
+  .v-c .nav .mega .wrap { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 32px; padding: 28px 0 32px; height: auto; align-items: start; }
+  @media (max-width: 1100px) { .mega { display: none; } }
+  .mega h3 { margin: 0 0 10px; font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #a9acb2; }
+  .mega ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .mega li a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; margin-inline: -12px; border-radius: 12px; color: #fff; text-decoration: none; font-weight: 600; transition: background-color 150ms ease; }
+  .mega li a small { color: #a9acb2; font-weight: 500; font-variant-numeric: tabular-nums; }
+  @media (hover: hover) { .mega li a:hover { background: oklch(1 0 0 / .06); } }
+  .mega .all { display: inline-flex; gap: 6px; align-items: center; margin-top: 10px; color: var(--lime); font-weight: 600; text-decoration: none; }
+  .mega .all svg { width: 16px; height: 16px; }
+  .feature { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 3; color: #fff; text-decoration: none; display: block; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; }
+  .feature img { width: 100%; height: 100%; object-fit: cover; }
+  .feature::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, oklch(0.16 0.005 260 / .85), transparent 60%); }
+  .feature div { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 14px; }
+  .feature small { color: var(--lime); font-weight: 600; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
+  .feature b { display: block; font: 800 1.35rem/1.1 var(--display); letter-spacing: -0.03em; margin-top: 4px; }
+
+  @media (max-width: 600px) { .v-c .nav .wrap, .v-d .nav .wrap { gap: 8px; } .v-c .act, .v-d .act { gap: 6px; } }
+  /* ---------- D · Phone tab bar ---------- */
+  .v-d .nav { position: sticky; top: 0; z-index: 40; background: var(--char); color: #fff; }
+  .v-d .nav .wrap { display: flex; align-items: center; gap: 20px; height: var(--hdr); }
+  .v-d .links { margin-left: 8px; }
+  .v-d .act { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .tabbar { display: none; }
+  @media (max-width: 760px) {
+    .v-d .nav .act .cta, .v-d .nav .menu-btn { display: none; }
+    .v-d .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 45; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); height: 64px; align-items: center;
+      background: oklch(0.24 0.005 260 / .92); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); border-radius: 22px; border: 1px solid transparent;
+      box-shadow: 0 0 0 1px oklch(1 0 0 / .08) inset, 0 12px 30px oklch(0 0 0 / .3); }
+    .tabbar a, .tabbar button { display: grid; justify-items: center; gap: 4px; color: #b9bcc2; text-decoration: none; font: 600 .6875rem/1 var(--body); background: none; border: 0; cursor: pointer; height: 100%; align-content: center; transition: transform 140ms var(--ease-out); }
+    .tabbar a:active, .tabbar button:active { transform: scale(.94); }
+    .tabbar svg { width: 22px; height: 22px; }
+    .tabbar [aria-current] { color: #fff; } .tabbar [aria-current] svg { color: var(--lime); }
+    .tabbar .q { color: var(--char); } .tabbar .q span:first-child { width: 48px; height: 36px; border-radius: 14px; display: grid; place-items: center; background: var(--lime); }
+    .v-d main { padding-bottom: 96px; }
+  }
+
+  /* ---------- Menu sheet (A, C, D on narrow screens) ---------- */
+  dialog.menu { margin: 0; inset: var(--hdr) 0 auto; width: 100%; max-width: none; max-height: calc(100dvh - var(--hdr)); padding: 0; border: 0; background: var(--char); color: #fff; overflow: auto; overscroll-behavior: contain;
+    border-radius: 0 0 24px 24px; box-shadow: 0 30px 60px oklch(0 0 0 / .35); opacity: 0; translate: 0 -10px;
+    transition: opacity 160ms ease, translate 160ms var(--ease-out), display 160ms allow-discrete, overlay 160ms allow-discrete; }
+  dialog.menu[open] { opacity: 1; translate: 0 0; transition-duration: 240ms; }
+  @starting-style { dialog.menu[open] { opacity: 0; translate: 0 -10px; } }
+  dialog.menu::backdrop { background: oklch(0.16 0.005 260 / .45); }
+  .v-d dialog.menu { inset: auto 0 0; max-height: 86dvh; border-radius: 24px 24px 0 0; translate: 0 24px; padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .v-d dialog.menu[open] { translate: 0 0; }
+  @starting-style { .v-d dialog.menu[open] { translate: 0 24px; } }
+  .sheet { display: none; }
+  .v-b .pill.open .sheet { display: block; }
+  .msheet { padding: 8px 0 20px; outline: none; }
+  .v-b .msheet { padding: 6px 10px 10px 0; }
+  .msheet nav a, .msheet details summary { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; color: #fff; text-decoration: none; font: 700 1.5rem/1.1 var(--display); letter-spacing: -0.03em; border-bottom: 1px solid oklch(1 0 0 / .08); cursor: pointer; list-style: none; }
+  .msheet details summary::-webkit-details-marker { display: none; }
+  .msheet nav svg { width: 20px; height: 20px; color: var(--lime); }
+  .msheet details[open] summary svg { rotate: 90deg; }
+  .msheet details ul { list-style: none; margin: 0; padding: 6px 0 10px; display: grid; gap: 2px; }
+  .msheet details li a { font: 600 1.0625rem/1.2 var(--body); letter-spacing: 0; padding: 10px 0; border: 0; }
+  .msheet details li a small { color: #a9acb2; font-weight: 500; }
+  .reach { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .reach a { display: grid; gap: 6px; justify-items: start; padding: 14px; border-radius: 16px; background: oklch(1 0 0 / .06); color: #fff; text-decoration: none; font-weight: 600; }
+  .reach a small { color: #a9acb2; font-weight: 500; font-size: .8125rem; overflow-wrap: anywhere; }
+  .reach svg { width: 20px; height: 20px; color: var(--lime); }
+  .msheet > .cta { margin-top: 12px; width: 100%; justify-content: center; height: 54px; }
+  .v-d .msheet > .cta { display: none; }
+  @media (max-width: 420px) { .reach { grid-template-columns: 1fr; } }
+
+  /* ---------- Hero preview (same in every option) ---------- */
+  .hero { text-align: center; padding: clamp(40px, 8vh, 96px) 0 0; }
+  .hero h1 { font: 800 clamp(2.7rem, 6.6vw, 6.4rem)/0.95 var(--display); letter-spacing: -0.045em; margin: 0 auto; color: var(--char); text-wrap: balance; }
+  .hero h1 em { font-style: normal; background: linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%); padding: 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .hero p { margin: 20px auto 0; max-width: 40ch; color: var(--muted); font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.5; text-wrap: pretty; }
+  .hero .btns { display: flex; gap: 10px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+  .hero .shot { margin: clamp(32px, 6vh, 56px) auto 0; width: min(1180px, calc(100% - 32px)); aspect-ratio: 16 / 8; border-radius: 28px 28px 0 0; overflow: hidden; outline: 1px solid oklch(0 0 0 / .1); outline-offset: -1px; }
+  .hero .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 55%; }
+  @media (max-width: 600px) { .hero .shot { aspect-ratio: 4 / 5; border-radius: 22px 22px 0 0; } .hero .btns .btn { flex: 1 1 auto; justify-content: center; } }
+  .filler { height: 60vh; background: var(--char); }
+</style>
+</head>
+<body>
+<header class="nav" id="nav"></header>
+<dialog class="menu" id="menu" aria-label="Menu"><div class="wrap"><div class="msheet" id="msheet" tabindex="-1" autofocus></div></div></dialog>
+<main>
+  <section class="hero"><div class="wrap">
+    <h1>We plan it.<br>You just <em>show&nbsp;up.</em></h1>
+    <p>Group trips for companies, schools and families, around the Philippines and abroad, since 2014.</p>
+    <div class="btns"><a class="btn btn-dark press" href="#">Get a group quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#">See our trips</a></div>
+  </div>
+  <div class="shot"><picture><source media="(orientation: portrait)" srcset="media/hero/atrium-tall.jpg"><img src="media/hero/atrium-wide.jpg" alt="A tour group on the white stairs of the National Museum atrium while a guide talks"></picture></div></section>
+  <div class="filler"></div>
+</main>
+<nav class="tabbar" aria-label="Quick links" id="tabbar"></nav>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search), v = /^[abcd]$/.test(q.get("v")) ? q.get("v") : "a";
+  document.body.classList.add("v-" + v);
+  const I = {
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', chev: '<path d="m6 9 6 6 6-6"/>', right: '<path d="m9 6 6 6-6 6"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/>',
+    chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>', mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.9 1.9 0 0 1-2.06 0L2 7"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+  };
+  const ic = (n, c = "") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+  document.querySelectorAll("[data-icon]").forEach((e) => (e.innerHTML = ic(e.dataset.icon)));
+  const trips = window.MEP?.trips || [], peso = (n) => "₱" + n.toLocaleString("en-PH");
+  const PH = trips.filter((t) => t.region === "Domestic"), AB = trips.filter((t) => t.region === "International");
+
+  const logo = `<a class="logo" href="#"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel, home"></a>`;
+  const call = `<a class="callpill" href="tel:+63288870943" aria-label="Call MEP, (02) 8887-0943"><span class="iconbtn" aria-hidden="true">${ic("phone")}</span><span><small>Call us</small><b>(02) 8887-0943</b></span></a>`;
+  const quote = (t = "Get a quote") => `<a class="cta" href="#">${t}</a>`;
+  const menuBtn = `<button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="menu">${ic("menu", "h")}${ic("x", "x")}<span>Menu</span></button>`;
+  const simpleLinks = `<nav class="links" aria-label="Main"><a href="#" aria-current="page">Plan a trip</a><a href="#">Group trips</a><a href="#">Tours &amp; packages</a><a href="#">Visa &amp; passport</a><a href="#">About us</a></nav>`;
+  const reach = `<div class="reach"><a href="tel:+63288870943">${ic("phone")}Call<small>(02) 8887-0943</small></a><a href="#">${ic("chat")}Text us<small>0917-868-9974</small></a><a href="mailto:reservations@meptravel.com">${ic("mail")}Email<small>reservations@meptravel.com</small></a></div>`;
+  const sheetSimple = `<nav aria-label="Main">${["Plan a trip", "Group trips", "Tours & packages", "Visa & passport", "About us"].map((l) => `<a href="#">${l}${ic("arrow")}</a>`).join("")}</nav>${reach}${quote("Get a group quote")}`;
+  const list = (arr) => arr.map((t) => `<li><a href="#">${t.dest.split(",")[0]} <small>from ${peso(t.price)}</small></a></li>`).join("");
+  const sheetMega = `<nav aria-label="Main">
+      <details open><summary>Philippines ${ic("right")}</summary><ul>${list(PH)}</ul></details>
+      <details><summary>Abroad ${ic("right")}</summary><ul>${list(AB)}</ul></details>
+      <a href="#">Group trips${ic("arrow")}</a><a href="#">Visa &amp; passport${ic("arrow")}</a><a href="#">About us${ic("arrow")}</a></nav>${reach}${quote("Get a group quote")}`;
+
+  const nav = document.getElementById("nav"), msheet = document.getElementById("msheet");
+  if (v === "a") {
+    nav.innerHTML = `<div class="wrap">${logo}${simpleLinks}<div class="act">${call}${quote()}${menuBtn}</div></div>`;
+    msheet.innerHTML = sheetSimple;
+  } else if (v === "b") {
+    nav.innerHTML = `<div class="pill" id="pill">${logo}${simpleLinks}<div class="act">${call}${quote()}${menuBtn}</div><div class="sheet"><div class="msheet">${sheetSimple}</div></div></div>`;
+  } else if (v === "c") {
+    nav.innerHTML = `<div class="wrap">${logo}<nav class="links" aria-label="Main"><button type="button" id="destBtn" aria-expanded="false" aria-controls="mega">Destinations ${ic("chev", "chev")}</button><a href="#">Group trips</a><a href="#">Visa &amp; passport</a><a href="#">About us</a></nav><div class="act">${call}${quote()}${menuBtn}</div></div>
+      <div class="mega" id="mega"><div class="wrap">
+        <div><h3>Philippines</h3><ul>${list(PH)}</ul><a class="all" href="#">All Philippine trips ${ic("arrow")}</a></div>
+        <div><h3>Abroad</h3><ul>${list(AB)}</ul><a class="all" href="#">All trips abroad ${ic("arrow")}</a><h3 style="margin-top:24px">Not sure yet?</h3><ul><li><a href="#">Plan a custom trip</a></li></ul></div>
+        <a class="feature" href="#"><img src="media/hero/fort-santiago-wide.jpg" alt=""><div><small>Group day tours</small><b>Intramuros &amp; old Manila</b></div></a>
+      </div></div>`;
+    msheet.innerHTML = sheetMega;
+    const b = document.getElementById("destBtn"), m = document.getElementById("mega");
+    const set = (o) => { m.classList.toggle("on", o); b.setAttribute("aria-expanded", String(o)); };
+    b.addEventListener("click", () => set(b.getAttribute("aria-expanded") !== "true"));
+    addEventListener("keydown", (e) => { if (e.key === "Escape") { set(false); b.focus(); } });
+    document.addEventListener("click", (e) => { if (!nav.contains(e.target)) set(false); });
+    if (q.get("open")) set(true);
+  } else {
+    nav.innerHTML = `<div class="wrap">${logo}${simpleLinks}<div class="act">${call}${quote()}${menuBtn}</div></div>`;
+    msheet.innerHTML = sheetSimple;
+    document.getElementById("tabbar").innerHTML = `
+      <a href="#" aria-current="page"><span>${ic("home")}</span><span>Home</span></a>
+      <a href="#"><span>${ic("globe")}</span><span>Trips</span></a>
+      <a href="#" class="q"><span>${ic("plus")}</span><span style="color:#fff">Quote</span></a>
+      <a href="tel:+63288870943"><span>${ic("phone")}</span><span>Call</span></a>
+      <button type="button" id="tabMenu" aria-controls="menu" aria-expanded="false"><span>${ic("menu")}</span><span>Menu</span></button>`;
+  }
+
+  /* Open/close the menu: a sheet under the bar (A, C), the pill grows (B), a sheet from the bottom (D). */
+  const menu = document.getElementById("menu");
+  const btns = [document.getElementById("menuBtn"), document.getElementById("tabMenu")].filter(Boolean);
+  const sync = () => btns.forEach((x) => x.setAttribute("aria-expanded", String(v === "b" ? document.getElementById("pill").classList.contains("open") : menu.open)));
+  const toggle = () => { if (v === "b") document.getElementById("pill").classList.toggle("open"); else menu.open ? menu.close() : menu.showModal(); sync(); };
+  btns.forEach((x) => x.addEventListener("click", toggle));
+  menu.addEventListener("close", sync);
+  menu.addEventListener("click", (e) => { if (e.target === menu) menu.close(); });
+  if (q.get("menu")) toggle();
+})();
+</script>
+</body>
+</html>
