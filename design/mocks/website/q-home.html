@@ -166,6 +166,12 @@
     .reel { scroll-snap-align: start; } .reel:nth-child(2) { translate: none; }
   }
   @media (prefers-reduced-motion: reduce) { .wbar.rise-in { opacity: 1; translate: 0 -50%; transition: none; } .nav, .nav[data-hidden] { transform: none; } }
+  /* Demo-only photo switcher (not part of the real site) */
+  .demo { position: fixed; left: 12px; bottom: 12px; z-index: 50; display: flex; gap: 4px; align-items: center; padding: 4px; border-radius: 999px; background: oklch(0.2 0.005 260 / .82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #fff; font: 600 .8125rem/1 var(--body); max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; }
+  .demo span { padding: 0 8px 0 10px; color: #a9acb2; white-space: nowrap; }
+  .demo a { color: #fff; text-decoration: none; padding: 9px 12px; border-radius: 999px; white-space: nowrap; }
+  .demo a[aria-current] { background: var(--lime); color: var(--char); }
+  @media (max-width: 600px) { .demo span { display: none; } }
 </style>
 </head>
 <body>
@@ -209,11 +215,11 @@
         <p class="rise d1">Group trips for companies, schools and families, in the Philippines and abroad, since 2014.</p>
         <div class="btns rise d2"><a class="btn btn-dark press" href="#where" data-quote>Get a group quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#reels">See our trips</a></div>
       </div></div>
-      <div class="frame"><img class="fill" src="media/coron-dock.jpg" alt="An MEP tour group in life vests on a wooden dock in Coron, between turquoise water and limestone cliffs"></div>
+      <div class="frame"><picture id="heroPic"><source id="heroTall" media="(orientation: portrait)" srcset="media/hero/fort-santiago-tall.jpg"><img class="fill" id="heroImg" src="media/hero/fort-santiago-wide.jpg" alt=""></picture></div>
       <div class="over"><div class="wrap">
-        <p class="eyebrow">Coron, Palawan · one of our groups</p>
-        <h2 class="display">Same boat. Whole team.</h2>
-        <p>Island hopping in Coron with an MEP group. We can plan this one for yours, or anywhere else you want to go.</p>
+        <p class="eyebrow" id="heroEy"></p>
+        <h2 class="display" id="heroH"></h2>
+        <p id="heroP"></p>
       </div></div>
     </div>
   </section>
@@ -249,6 +255,7 @@
     </div>
   </section>
 </main>
+<nav class="demo" id="demo" aria-label="Demo: choose the hero photo"><span>Hero photo</span></nav>
 <div class="study"><div class="wrap"><span>Q · Home v2: Unfold → Where to next → Reels</span><a href="heroes.html">All hero studies</a></div></div>
 
 <script src="data.js"></script>
@@ -260,6 +267,33 @@
   const nav = document.getElementById("nav");
   const stage = document.querySelector(".stage");
   const bar = document.getElementById("wbar");
+
+  /* Hero photo: wide file for landscape screens, tall crop for portrait phones (switches live on rotate). */
+  const PHOTOS = {
+    fort: { label: "Fort Santiago", wide: "media/hero/fort-santiago-wide.jpg", tall: "media/hero/fort-santiago-tall.jpg", pos: "50% 62%",
+      alt: "A big company group with umbrellas in front of the old stone gate of Fort Santiago, under a bright blue sky",
+      ey: "Fort Santiago, Intramuros · a company outing, December 2026", h: "Bring the whole office.",
+      p: "We ran this walking tour of old Manila for a company group last week: the guide, the coach and every entrance fee in one quote." },
+    luneta: { label: "Rizal Park", wide: "media/hero/luneta-wide.jpg", tall: "media/hero/luneta-tall.jpg", pos: "50% 55%",
+      alt: "A company group posing in front of the Rizal Monument in Manila on a clear day",
+      ey: "Rizal Park, Manila · a company outing, December 2026", h: "Everyone in the picture.",
+      p: "One day, one plan, one price for the whole group. We handle the moving parts so nobody gets left out of the photo." },
+    atrium: { label: "Museum atrium", wide: "media/hero/atrium-wide.jpg", tall: "media/hero/atrium-tall.jpg", pos: "58% 55%",
+      alt: "A tour group sitting on the white stairs of the National Museum atrium while a guide talks",
+      ey: "National Museum of Natural History · December 2026", h: "We plan it. You enjoy it.",
+      p: "A guide who knows the stories, time to look around, and someone from MEP keeping the day on track." },
+    coron: { label: "Coron dock", wide: "media/coron-dock.jpg", tall: "media/coron-dock.jpg", pos: "50% 42%",
+      alt: "An MEP tour group in life vests on a wooden dock in Coron, between turquoise water and limestone cliffs",
+      ey: "Coron, Palawan · one of our groups", h: "Same boat. Whole team.",
+      p: "Island hopping in Coron with an MEP group. We can plan this one for yours, or anywhere else you want to go." },
+  };
+  const pick = new URLSearchParams(location.search).get("photo");
+  const key = PHOTOS[pick] ? pick : "fort", P = PHOTOS[key];
+  const img = document.getElementById("heroImg");
+  document.getElementById("heroTall").srcset = P.tall; img.src = P.wide; img.alt = P.alt; img.style.objectPosition = P.pos;
+  document.getElementById("heroEy").textContent = P.ey; document.getElementById("heroH").textContent = P.h; document.getElementById("heroP").textContent = P.p;
+  const demo = document.getElementById("demo");
+  Object.entries(PHOTOS).forEach(([k, v]) => demo.insertAdjacentHTML("beforeend", `<a href="?photo=${k}"${k === key ? ' aria-current="true"' : ""}>${v.label}</a>`));
 
   /* The bar straddles the hero edge: share half its height with the photo and the Reels. */
   new ResizeObserver(() => root.style.setProperty("--half", Math.round(bar.offsetHeight / 2) + "px")).observe(bar);
