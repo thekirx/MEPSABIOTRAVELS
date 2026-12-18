@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Q · Home · MEP Sabio Travel (Unfold → Where to → Reels)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="r4.css">
+<link rel="stylesheet" href="hero.css">
+<style>
+  /* Q · Home. Hero = Unfold + the animated-website skill's scroll engine: a framed MEP clip opens to
+     full screen, then the clip plays frame by frame as you scroll (canvas), slowing ("dwelling") at
+     each line of copy. Then the Where-to bar, then the Reels.
+     Kept from the skill: frame-sequence canvas, dwell remap, lerped playback, progressive frame
+     loading with a loader, chapter markers, staggered headline, subtle grain.
+     Left out on purpose: custom cursor and floating particles (decoration you rejected in round 2).
+     Works on: phones, foldable covers (~344 wide), foldable inner screens, tablets, desktop, short
+     landscape phones and dual-screen spanning (the last two get a still, stacked layout). */
+  :root { --display: "Inter Tight", system-ui, sans-serif; --hdr: 72px; }
+  @media (max-width: 600px) { :root { --hdr: 64px; } }
+  .display { font-family: var(--display); font-weight: 800; letter-spacing: -0.045em; }
+
+  /* ---------- 1 · Animated hero ---------- */
+  .anim { position: relative; height: 560svh; background: var(--bg); }
+  .pin { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); overflow: hidden; }
+  .intro { position: absolute; inset: 0 0 auto; z-index: 1; text-align: center; padding-top: clamp(24px, 6vh, 72px);
+    opacity: calc(1 - var(--u, 0) * 2.4); transform: translateY(calc(var(--u, 0) * -48px)); }
+  .intro h1 { font-size: clamp(2.6rem, 7.2vw, 7.4rem); line-height: .92; margin: 0 auto; max-width: 13ch; color: var(--char); }
+  .intro h1 .w { display: inline-block; }
+  .intro h1 mark { background: var(--lime); color: var(--char); padding: 0 .12em; border-radius: .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .intro p { margin: 16px auto 0; max-width: 46ch; color: var(--muted); font-size: clamp(1rem, 1.3vw, 1.1875rem); }
+  .intro .btns { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  .split .w { opacity: 0; transform: translateY(.35em); filter: blur(6px); animation: wordin 700ms var(--ease-out) forwards; }
+  @keyframes wordin { to { opacity: 1; transform: none; filter: none; } }
+
+  .frame { --T: 55%; --S: 16%; --B: 4%; position: absolute; inset: 0; z-index: 2; background: var(--char); overflow: hidden;
+    clip-path: inset(calc(var(--T) * (1 - var(--u, 0))) calc(var(--S) * (1 - var(--u, 0))) calc(var(--B) * (1 - var(--u, 0))) round calc(28px * (1 - var(--u, 0)))); }
+  .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .frame .shade { position: absolute; inset: 0; pointer-events: none; opacity: var(--u, 0);
+    background: linear-gradient(to right, oklch(0.16 0.005 260 / .66), oklch(0.16 0.005 260 / .2) 50%, transparent 70%), linear-gradient(to top, oklch(0.16 0.005 260 / .6), transparent 45%); }
+  .frame .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, oklch(0.16 0.005 260 / .35)); }
+  .frame .grain { position: absolute; inset: -50%; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .loader { position: absolute; left: 50%; bottom: 8%; translate: -50% 0; z-index: 3; display: grid; justify-items: center; gap: 8px; color: #fff;
+    font: 600 .75rem/1 var(--body); letter-spacing: .2em; text-transform: uppercase; transition: opacity 400ms ease, filter 400ms ease; }
+  .loader i { width: 140px; height: 2px; background: oklch(1 0 0 / .2); border-radius: 2px; overflow: hidden; display: block; }
+  .loader i b { display: block; height: 100%; width: calc(var(--l, 0) * 100%); background: var(--lime); transition: width 200ms ease; }
+  .loader.gone { opacity: 0; filter: blur(8px); pointer-events: none; }
+  .place { position: absolute; z-index: 3; right: clamp(16px, 3vw, 40px); top: clamp(16px, 3vh, 32px); opacity: var(--u, 0);
+    background: oklch(0.16 0.005 260 / .5); padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+  /* Copy that appears on the playing clip */
+  .t { position: absolute; z-index: 4; left: 0; right: 0; bottom: clamp(32px, 9vh, 96px); color: #fff; pointer-events: none;
+    opacity: 0; transform: translateX(-20px); filter: blur(6px); transition: opacity 500ms ease, transform 700ms var(--ease-out), filter 500ms ease; }
+  .t.on { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .t .wrap > * { max-width: 34rem; }
+  .t .eyebrow { color: var(--lime); margin-bottom: 12px; }
+  .t h2 { font-size: clamp(2.4rem, 5.6vw, 5.4rem); line-height: .92; margin: 0; max-width: 12ch; }
+  .t p { margin: 16px 0 0; color: #eceef1; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); max-width: 40ch; }
+  .t .btn { margin-top: 22px; }
+
+  /* Chapter markers (skill): where you are in the hero */
+  .chap { position: absolute; z-index: 5; right: clamp(14px, 2vw, 28px); top: 50%; translate: 0 -50%; display: grid; gap: 6px; opacity: var(--u, 0); list-style: none; margin: 0; padding: 0; }
+  .chap li { display: grid; justify-items: center; gap: 6px; }
+  .chap li::after { content: ""; width: 1px; height: 28px; background: linear-gradient(var(--lime) calc(var(--f, 0) * 100%), oklch(1 0 0 / .25) 0); }
+  .chap li:last-child::after { display: none; }
+  .chap button { width: 24px; height: 24px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .chap button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: oklch(1 0 0 / .5); transition: background-color 200ms ease, box-shadow 200ms ease, scale 200ms var(--ease-out); }
+  .chap .on button::before { background: var(--lime); box-shadow: 0 0 0 4px oklch(0.88 0.2 120 / .25); scale: 1.2; }
+  .chap button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 50%; }
+
+  @media (max-width: 700px) {
+    .frame { --T: 52%; --S: 5%; --B: 3%; }
+    .chap { display: none; }
+    .intro .btns .btn { flex: 1 1 auto; justify-content: center; }
+    .t { bottom: 28px; }
+    .place { top: 12px; left: 12px; right: auto; font-size: .75rem; padding: 6px 10px; }
+    .t { bottom: 76px; }
+  }
+  @media (max-width: 380px) { .intro h1 { font-size: 2.35rem; } .intro p { font-size: .9375rem; } }
+
+  /* Still, stacked layout: reduced motion, short landscape phones, dual-screen spanning */
+  .anim.static { height: auto; }
+  .anim.static .pin { position: relative; top: 0; height: auto; overflow: visible; display: grid; }
+  .anim.static .intro { position: static; opacity: 1; transform: none; padding-bottom: 28px; }
+  .anim.static .frame { position: relative; height: min(80svh, 720px); clip-path: none; }
+  .anim.static .frame .shade { opacity: .6; }
+  .anim.static .t { position: static; opacity: 1; transform: none; filter: none; color: var(--ink); padding: 28px 0 0; }
+  .anim.static .t .eyebrow { color: #3f5f00; } .anim.static .t p { color: var(--muted); }
+  .anim.static .t:last-of-type { padding-bottom: 40px; }
+  .anim.static .chap { display: none; }
+  .anim.static .place { opacity: 1; }
+  @media (horizontal-viewport-segments: 2) {
+    .anim.static .pin { grid-template-columns: env(viewport-segment-width 0 0, 50vw) env(viewport-segment-width 1 0, 50vw); column-gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw)); }
+    .anim.static .intro, .anim.static .t { grid-column: 1; }
+    .anim.static .frame { grid-column: 2; grid-row: 1 / span 4; height: calc(100svh - var(--hdr)); position: sticky; top: var(--hdr); }
+  }
+
+  /* ---------- 2 · Where to next? ---------- */
+  .where { background: var(--bg); padding: clamp(48px, 7vw, 96px) 0 clamp(40px, 5vw, 72px); }
+  .where .hd { display: flex; justify-content: space-between; align-items: end; gap: 12px 32px; flex-wrap: wrap; margin-bottom: 20px; }
+  .where h2 { font-size: clamp(2.4rem, 5vw, 4.6rem); line-height: .95; margin: 6px 0 0; }
+  .where .hd p { margin: 0; color: var(--muted); max-width: 38ch; }
+  .wbar { background: #fff; border-radius: 22px; padding: 10px; display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 6px; border: 1px solid transparent;
+    box-shadow: 0 0 0 1px oklch(0 0 0 / .06), 0 2px 4px oklch(0 0 0 / .04), 0 24px 50px oklch(0 0 0 / .1); }
+  .f { display: grid; gap: 4px; padding: 12px 18px; border-radius: 14px; position: relative; transition: background-color 150ms ease; min-width: 0; }
+  .f + .f::before { content: ""; position: absolute; left: -4px; top: 18px; bottom: 18px; width: 1px; background: var(--line); }
+  @media (hover: hover) { .f:hover { background: var(--soft); } }
+  .f:focus-within { background: var(--soft); }
+  .f label, .f .lb { font: 700 .8125rem/1.2 var(--body); letter-spacing: .02em; }
+  .f input { font: 500 1.0625rem/1.4 var(--body); border: 0; padding: 0; background: transparent; color: var(--ink); outline: none; width: 100%; min-height: 30px; min-width: 0; }
+  .f input::placeholder { color: #8a8c92; }
+  .step { display: flex; align-items: center; gap: 6px; }
+  .step button { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid transparent; background: var(--soft); color: var(--ink); display: grid; place-items: center; cursor: pointer; font: 600 1.25rem/1 var(--body);
+    box-shadow: inset 0 0 0 1px var(--line); transition: transform 140ms var(--ease-out), background-color 150ms ease; -webkit-tap-highlight-color: transparent; }
+  .step button:active { transform: scale(.92); }
+  .step input { text-align: center; font-variant-numeric: tabular-nums; width: 3.5ch; flex: 1 1 auto; }
+  .step small { color: var(--muted); font-size: .875rem; }
+  .wbar .btn { align-self: stretch; border-radius: 16px; padding-inline: 26px; font-size: 1.0625rem; justify-content: center; }
+  .wbar:has(:focus-visible) { box-shadow: 0 0 0 2px var(--char), 0 24px 50px oklch(0 0 0 / .1); }
+  .picks { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .picks span { color: var(--muted); font-size: .9375rem; margin-right: 4px; }
+  .picks .chip { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .picks .chip[aria-pressed="true"] { background: var(--char); color: #fff; box-shadow: none; }
+  .next { margin: 16px 0 0; color: var(--muted); font-size: .9375rem; } .next b { color: var(--ink); font-weight: 600; }
+  @media (max-width: 960px) {
+    .wbar { grid-template-columns: 1fr 1fr; }
+    .f:first-child { grid-column: 1 / -1; } .f:nth-child(2)::before { display: none; }
+    .wbar .btn { grid-column: 1 / -1; min-height: 56px; }
+  }
+  @media (max-width: 420px) { .wbar { grid-template-columns: 1fr; } .f + .f::before { display: none; } .f:nth-child(n) { grid-column: auto; } }
+
+  /* ---------- 3 · Reels ---------- */
+  .reelsec { background: var(--char); color: #fff; padding: clamp(56px, 8vw, 112px) 0; overflow: hidden; }
+  .reelsec .hd { display: flex; justify-content: space-between; align-items: end; gap: 16px 40px; flex-wrap: wrap; margin-bottom: clamp(24px, 4vw, 44px); }
+  .reelsec h2 { font-size: clamp(2.8rem, 6.4vw, 6rem); line-height: .9; margin: 8px 0 0; } .reelsec h2 em { font-style: normal; color: var(--lime); }
+  .reelsec .hd p { margin: 0; color: #c9cbd0; max-width: 40ch; }
+  .reelsec .eyebrow { color: #a9acb2; }
+  .ctl { display: flex; align-items: center; gap: 12px; color: #a9acb2; font-size: .9375rem; } .ctl .mbtn { position: static; }
+  .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .reel { position: relative; margin: 0; aspect-ratio: 9 / 16; max-height: 78svh; border-radius: 22px; overflow: hidden; background: #1d1e21; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; }
+  .reel:nth-child(2) { translate: 0 28px; }
+  .reel figcaption { position: absolute; left: 12px; bottom: 12px; z-index: 2; display: flex; gap: 6px; align-items: center; font: 600 .875rem/1.2 var(--body);
+    padding: 8px 12px; border-radius: 999px; background: oklch(0.16 0.005 260 / .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .reel figcaption svg { width: 14px; height: 14px; color: var(--lime); }
+  .reelsec .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: clamp(40px, 5vw, 64px); } .reelsec .btn-line { color: #fff; }
+  @media (max-width: 760px) {
+    .reels { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(74%, 300px); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+      margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; scrollbar-width: none; }
+    .reel { scroll-snap-align: start; } .reel:nth-child(2) { translate: none; }
+  }
+
+  /* Demo-only clip switcher */
+  .demo { position: fixed; z-index: 30; left: 12px; bottom: 12px; display: flex; gap: 4px; align-items: center; padding: 6px; border-radius: 999px;
+    background: oklch(0.16 0.005 260 / .82); color: #fff; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font: 600 .8125rem/1 var(--body);
+    box-shadow: 0 10px 30px oklch(0 0 0 / .25); padding-bottom: calc(6px + env(safe-area-inset-bottom) * 0); }
+  .demo span { padding: 0 8px 0 10px; color: #a9acb2; }
+  .demo a { color: #fff; text-decoration: none; padding: 9px 12px; border-radius: 999px; min-height: 32px; display: inline-flex; align-items: center; }
+  .demo a[aria-current] { background: var(--lime); color: var(--char); }
+  @media (max-width: 420px) { .demo span { display: none; } .demo a { padding: 8px 10px; } }
+</style>
+</head>
+<body>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav><a href="#where">Plan a trip</a><a href="#reels">Group outings</a><a href="#">Services</a><a href="#">Contact</a></nav>
+  <a class="tel" href="#"><span data-icon="phone"></span>(02) 8887-0943</a>
+  <a class="btn btn-lime press" href="#where">Get a quote</a>
+</div></header>
+
+<main>
+  <section class="anim" id="top" data-static-when="(orientation: landscape) and (max-height: 500px), (horizontal-viewport-segments: 2)">
+    <div class="pin">
+      <div class="intro"><div class="wrap">
+        <h1 class="display split" data-split>We plan it. You just <mark>show up.</mark></h1>
+        <p class="rise d2">Group trips for companies, schools and families, in the Philippines and abroad, since 2014.</p>
+        <div class="btns rise d3"><a class="btn btn-dark press" href="#where">Get a group quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#reels">See the trips</a></div>
+      </div></div>
+
+      <div class="frame" aria-hidden="true">
+        <canvas id="cv"></canvas>
+        <div class="vig"></div><div class="shade"></div><div class="grain"></div>
+        <div class="loader" id="loader"><span>Loading the tour</span><i><b></b></i><span id="pct">0%</span></div>
+      </div>
+      <span class="place cap" id="place"><span data-icon="pin"></span><span></span></span>
+
+      <div class="t" data-show="0.24" data-hide="0.44"><div class="wrap">
+        <p class="eyebrow">One quote</p>
+        <h2 class="display">The coach, the guide, the tickets.</h2>
+        <p>Every fee for the day in one price, with travel insurance on every package. Nothing is booked until you say yes.</p>
+      </div></div>
+      <div class="t" data-show="0.48" data-hide="0.68"><div class="wrap">
+        <p class="eyebrow">On the day</p>
+        <h2 class="display">Our team comes along.</h2>
+        <p>Someone from MEP stays with your group from pick-up to drop-off, so you can enjoy the trip too.</p>
+      </div></div>
+      <div class="t" data-show="0.72" data-hide="1.01"><div class="wrap">
+        <p class="eyebrow">Your turn</p>
+        <h2 class="display">Where to next?</h2>
+        <p>Tell us where, when and how many. We'll send back a full plan and one price.</p>
+        <a class="btn btn-lime press" href="#where">Start planning <span data-icon="arrow"></span></a>
+      </div></div>
+
+      <ol class="chap" id="chap" aria-label="Hero chapters">
+        <li><button type="button" data-go="0.16" aria-label="Start"></button></li>
+        <li><button type="button" data-go="0.34" aria-label="One quote"></button></li>
+        <li><button type="button" data-go="0.58" aria-label="On the day"></button></li>
+        <li><button type="button" data-go="0.84" aria-label="Where to next"></button></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="where" id="where">
+    <div class="wrap">
+      <div class="hd">
+        <div><p class="eyebrow">Plan a trip</p><h2 class="display">Where to next?</h2></div>
+        <p>Three quick answers. A real person replies with a plan and one price for the whole group.</p>
+      </div>
+      <form class="wbar" id="wbar" novalidate>
+        <div class="f"><label for="w-where">Where to</label><input id="w-where" list="dests" placeholder="El Nido, Japan, or not sure yet" autocomplete="off"></div>
+        <div class="f"><label for="w-when">When</label><input id="w-when" type="month"></div>
+        <div class="f"><span class="lb" id="pax-l">How many (pax)</span>
+          <div class="step"><button type="button" data-d="-1" aria-label="One fewer person">−</button><input id="w-pax" inputmode="numeric" value="20" aria-labelledby="pax-l"><button type="button" data-d="1" aria-label="One more person">+</button></div></div>
+        <button class="btn btn-lime press" type="submit">Get my quote <span data-icon="arrow"></span></button>
+      </form>
+      <datalist id="dests"></datalist>
+      <div class="picks" id="picks"><span>Popular:</span></div>
+      <p class="next" id="next" aria-live="polite"><b>Next:</b> your name and how to reach you.</p>
+    </div>
+  </section>
+
+  <section class="reelsec" id="reels" data-media>
+    <div class="wrap">
+      <div class="hd">
+        <div><p class="eyebrow">Filmed by our team · Intramuros, December 2026</p><h2 class="display">Go <em>together.</em></h2></div>
+        <div class="ctl"><button class="mbtn" data-pause type="button"></button><span>A company outing we ran last week</span></div>
+      </div>
+      <div class="reels">
+        <figure class="reel"><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/luneta.jpg" src="media/intramuros/video/luneta.mp4"></video><figcaption><span data-icon="pin"></span>Rizal Park</figcaption></figure>
+        <figure class="reel"><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/steps-cheer.jpg" src="media/intramuros/video/steps-cheer.mp4"></video><figcaption><span data-icon="pin"></span>National Museum</figcaption></figure>
+        <figure class="reel"><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/atrium-crowd.jpg" src="media/intramuros/video/atrium-crowd.mp4"></video><figcaption><span data-icon="pin"></span>Museum atrium</figcaption></figure>
+      </div>
+      <div class="cta"><a class="btn btn-lime press" href="#where">Plan our group trip <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#">See all trips</a></div>
+    </div>
+  </section>
+</main>
+<div class="study"><div class="wrap"><span>Q · Home: Unfold → Where to next → Reels</span><a href="heroes.html">All hero studies</a></div></div>
+<nav class="demo" id="demo" aria-label="Demo: choose the scroll clip"><span>Scroll clip</span></nav>
+
+<script src="data.js"></script>
+<script src="hero.js"></script>
+<script>
+(() => {
+  /* ---------- Clip choice (demo) ---------- */
+  const CLIPS = {
+    columns: { n: 84, label: "Museum columns", place: "National Museum of Natural History, Manila" },
+    atrium:  { n: 72, label: "Atrium", place: "National Museum atrium, Manila" },
+    luneta:  { n: 72, label: "Rizal Park", place: "Rizal Park, Manila · an MEP group" },
+  };
+  const q = new URLSearchParams(location.search).get("clip");
+  const clip = CLIPS[q] ? q : "columns";
+  const C = CLIPS[clip];
+  document.getElementById("demo").insertAdjacentHTML("beforeend", Object.entries(CLIPS).map(([k, v]) =>
+    `<a href="?clip=${k}" ${k === clip ? 'aria-current="true"' : ""}>${v.label}</a>`).join(""));
+  document.querySelector("#place span:last-child").textContent = C.place;
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stage = document.querySelector(".anim");
+  const pin = stage.querySelector(".pin");
+  const canvas = document.getElementById("cv");
+  const ctx = canvas.getContext("2d");
+  const texts = [...stage.querySelectorAll(".t")];
+  const chap = [...document.querySelectorAll("#chap li")];
+  const staticMq = matchMedia(stage.dataset.staticWhen);
+  const isStatic = () => reduce || staticMq.matches;
+
+  /* ---------- Staggered headline (skill: letter split; words here, calmer) ---------- */
+  const h = document.querySelector("[data-split]");
+  if (h && !reduce) {
+    let i = 0;
+    const wrapWords = (node) => [...node.childNodes].forEach((c) => {
+      if (c.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach((t) => {
+          if (!t.trim()) { frag.append(t); return; }
+          const s = document.createElement("span"); s.className = "w"; s.textContent = t; s.style.animationDelay = `${60 + i++ * 55}ms`; frag.append(s);
+        });
+        c.replaceWith(frag);
+      } else wrapWords(c);
+    });
+    wrapWords(h);
+  } else if (h) h.classList.remove("split");
+
+  /* ---------- Dwell engine (skill): scroll slows at each stop ---------- */
+  const CENTERS = [0.16, 0.34, 0.58, 0.84], W = 0.045, PEAK = 3.0, N = 2000;
+  const dens = (x) => 1 + CENTERS.reduce((s, c) => s + PEAK * Math.exp(-((x - c) ** 2) / (2 * W * W)), 0);
+  const cum = new Float32Array(N + 1);
+  for (let k = 1; k <= N; k++) cum[k] = cum[k - 1] + dens((k - 0.5) / N);
+  for (let k = 0; k <= N; k++) cum[k] /= cum[N];          // cum[k] = scroll share used by effective progress k/N
+  const remap = (s) => {                                     // scroll share → effective progress
+    let lo = 0, hi = N;
+    while (lo < hi) { const m = (lo + hi) >> 1; cum[m] < s ? (lo = m + 1) : (hi = m); }
+    return lo / N;
+  };
+  const unmap = (e) => cum[Math.round(Math.min(1, Math.max(0, e)) * N)];
+
+  /* ---------- Frames: pick the set by pixels actually needed; re-check on rotate/fold ---------- */
+  let set = "", frames = [], loaded = 0;
+  const pickSet = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const need = Math.max(pin.clientWidth, pin.clientHeight * 9 / 16) * dpr;   // portrait source, cover-fit
+    return need > 1000 ? "desktop" : "mobile";
+  };
+  const src = (s, i) => `media/intramuros/frames/${clip}/${s}/frame-${String(i + 1).padStart(4, "0")}.webp`;
+  const loaderEl = document.getElementById("loader"), pct = document.getElementById("pct");
+  const load = (s) => {
+    set = s; frames = new Array(C.n); loaded = 0;
+    const order = []; for (let st = 8; st >= 1; st = st >> 1) for (let i = 0; i < C.n; i += st) if (!order.includes(i)) order.push(i);
+    let crit = 0; const CRIT = Math.ceil(C.n / 8);
+    loaderEl.classList.remove("gone");
+    const one = (i) => new Promise((res) => {
+      const im = new Image(); im.decoding = "async"; im.src = src(s, i);
+      im.onload = () => { if (set !== s) return res(); frames[i] = im; loaded++;
+        loaderEl.style.setProperty("--l", loaded / C.n); pct.textContent = Math.round(loaded / C.n * 100) + "%";
+        if (i === 0 || loaded === 1) draw(true);
+        if (++crit === CRIT) loaderEl.classList.add("gone");
+        res(); };
+      im.onerror = res;
+    });
+    (async () => { for (let b = 0; b < order.length; b += 6) { if (set !== s) return; await Promise.all(order.slice(b, b + 6).map(one)); } loaderEl.classList.add("gone"); })();
+  };
+
+  /* ---------- Canvas: cover-fit, focal point shifts as the frame opens ---------- */
+  const size = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    draw(true);
+  };
+  let cur = 0, target = 0, lastIdx = -1, lastU = -1;
+  const nearest = (i) => { for (let d = 0; d < C.n; d++) { if (frames[i - d]) return frames[i - d]; if (frames[i + d]) return frames[i + d]; } return null; };
+  function draw(force) {
+    const e = isStatic() ? 0.5 : cur;
+    const u = isStatic() ? 1 : Math.min(1, e / CENTERS[0]);
+    const idx = Math.round(Math.min(1, Math.max(0, (e - 0.06) / 0.9)) * (C.n - 1));
+    if (!force && idx === lastIdx && Math.abs(u - lastU) < 0.001) return;
+    lastIdx = idx; lastU = u;
+    const im = nearest(idx); if (!im) return;
+    const cw = canvas.width, ch = canvas.height, iw = im.naturalWidth, ih = im.naturalHeight;
+    const sc = Math.max(cw / iw, ch / ih); const dw = iw * sc, dh = ih * sc;
+    const fy = 0.62 - 0.12 * u;                               // start lower in the shot, settle to centre
+    ctx.drawImage(im, (cw - dw) / 2, (ch - dh) * fy, dw, dh);
+  }
+
+  /* ---------- Scroll loop: remap → lerp → draw, plus copy, chapters, unfold ---------- */
+  const raw = () => {
+    const top = parseFloat(getComputedStyle(pin).top) || 0;
+    const range = stage.offsetHeight - pin.offsetHeight;
+    return Math.min(1, Math.max(0, (top - stage.getBoundingClientRect().top) / Math.max(1, range)));
+  };
+  let running = false;
+  const tick = () => {
+    target = remap(raw());
+    cur += (target - cur) * 0.12;
+    if (Math.abs(target - cur) < 0.0004) cur = target;
+    const u = Math.min(1, cur / CENTERS[0]);
+    stage.style.setProperty("--u", u.toFixed(4));
+    texts.forEach((t) => { const on = cur >= +t.dataset.show && cur < +t.dataset.hide; t.classList.toggle("on", on); t.inert = !on; });
+    chap.forEach((li, i) => {
+      const a = CENTERS[i], b = CENTERS[i + 1] ?? 1;
+      li.classList.toggle("on", cur >= a - 0.08 && cur < b - 0.08);
+      li.style.setProperty("--f", Math.min(1, Math.max(0, (cur - a) / (b - a))).toFixed(3));
+    });
+    draw(false);
+    if (cur !== target) requestAnimationFrame(tick); else running = false;
+  };
+  const kick = () => { if (!running && !isStatic()) { running = true; requestAnimationFrame(tick); } };
+  addEventListener("scroll", kick, { passive: true });
+  document.querySelectorAll("#chap button").forEach((b) => b.addEventListener("click", () => {
+    const pinTop = parseFloat(getComputedStyle(pin).top) || 0;
+    scrollTo({ top: stage.offsetTop - pinTop + unmap(+b.dataset.go) * (stage.offsetHeight - pin.offsetHeight) + 1, behavior: reduce ? "auto" : "smooth" });
+  }));
+
+  const mode = () => {
+    stage.classList.toggle("static", isStatic());
+    if (isStatic()) { stage.style.setProperty("--u", "1"); texts.forEach((t) => { t.classList.add("on"); t.inert = false; }); }
+    else texts.forEach((t) => { t.classList.remove("on"); t.inert = true; });
+    requestAnimationFrame(() => { size(); const s = pickSet(); if (s !== set) load(s); kick(); });
+  };
+  staticMq.addEventListener("change", mode);
+  let rt = 0; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(mode, 150); });
+  matchMedia("(orientation: portrait)").addEventListener("change", mode);
+  mode();
+
+  /* ---------- Where to next? ---------- */
+  const trips = window.MEP?.trips || [];
+  document.getElementById("dests").innerHTML = [...new Set(trips.map((t) => t.dest)), "Day tour near Manila", "Not sure yet"].map((d) => `<option value="${d}">`).join("");
+  const when = document.getElementById("w-when");
+  const now = new Date(); when.min = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const where = document.getElementById("w-where");
+  const picks = document.getElementById("picks");
+  trips.slice(0, 5).forEach((t) => picks.insertAdjacentHTML("beforeend", `<button type="button" class="chip press" aria-pressed="false" data-dest="${t.dest}">${t.dest.split(",")[0]}</button>`));
+  picks.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-dest]"); if (!b) return;
+    picks.querySelectorAll("[data-dest]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    where.value = b.dataset.dest;
+  });
+  const pax = document.getElementById("w-pax");
+  document.querySelectorAll(".step [data-d]").forEach((b) => b.addEventListener("click", () => {
+    pax.value = Math.max(1, Math.min(999, (parseInt(pax.value, 10) || 0) + +b.dataset.d));
+  }));
+  pax.addEventListener("input", () => { pax.value = pax.value.replace(/\D/g, "").slice(0, 3); });
+  document.getElementById("wbar").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const w = where.value.trim() || "somewhere (not sure yet)";
+    const m = when.value ? new Date(when.value + "-01").toLocaleDateString("en-PH", { month: "long", year: "numeric" }) : "dates to follow";
+    document.getElementById("next").innerHTML = `<b>Got it: ${w}, ${m}, ${pax.value || "?"} people.</b> In the real site this opens step two (name and phone or email) with these answers filled in, and it lands in TravelOS as a new inquiry.`;
+  });
+})();
+</script>
+<script src="kit.js"></script>
+</body>
+</html>

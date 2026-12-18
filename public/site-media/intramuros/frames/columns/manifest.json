@@ -1,0 +1,32 @@
+{
+  "source": {
+    "filename": "IMG_0309.MOV",
+    "duration": 9.57,
+    "resolution": "1920x1080",
+    "fps": 29.97,
+    "codec": "hevc",
+    "total_source_frames": 287
+  },
+  "frames": {
+    "target_count": 84,
+    "format": "webp",
+    "quality": 52,
+    "naming_pattern": "frame-{NNNN}.webp"
+  },
+  "recommended_scroll_height": "300vh",
+  "created": "2026-12-19T01:31:36",
+  "desktop": {
+    "resolution": "1080x1920",
+    "actual_count": 84,
+    "total_bytes": 8491984,
+    "avg_frame_bytes": 101095,
+    "total_mb": 8.1
+  },
+  "mobile": {
+    "resolution": "630x1120",
+    "actual_count": 84,
+    "total_bytes": 3889056,
+    "avg_frame_bytes": 46298,
+    "total_mb": 3.71
+  }
+}

@@ -44,11 +44,20 @@
   });
 
   /* Scroll-expand: --p goes 0 → 1 while the stage is pinned. */
+  /* data-static-when="<media query>" turns the pinned effect off where it can't work well
+     (short landscape phones, dual-screen spanning). Re-checked live on rotate, fold and resize. */
   document.querySelectorAll("[data-expand]").forEach((stage) => {
-    if (reduce) { stage.style.setProperty("--p", "1"); stage.classList.add("static"); return; }
+    const mq = matchMedia(stage.dataset.staticWhen || "not all");
     let raf = 0;
+    const isStatic = () => reduce || mq.matches;
+    const apply = () => {
+      stage.classList.toggle("static", isStatic());
+      if (isStatic()) { stage.style.setProperty("--p", "1"); stage.classList.add("done"); } else upd();
+    };
+    mq.addEventListener("change", apply);
     const upd = () => {
       raf = 0;
+      if (isStatic()) return;
       const pin = stage.firstElementChild;
       const top = parseFloat(getComputedStyle(pin).top) || 0;
       const range = stage.offsetHeight - pin.offsetHeight;
@@ -57,7 +66,7 @@
       stage.classList.toggle("done", p > 0.72);
     };
     addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
-    addEventListener("resize", upd); upd();
+    addEventListener("resize", upd); apply();
   });
 
   /* Sticky header shadow once the page scrolls. */
