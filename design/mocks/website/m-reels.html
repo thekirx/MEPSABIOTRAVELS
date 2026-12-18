@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M · Reels · MEP Sabio Travel (hero study)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Archivo:wdth,wght@100..125,700..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="r4.css">
+<link rel="stylesheet" href="hero.css">
+<style>
+  /* M · Reels. Three real phone videos from the tour, shown the way people filmed them: upright.
+     Charcoal ground (the logo's own colour), wide heavy type, lime only on the action. */
+  :root { --display: "Archivo", system-ui, sans-serif; }
+  .hero { background: var(--char); color: #fff; overflow: hidden; position: relative; }
+  .hero .grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr); gap: clamp(32px, 5vw, 80px); align-items: center; min-height: max(640px, calc(100svh - 72px)); padding-block: 48px; }
+  .hero h1 { font: 900 clamp(3.6rem, 6.8vw, 7rem)/.86 var(--display); font-stretch: 112%; font-variation-settings: "wdth" 112; letter-spacing: -0.045em; margin: 0; }
+  .hero h1 em { font-style: normal; color: var(--lime); display: block; }
+  .hero p.lead { margin: 26px 0 30px; max-width: 42ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); color: #dfe1e5; }
+  .hero .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero .btn-line { color: #fff; }
+  .hero .eyebrow { color: #a9acb2; margin-bottom: 22px; }
+  .hero .src { margin-top: 34px; display: flex; gap: 14px; align-items: center; color: #a9acb2; font-size: .9375rem; }
+  .hero .src .mbtn { position: static; flex: none; }
+
+  .reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: center; }
+  .reel { position: relative; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #1d1e21; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px;
+    box-shadow: 0 30px 60px oklch(0 0 0 / .35); }
+  .reel:nth-child(1) { transform: translateY(34px); } .reel:nth-child(3) { transform: translateY(-34px); }
+  .reel .tag { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; display: flex; gap: 6px; align-items: center;
+    font: 600 .8125rem/1.2 var(--body); color: #fff; padding: 8px 12px; border-radius: 999px; width: fit-content; max-width: calc(100% - 24px);
+    background: oklch(0.16 0.005 260 / .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .reel .tag svg { width: 14px; height: 14px; color: var(--lime); flex: none; }
+  .reel::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, oklch(0 0 0 / .35)); pointer-events: none; }
+
+  /* Phone: one reel becomes the whole first screen, type on top. */
+  .mbg { display: none; }
+  @media (max-width: 860px) {
+    .hero .grid { grid-template-columns: 1fr; min-height: max(660px, calc(100svh - 64px)); align-items: end; padding-block: 32px; position: relative; z-index: 2; }
+    .reels { display: none; }
+    .mbg { display: block; position: absolute; inset: 0; z-index: 0; }
+    .mbg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, oklch(0.16 0.005 260 / .95) 8%, oklch(0.16 0.005 260 / .55) 55%, oklch(0.16 0.005 260 / .15)); }
+    .hero h1 { font-size: clamp(3.3rem, 17vw, 5.6rem); }
+    .hero .btns .btn { flex: 1 1 auto; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav><a href="#">Trips</a><a href="#">Group outings</a><a href="#">Services</a><a href="#">Contact</a></nav>
+  <a class="tel" href="#"><span data-icon="phone"></span>(02) 8887-0943</a>
+  <a class="btn btn-lime press" href="#">Get a quote</a>
+</div></header>
+
+<main>
+  <section class="hero" data-media>
+    <div class="mbg"><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/steps-cheer.jpg" src="media/intramuros/video/steps-cheer.mp4"></video></div>
+    <div class="wrap grid">
+      <div>
+        <p class="eyebrow rise">MEP Sabio Travel · group trips since 2014</p>
+        <h1 class="rise d1">Go <em>together.</em></h1>
+        <p class="lead rise d2">Company outings, school trips, family tours and trips abroad. We plan every stop and pay every fee, and our team comes along on the day.</p>
+        <div class="btns rise d3"><a class="btn btn-lime press" href="#">Get a group quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#">See trips</a></div>
+        <div class="src"><button class="mbtn" data-pause type="button"></button><span>Filmed on a company outing we ran in Intramuros, December 2026.</span></div>
+      </div>
+      <div class="reels" aria-label="Clips from a recent MEP group tour">
+        <figure class="reel" style="margin:0"><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/luneta.jpg" src="media/intramuros/video/luneta.mp4"></video><figcaption class="tag"><span data-icon="pin"></span>Rizal Park</figcaption></figure>
+        <figure class="reel" style="margin:0"><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/steps-cheer.jpg" src="media/intramuros/video/steps-cheer.mp4"></video><figcaption class="tag"><span data-icon="pin"></span>National Museum</figcaption></figure>
+        <figure class="reel" style="margin:0"><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/atrium.jpg" src="media/intramuros/video/atrium.mp4"></video><figcaption class="tag"><span data-icon="pin"></span>Museum atrium</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section class="peek" data-peek></section>
+</main>
+<div class="study"><div class="wrap"><span>Hero study M · Reels</span><a href="heroes.html">All hero studies</a></div></div>
+<script src="data.js"></script>
+<script src="hero.js"></script>
+<script src="kit.js"></script>
+</body>
+</html>

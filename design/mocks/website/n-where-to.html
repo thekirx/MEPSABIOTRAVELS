@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N · Where To · MEP Sabio Travel (hero study)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="r4.css">
+<link rel="stylesheet" href="hero.css">
+<style>
+  /* N · Where To. The hero is the start of the quote: a big framed photo of a real MEP group,
+     a question for a headline, and three easy answers in a bar, like the booking sites people know. */
+  :root { --display: "Inter Tight", system-ui, sans-serif; }
+  .hero { padding: clamp(12px, 1.6vw, 20px) clamp(12px, 1.6vw, 20px) 0; background: var(--bg); }
+  .panel { position: relative; border-radius: 28px; overflow: hidden; height: max(600px, calc(100svh - 72px - 20px - 64px)); color: #fff; background: var(--char); }
+  .panel::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(130% 120% at 0% 15%, oklch(0.16 0.005 260 / .82) 0%, oklch(0.16 0.005 260 / .55) 38%, oklch(0.16 0.005 260 / 0) 68%), linear-gradient(180deg, transparent 60%, oklch(0.16 0.005 260 / .5) 100%); }
+  .panel .in { position: relative; z-index: 2; padding: clamp(28px, 4.4vw, 64px); }
+  .panel h1 { font: 800 clamp(3.2rem, 7.6vw, 7.6rem)/.9 var(--display); letter-spacing: -0.045em; margin: 0; max-width: 11ch; }
+  .panel h1 em { font-style: normal; color: var(--lime); }
+  .panel p { margin: 18px 0 0; max-width: 40ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); color: #eef0f2; }
+  .panel .cap { position: absolute; z-index: 2; right: clamp(20px, 3vw, 40px); bottom: clamp(120px, 12vw, 140px); }
+  .panel .cap { background: oklch(0.16 0.005 260 / .5); padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+  /* The answer bar overlaps the photo edge, so it reads as the next step, not decoration. */
+  .bar { position: relative; z-index: 3; margin: -64px auto 0; width: min(1080px, calc(100% - 48px)); background: #fff; color: var(--ink); border-radius: 22px; padding: 10px;
+    display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 6px; border: 1px solid transparent;
+    box-shadow: 0 0 0 1px oklch(0 0 0 / .06), 0 2px 4px oklch(0 0 0 / .04), 0 24px 50px oklch(0 0 0 / .14); }
+  .f { display: grid; gap: 2px; padding: 12px 18px; border-radius: 14px; transition: background-color 150ms ease; position: relative; }
+  .f + .f::before { content: ""; position: absolute; left: -4px; top: 18px; bottom: 18px; width: 1px; background: var(--line); }
+  @media (hover: hover) { .f:hover { background: var(--soft); } }
+  .f:focus-within { background: var(--soft); }
+  .f label { font: 700 .8125rem/1.2 var(--body); letter-spacing: .02em; }
+  .f select, .f input { font: 500 1.0625rem/1.4 var(--body); border: 0; padding: 0; background: transparent; color: var(--ink); outline: none; width: 100%; min-height: 28px; appearance: none; }
+  .f select { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6168' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right center / 18px no-repeat; padding-right: 24px; }
+  .bar .btn { align-self: stretch; border-radius: 16px; padding-inline: 26px; font-size: 1.0625rem; }
+  .bar:has(:focus-visible) { box-shadow: 0 0 0 2px var(--char), 0 24px 50px oklch(0 0 0 / .14); }
+  .next { width: min(1080px, calc(100% - 48px)); margin: 14px auto 0; color: var(--muted); font-size: .9375rem; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .next b { color: var(--ink); font-weight: 600; }
+  .next[data-done] b { color: #3f5f00; }
+
+  @media (max-width: 860px) {
+    .panel { height: auto; min-height: 560px; display: flex; }
+    .panel .in { align-self: flex-start; padding-bottom: 150px; }
+    .panel .cap { display: none; }
+    .panel::after { background: linear-gradient(180deg, oklch(0.16 0.005 260 / .8) 0%, oklch(0.16 0.005 260 / .55) 45%, oklch(0.16 0.005 260 / .2) 75%); }
+    .bar { grid-template-columns: 1fr 1fr; margin-top: -76px; width: calc(100% - 28px); }
+    .f + .f::before { display: none; }
+    .f:first-child { grid-column: 1 / -1; }
+    .bar .btn { grid-column: 1 / -1; justify-content: center; min-height: 54px; }
+    .next { width: calc(100% - 28px); }
+  }
+</style>
+</head>
+<body>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav><a href="#">Trips</a><a href="#">Group outings</a><a href="#">Services</a><a href="#">Contact</a></nav>
+  <a class="tel" href="#"><span data-icon="phone"></span>(02) 8887-0943</a>
+  <a class="btn btn-lime press" href="#">Get a quote</a>
+</div></header>
+
+<main>
+  <section class="hero">
+    <div class="panel">
+      <img class="fill" src="media/intramuros/fort-santiago-wide.jpg" alt="A large MEP tour group with umbrellas in front of the Fort Santiago gate, Intramuros" style="object-position:50% 62%">
+      <div class="in">
+        <p class="eyebrow rise" style="color:#e4e6ea;margin-bottom:16px">MEP Sabio Travel · since 2014</p>
+        <h1 class="rise d1">Where's the <em>group</em> going?</h1>
+        <p class="rise d2">Tell us three things. We'll come back with a full plan and one price for everyone.</p>
+      </div>
+      <span class="cap"><span data-icon="pin"></span>Fort Santiago, Intramuros · an MEP company outing</span>
+    </div>
+    <form class="bar rise d3" id="bar" novalidate>
+      <div class="f"><label for="where">Where to</label>
+        <select id="where"><option>Somewhere in the Philippines</option><option>Abroad</option><option>A day tour near Manila</option><option>Not sure yet, help us pick</option></select></div>
+      <div class="f"><label for="many">How many people</label><input id="many" inputmode="numeric" placeholder="e.g. 40" autocomplete="off"></div>
+      <div class="f"><label for="when">When</label><input id="when" placeholder="e.g. March 2027" autocomplete="off"></div>
+      <button class="btn btn-lime press" type="submit">Plan our trip <span data-icon="arrow"></span></button>
+    </form>
+    <p class="next" id="next" aria-live="polite"><span><b>Next:</b> your name and how to reach you. A real person replies during office hours.</span></p>
+  </section>
+  <section class="peek" data-peek></section>
+</main>
+<div class="study"><div class="wrap"><span>Hero study N · Where To</span><a href="heroes.html">All hero studies</a></div></div>
+<script src="data.js"></script>
+<script src="hero.js"></script>
+<script>
+  document.getElementById("bar").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = document.getElementById("next");
+    n.dataset.done = "";
+    n.innerHTML = `<span><b>Got it.</b> In the real site this opens step two: your name and phone or email, with these three answers already filled in.</span>`;
+  });
+</script>
+<script src="kit.js"></script>
+</body>
+</html>

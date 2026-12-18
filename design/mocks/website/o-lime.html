@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O · Lime · MEP Sabio Travel (hero study)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="r4.css">
+<link rel="stylesheet" href="hero.css">
+<style>
+  /* O · Lime. The brand colour is the hero. One giant line edge to edge, then a photo,
+     a moving reel and the pitch side by side. Charcoal text on lime is 11:1. */
+  :root { --display: "Bricolage Grotesque", system-ui, sans-serif; }
+  .hero { background: var(--lime); color: var(--char); padding: clamp(28px, 4vw, 52px) 0 clamp(28px, 4vw, 52px); }
+  .hero .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .hero .eyebrow { color: #3d4a0a; }
+  .hero .wrap { container-type: inline-size; }
+  .hero h1 { font: 800 16.1cqi/.8 var(--display); letter-spacing: -0.055em; margin: clamp(10px, 1.6vw, 22px) 0 clamp(22px, 3vw, 40px) -0.04em; font-variation-settings: "opsz" 96; white-space: nowrap; }
+  .hero .grid { display: grid; grid-template-columns: 1.55fr .62fr 1fr; gap: 14px; align-items: stretch; }
+  .tile { position: relative; border-radius: 22px; overflow: hidden; background: #a9c232; min-height: 300px; outline: 1px solid oklch(0 0 0 / .1); outline-offset: -1px; }
+  .tile.v { aspect-ratio: 9 / 16; min-height: 0; }
+  .tile .cap { position: absolute; left: 14px; bottom: 14px; z-index: 2; background: oklch(0.16 0.005 260 / .55); padding: 7px 12px; border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: .8125rem; }
+  .tile .mbtn { right: 12px; top: 12px; }
+  .pitch { background: var(--char); color: #fff; border-radius: 22px; padding: clamp(22px, 2.6vw, 34px); display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
+  .pitch p { margin: 0; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); color: #e4e6ea; line-height: 1.5; }
+  .pitch p b { color: #fff; font-weight: 600; }
+  .pitch .btns { display: grid; gap: 10px; }
+  .pitch .btn { justify-content: space-between; }
+  .pitch .btn-line { color: #fff; }
+  .pitch small { color: #a9acb2; font-size: .9375rem; } .pitch small a { color: #fff; font-weight: 600; text-decoration: none; }
+  @media (max-width: 900px) {
+    .hero h1 { white-space: normal; font-size: 26cqi; line-height: .82; }
+    .hero .top p + p { display: none; }
+    .hero .grid { grid-template-columns: 1.4fr 1fr; }
+    .tile.p { min-height: 0; }
+    .pitch { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav><a href="#">Trips</a><a href="#">Group outings</a><a href="#">Services</a><a href="#">Contact</a></nav>
+  <a class="tel" href="#"><span data-icon="phone"></span>(02) 8887-0943</a>
+  <a class="btn btn-lime press" href="#">Get a quote</a>
+</div></header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="top rise"><p class="eyebrow">Group trips from Las Piñas · since 2014</p><p class="eyebrow">Company outings · School trips · Abroad</p></div>
+      <h1 class="rise d1">Bring everyone.</h1>
+      <div class="grid rise d2">
+        <div class="tile p"><img class="fill" src="media/intramuros/luneta-group.jpg" alt="A large MEP tour group under a blue sky in front of the Rizal Monument" style="object-position:50% 64%"><span class="cap"><span data-icon="pin"></span>Rizal Park, Manila</span></div>
+        <div class="tile v" data-media><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/steps-cheer.jpg" src="media/intramuros/video/steps-cheer.mp4"></video><button class="mbtn" data-pause type="button"></button><span class="cap"><span data-icon="pin"></span>National Museum</span></div>
+        <div class="pitch">
+          <p><b>One quote for the whole day:</b> coach, guide, meals and entry fees. Travel insurance on every package, and nothing is booked until you say yes.</p>
+          <div class="btns"><a class="btn btn-lime press" href="#">Get a group quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#">See trips <span data-icon="arrow"></span></a><small>Or call <a href="#">(02) 8887-0943</a> during office hours</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="peek" data-peek></section>
+</main>
+<div class="study"><div class="wrap"><span>Hero study O · Lime</span><a href="heroes.html">All hero studies</a></div></div>
+<script src="data.js"></script>
+<script src="hero.js"></script>
+<script src="kit.js"></script>
+</body>
+</html>
