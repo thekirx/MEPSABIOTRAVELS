@@ -48,17 +48,18 @@
 <body>
 <header><div class="wrap">
   <img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel">
-  <div><h1>MEP website: round 3, from your picks</h1><p>One direction done properly instead of three quick ones. It follows the site you loved (Contiki: one huge, confident headline over a real photo, one accent colour) and avoids what you turned down (busy layouts, party colours, dark empty pages). Uses MEP's own group photos; the logo stays on charcoal as in TravelOS.</p></div>
+  <div><h1>MEP website: round 4, with MEP's own photos</h1><p>Three directions built on the 23 best photos from MEP's Intramuros tour (Google Drive, December 2026): real groups at Rizal Park, the National Museum, Manila Cathedral and Fort Santiago, plus MEP's staff in their red shirts. Each direction takes a different approach, not a recolour. The logo always sits on its own charcoal, as in TravelOS.</p></div>
 </div></header>
 
 <main class="wrap">
   <div class="rec">
-    <span class="badge">H</span>
-    <div><h2>H · Headline</h2>
-    <p>Big moments only where they matter: the hero, the groups band and the quote. Everything else is calm and easy to scan: trips with price and length, nine services, three steps, contact details next to the form. Destination photos are cropped to hide their printed captions until MEP sends clean originals. Click a trip to see the detail sheet and quote form.</p></div>
+    <span class="badge">I</span>
+    <div><h2>My pick: I · Day Out</h2>
+    <p>It is closest to the site you loved (Contiki): one huge, loud headline and a real crowd photo straight after it. It then backs that up with a real day of MEP's (five stops of the Intramuros tour), the staff in red shirts, and a clean trip list. Group outings are where MEP's photos are strongest, so the page leads with them. Click any trip to see the detail sheet and quote form.</p></div>
   </div>
   <div id="dirs"></div>
-  <details style="margin:8px 0 12px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">Round 2 (looked AI-made)</summary><div id="round2"></div></details>
+  <details style="margin:8px 0 12px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">Round 3 ("still not giving")</summary><div id="round3"></div></details>
+  <details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">Round 2 (looked AI-made)</summary><div id="round2"></div></details>
   <details style="margin:0 0 24px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">Round 1 (looked too generic)</summary><div id="round1"></div></details>
 
   <section class="more">
@@ -72,6 +73,8 @@
       <h2>Questions for MEP before launch</h2>
       <ol>
         <li><b>Clean photos.</b> Most destination photos have captions and frames baked in (I crop the frame, but “Big Lagoon” text stays). Originals without text would look much better.</li>
+        <li><b>Consent for the Intramuros photos.</b> They show guests' faces and the client's banner. Did the client and guests agree to appear on MEP's website? If not, we use the shots without banners and blur faces.</li>
+        <li><b>The client's name.</b> I’ve written “a company outing” and kept the client unnamed. Can MEP name them, or add a short quote from them?</li>
         <li><b>Stock photos.</b> Japan, Hong Kong, yacht, helicopter, passport and visa images came from stock libraries on the old site. Their licences need checking.</li>
         <li><b>Contact details.</b> Which email and Facebook page are current? The old site lists two of each.</li>
         <li><b>Accreditations.</b> Can MEP send proof of DOT and association memberships before we mention them?</li>
@@ -98,7 +101,12 @@
 <script src="data.js"></script>
 <script>
   const dirs = [
-    ["H", "Headline", "h-headline.html", "One big serif headline over MEP's own group photo, then calm, well-spaced sections in charcoal, cream and lime.", "Families, barkadas and companies who want to trust the agency quickly.", "Needs a few great photos for the hero over time.", true],
+    ["I", "Day Out", "i-day-out.html", "\u201cBring everyone.\u201d in huge grotesque type, then MEP's cheering group on the museum steps, full width. A real day as proof (five stops of the Intramuros tour), trips as a clean list, the red-shirt team, and a lime quote section.", "Companies, schools and big barkadas planning a group trip. Closest to Contiki.", "Leads with groups, so a couple booking a honeymoon sees trips second.", true],
+    ["J", "Field Notes", "j-field-notes.html", "A travel magazine: \u201cWe plan it, then we come along.\u201d in a big serif, photos with real captions, and trips as a printed index with no photos at all (so the weak destination photos don't matter).", "Corporate and HR buyers who want a calm, trustworthy agency.", "Serif and calm again, close to round 3, which didn't land."],
+    ["K", "Gallery", "k-gallery.html", "The whole site on the logo's own charcoal. \u201cGo together.\u201d centred, then a wall of seven Intramuros photos, three plain promises, dark trip cards and a wide team photo. Product-page calm, like Apple.", "Making MEP look established and modern; photos do the selling.", "Dark pages feel less sunny for beach trips, and the page needs many good photos."],
+  ];
+  const round3 = [
+    ["H", "Headline", "h-headline.html", "One big serif headline over MEP's group photo, then calm, well-spaced sections in charcoal, cream and lime.", "Families, barkadas and companies who want to trust the agency quickly.", "Needed better photos; this round fixes that.", false],
   ];
   const round2 = [
     ["E", "Boarding Pass", "e-boarding-pass.html", "Every trip is a ticket: MNL → ENI codes, perforated stubs, a live boarding pass in the hero you can switch between destinations. Lime, charcoal and a red accent.", "Making MEP memorable and different from every other agency site.", "The ticket theme has to stay disciplined, or it turns gimmicky.", false],
@@ -121,6 +129,7 @@
         <a href="${f}" target="_blank" aria-label="Open ${n} on a phone"><div class="frame phone"><iframe src="${f}" title="${n} phone preview" loading="lazy" tabindex="-1"></iframe></div><div class="cap">Phone, 390px</div></a>
       </div></div></article>`;
   document.getElementById("dirs").innerHTML = dirs.map(card()).join("");
+  document.getElementById("round3").innerHTML = round3.map(card()).join("");
   document.getElementById("round2").innerHTML = round2.map(card()).join("");
   document.getElementById("round1").innerHTML = round1.map((d) => card()([...d.slice(0, 6), false])).join("");
   const fit = () => document.querySelectorAll(".frame").forEach((fr) => { const ifr = fr.querySelector("iframe"); ifr.style.transform = `scale(${fr.clientWidth / parseFloat(getComputedStyle(ifr).width)})`; });
