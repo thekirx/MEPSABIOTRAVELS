@@ -1,0 +1,117 @@
+/* "Go together." — Reels + trip photos in one section, with a Stories / Gallery switch.
+   Stories: pick a trip bubble, it plays like a story (clips and photos in order).
+   Gallery: two rows of clips and photos drifting slowly in opposite directions.
+   Every class is scoped under .go (and .go-lb for the viewer) so nothing clashes with the hero or nav. */
+.go { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+.go .glass, .go-lb .glass { background: oklch(0.2 0.005 260 / .42); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / .14), inset 0 1px 0 oklch(1 0 0 / .18); color: #fff; }
+.go .tag, .go-lb .tag { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; font: 600 .8125rem/1.2 var(--body); white-space: nowrap; }
+.go .tag svg, .go-lb .tag svg { width: 14px; height: 14px; flex: none; color: var(--lime); }
+
+/* Header + switch */
+.go .go-hd { display: flex; justify-content: space-between; align-items: end; gap: 20px 40px; flex-wrap: wrap; margin: clamp(48px, 7vw, 96px) 0 clamp(24px, 4vw, 40px); }
+.go .go-hd .eyebrow { color: #a9acb2; }
+.go .go-hd h2 { font-size: clamp(2.8rem, 6.4vw, 6rem); line-height: .9; margin: 8px 0 0; } .go .go-hd h2 em { font-style: normal; color: var(--lime); }
+.go .seg { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 999px; background: oklch(1 0 0 / .08);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / .1); isolation: isolate; }
+.go .seg::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--lime);
+  transition: translate 280ms var(--ease-out); }
+.go .seg[data-on="gallery"]::before { translate: 100% 0; }
+.go .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 132px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px;
+  background: none; color: #d9dbe0; font: 700 .9375rem/1 var(--body); cursor: pointer; transition: color 200ms ease, scale 160ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.go .seg button svg { width: 17px; height: 17px; }
+.go .seg button[aria-selected="true"] { color: var(--char); }
+.go .seg button:active { scale: .96; }
+.go .seg button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .go .seg button[aria-selected="false"]:hover { color: #fff; } }
+
+/* Panels: crossfade + small rise on enter, quicker exit */
+.go .pane { animation: go-in 260ms var(--ease-out) both; }
+.go .pane[hidden] { display: none; }
+@keyframes go-in { from { opacity: 0; translate: 0 10px; } }
+
+/* Shared tiles */
+.go .media { position: relative; overflow: hidden; border-radius: 22px; background: #3a3c41; isolation: isolate; border: 0; padding: 0; display: block; cursor: zoom-in;
+  transition: scale 160ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.go .media > img, .go .media > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 700ms var(--ease-out); }
+.go .media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; pointer-events: none; }
+.go .media .tag { position: absolute; left: 12px; bottom: 12px; z-index: 2; max-width: calc(100% - 24px); }
+.go .media .vid { position: absolute; top: 12px; right: 12px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
+.go .media .vid svg { width: 13px; height: 13px; margin-left: 2px; }
+.go .media:active { scale: .985; }
+.go .media:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+@media (hover: hover) { .go .media:hover > img, .go .media:hover > video { scale: 1.04; } }
+
+/* Stories */
+.go .stories { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: clamp(24px, 4vw, 64px); align-items: end; }
+.go .bubbles { list-style: none; margin: 0 0 28px; padding: 4px 2px; display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.go .bubbles::-webkit-scrollbar { display: none; }
+.go .bubbles button { display: grid; justify-items: center; gap: 8px; border: 0; background: none; color: #c4c7cc; cursor: pointer; font: 600 .8125rem/1.2 var(--body); width: 84px; padding: 0; -webkit-tap-highlight-color: transparent; }
+.go .bubbles .ring { width: 76px; height: 76px; border-radius: 50%; padding: 3px; background: oklch(1 0 0 / .14); transition: scale 160ms var(--ease-out); }
+.go .bubbles button:active .ring { scale: .95; }
+.go .bubbles .ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--char); display: block; }
+.go .bubbles [aria-current="true"] .ring { background: conic-gradient(var(--lime), #f2ffb0, var(--lime)); }
+.go .bubbles [aria-current="true"] { color: #fff; }
+.go .bubbles button:focus-visible .ring { outline: 2px solid #fff; outline-offset: 3px; }
+.go .story-copy h3 { font: 800 clamp(2rem, 3.6vw, 3.25rem)/1 var(--display); letter-spacing: -0.04em; margin: 0; color: #fff; }
+.go .story-copy p { color: #b9bcc2; font-size: 1.0625rem; line-height: 1.55; max-width: 40ch; margin: 14px 0 0; }
+.go .player { position: relative; aspect-ratio: 9 / 16; max-height: 80svh; width: 100%; margin-inline: auto; border-radius: 28px; overflow: hidden; background: #1d1e21;
+  box-shadow: 0 30px 60px oklch(0 0 0 / .45); }
+.go .player::after { content: ""; position: absolute; inset: 0; border-radius: inherit; outline: 1px solid oklch(1 0 0 / .12); outline-offset: -1px; pointer-events: none; z-index: 5; }
+.go .player::before { content: ""; position: absolute; inset: 0 0 auto; height: 120px; z-index: 2; background: linear-gradient(oklch(0 0 0 / .45), transparent); pointer-events: none; }
+.go .player .fr { position: absolute; inset: 0; opacity: 0; transition: opacity 320ms ease; }
+.go .player .fr.on { opacity: 1; }
+.go .player .fr img, .go .player .fr video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.go .player .fr.on img { animation: go-kb 5s linear both; }
+@keyframes go-kb { from { scale: 1.02; } to { scale: 1.1; } }
+.go .bars { position: absolute; z-index: 3; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; }
+.go .bars span { flex: 1; height: 3px; border-radius: 3px; background: oklch(1 0 0 / .3); overflow: hidden; }
+.go .bars i { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; scale: 0 1; }
+.go .who { position: absolute; z-index: 3; top: 26px; left: 12px; right: 60px; display: flex; align-items: center; gap: 10px; font: 600 .875rem/1.2 var(--body); color: #fff; }
+.go .who img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: 8% 50%; background: var(--char); box-shadow: 0 0 0 2px var(--lime); }
+.go .pp { position: absolute; z-index: 4; top: 22px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; }
+.go .pp svg { width: 16px; height: 16px; }
+.go .tap { position: absolute; z-index: 2; top: 80px; bottom: 80px; width: 40%; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.go .tap.l { left: 0; } .go .tap.r { right: 0; }
+.go .tap:focus-visible { outline: 2px solid var(--lime); outline-offset: -4px; border-radius: 16px; }
+.go .cap { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.go .cap .tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.go .cap .btn { padding: 12px 16px; font-size: .875rem; flex: none; }
+@media (max-width: 860px) { .go .stories { grid-template-columns: minmax(0, 1fr); } .go .player { max-width: 420px; max-height: 74svh; } }
+@media (prefers-reduced-motion: reduce) { .go .player .fr.on img { animation: none; } }
+
+/* Gallery (drift) */
+.go .drift { display: grid; gap: 14px; }
+.go .row { display: flex; gap: 14px; width: max-content; animation: go-drift var(--dur, 90s) linear infinite; }
+.go .row.rev { animation-direction: reverse; }
+.go .drift:hover .row, .go .drift:focus-within .row, .go .drift.paused .row { animation-play-state: paused; }
+@keyframes go-drift { from { translate: 0 0; } to { translate: -50% 0; } }
+.go .row .media { height: clamp(220px, 24vw, 320px); aspect-ratio: var(--ar, 4 / 3); flex: none; }
+.go .drift-ctl { display: flex; align-items: center; gap: 12px; margin-top: 20px; color: #b9bcc2; font-size: .9375rem; }
+.go .drift-ctl button { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: oklch(1 0 0 / .1); color: #fff; transition: scale 160ms var(--ease-out); }
+.go .drift-ctl button:active { scale: .94; } .go .drift-ctl svg { width: 16px; height: 16px; }
+.go .drift-ctl button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .go .row { animation: none; } .go .drift { overflow-x: auto; } }
+@media (max-width: 560px) { .go .row .media { height: 200px; border-radius: 16px; } .go .row, .go .drift { gap: 10px; } .go .media .tag { font-size: .75rem; min-height: 26px; padding: 0 10px; left: 8px; bottom: 8px; } .go .seg button { min-width: 0; } }
+
+.go .go-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: clamp(32px, 4vw, 56px); } .go .go-cta .btn-line { color: #fff; }
+
+/* Viewer */
+.go-lb { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #fff; overscroll-behavior: contain; }
+.go-lb::backdrop { background: oklch(0.1 0.005 260 / .92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.go-lb .st { position: absolute; inset: 64px 72px 88px; display: grid; place-items: center; transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1), scale 260ms cubic-bezier(0.23, 1, 0.32, 1); }
+@starting-style { .go-lb[open] .st { opacity: 0; scale: .96; } }
+.go-lb.closing .st { opacity: 0; scale: .98; transition-duration: 150ms; }
+.go-lb .st img, .go-lb .st video { max-width: 100%; max-height: 100%; border-radius: 18px; object-fit: contain; display: block; box-shadow: 0 30px 80px oklch(0 0 0 / .5); }
+.go-lb .nv, .go-lb .x { position: absolute; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.go-lb .nv { top: 50%; translate: 0 -50%; width: 52px; height: 52px; } .go-lb .nv.p { left: 14px; } .go-lb .nv.n { right: 14px; }
+.go-lb .x { top: 14px; right: 14px; width: 44px; height: 44px; }
+.go-lb .nv svg, .go-lb .x svg { width: 20px; height: 20px; }
+.go-lb button:active { scale: .94; } .go-lb button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.go-lb .meta { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; display: flex; gap: 8px; align-items: center; }
+.go-lb .count { font: 500 .9375rem/1 var(--body); font-variant-numeric: tabular-nums; color: #b9bcc2; }
+@media (max-width: 600px) { .go-lb .st { inset: 60px 10px 96px; } .go-lb .nv { top: auto; bottom: 18px; translate: none; width: 48px; height: 48px; } .go-lb .meta { bottom: 30px; } }
+@media (prefers-reduced-motion: reduce) { .go-lb .st { scale: 1 !important; transition: opacity 200ms ease; } .go .pane { animation: none; } .go .seg::before { transition: none; } }
+.go .drift.full { margin-inline: calc(50% - 50vw); padding-block: 4px; }
+.go .media .tag { overflow: hidden; text-overflow: ellipsis; display: block; line-height: 30px; } .go .media .tag svg { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+@media (max-width: 560px) { .go .media .tag { line-height: 26px; } }

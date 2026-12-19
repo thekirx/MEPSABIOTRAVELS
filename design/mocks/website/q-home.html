@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="r4.css">
 <link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="go.css">
 <style>
   /* Q · Home, v2.
      Hero: a framed photo that opens to full screen as you scroll (a still photo until MEP has a better video).
@@ -309,25 +310,8 @@
   @media (max-width: 560px) { .logos { grid-template-columns: repeat(4, minmax(0, 1fr)); } .logos img { height: 36px; } .facts b { font-size: 2rem; } .facts span { font-size: .8125rem; } }
 
 
-  /* About · photo strip of real MEP trips and events */
+  /* About: bottom spacing (the trip photos now live in "Go together.") */
   .about { padding-bottom: clamp(56px, 7vw, 96px); }
-  .gal { margin-top: clamp(56px, 7vw, 96px); }
-  .about .gal-hd { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 20px; }
-  .gal-hd h3 { margin: 0; font: 700 clamp(1.375rem, 2.2vw, 1.75rem)/1.15 var(--display); letter-spacing: -0.025em; color: #fff; }
-  .gal-nav { display: flex; gap: 8px; }
-  .gbtn { width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; color: var(--char); background: var(--lime); transition: scale 160ms var(--ease-out), opacity 200ms ease; -webkit-tap-highlight-color: transparent; }
-  .gbtn svg { width: 20px; height: 20px; } .gbtn:active { scale: .94; } .gbtn:disabled { opacity: .3; cursor: default; scale: 1; }
-  .gbtn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-  .gal-track { --pad: max(24px, calc((100vw - 1240px) / 2)); list-style: none; margin: 0; padding: 4px var(--pad) 8px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; overscroll-behavior-x: contain; }
-  .gal-track::-webkit-scrollbar { display: none; }
-  .gal-track:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
-  .shot { position: relative; flex: none; height: clamp(260px, 30vw, 380px); aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; scroll-snap-align: start; background: #3a3c41; }
-  .shot.tall { aspect-ratio: 3 / 4; }
-  .shot img { width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--ease-out); }
-  .shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; pointer-events: none; }
-  .shot span { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; font: 600 .8125rem/1.2 var(--body); }
-  @media (hover: hover) { .shot:hover img { scale: 1.04; } }
-  @media (max-width: 560px) { .gal-track { --pad: 16px; gap: 10px; } .shot { height: 240px; } .gbtn { width: 44px; height: 44px; } }
 
   /* 4d · FAQ: sticky help card, smooth accordion */
   .faqsec { background: var(--bg); }
@@ -489,16 +473,7 @@
         <div class="picks" id="picks"><span>Popular:</span></div>
         <p class="next" id="next" aria-live="polite"><b>Next:</b> your name and how to reach you.</p>
       </div>
-      <div class="hd">
-        <div><p class="eyebrow">Filmed by our team · Intramuros, December 2026</p><h2 class="display">Go <em>together.</em></h2></div>
-        <div class="ctl"><button class="mbtn" data-pause type="button"></button><span>A company outing we ran last week</span></div>
-      </div>
-      <div class="reels">
-        <figure class="reel"><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/luneta.jpg" src="media/intramuros/video/luneta.mp4"></video><figcaption><span data-icon="pin"></span>Rizal Park</figcaption></figure>
-        <figure class="reel"><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/steps-cheer.jpg" src="media/intramuros/video/steps-cheer.mp4"></video><figcaption><span data-icon="pin"></span>National Museum</figcaption></figure>
-        <figure class="reel"><video class="fill" data-loop preload="metadata" poster="media/intramuros/video/atrium-crowd.jpg" src="media/intramuros/video/atrium-crowd.mp4"></video><figcaption><span data-icon="pin"></span>Museum atrium</figcaption></figure>
-      </div>
-      <div class="cta"><a class="btn btn-lime press" href="#where" data-quote>Plan our group trip <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#">See all trips</a></div>
+      <div class="go" id="go"></div>
     </div>
   </section>
 
@@ -528,10 +503,6 @@
       <div class="accr rv" style="--i:4"><p>Accredited regular member of</p><ul class="logos"><li><img src="media/accreditation/dot.png" alt="Department of Tourism" loading="lazy"></li><li><img src="media/accreditation/bi.png" alt="Bureau of Immigration" loading="lazy"></li><li><img src="media/accreditation/ptaa.png" alt="Philippine Travel Agencies Association" loading="lazy"></li><li><img src="media/accreditation/tpb.png" alt="Tourism Promotions Board Philippines" loading="lazy"></li><li><img src="media/accreditation/philtoa.png" alt="Philippine Tour Operators Association" loading="lazy"></li><li><img src="media/accreditation/naitas.png" alt="National Association of Independent Travel Agencies" loading="lazy"></li><li><img src="media/accreditation/tcp.png" alt="Tourism Congress of the Philippines" loading="lazy"></li><li><img src="media/accreditation/wit.png" alt="Women in Travel Manila" loading="lazy"></li></ul></div>
     </div>
   </div>
-    <div class="gal rv" role="region" aria-labelledby="gal-h">
-      <div class="wrap gal-hd"><h3 id="gal-h">Groups we've taken places</h3><div class="gal-nav"><button type="button" class="gbtn" data-dir="-1" aria-label="Previous photos" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><button type="button" class="gbtn" data-dir="1" aria-label="Next photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div></div>
-      <ul class="gal-track" tabindex="0" aria-label="Photos from MEP trips and events"><li class="shot"><img src="media/mep/team-building-hosts.jpg" alt="Team building, hosted by MEP" loading="lazy" style="object-position:50% 30%"><span class="glass">Team building, hosted by MEP</span></li><li class="shot tall"><img src="media/mep/atlas-studios-group.jpg" alt="Atlas Studios, Morocco" loading="lazy" style="object-position:50% 60%"><span class="glass">Atlas Studios, Morocco</span></li><li class="shot"><img src="media/mep/desert-camels.jpg" alt="Desert camel trek" loading="lazy" style="object-position:60% 60%"><span class="glass">Desert camel trek</span></li><li class="shot"><img src="media/mep/year-end-party.jpg" alt="Company year-end party" loading="lazy" style="object-position:50% 50%"><span class="glass">Company year-end party</span></li><li class="shot"><img src="media/mep/macau-street.jpg" alt="Macau" loading="lazy" style="object-position:50% 50%"><span class="glass">Macau</span></li><li class="shot"><img src="media/mep/romblon-group.jpg" alt="Romblon tourism programme" loading="lazy" style="object-position:50% 55%"><span class="glass">Romblon tourism programme</span></li><li class="shot"><img src="media/mep/beach-dinner.jpg" alt="Beach dinner by the water" loading="lazy" style="object-position:50% 50%"><span class="glass">Beach dinner by the water</span></li><li class="shot tall"><img src="media/mep/kalesa-ride.jpg" alt="Kalesa ride, Manila" loading="lazy" style="object-position:50% 50%"><span class="glass">Kalesa ride, Manila</span></li><li class="shot"><img src="media/mep/mariachi-night.jpg" alt="Themed night with live mariachi" loading="lazy" style="object-position:50% 40%"><span class="glass">Themed night with live mariachi</span></li><li class="shot"><img src="media/mep/company-seminar.jpg" alt="Company seminar" loading="lazy" style="object-position:50% 50%"><span class="glass">Company seminar</span></li><li class="shot"><img src="media/mep/island-arrival.jpg" alt="Island arrival" loading="lazy" style="object-position:40% 40%"><span class="glass">Island arrival</span></li><li class="shot"><img src="media/mep/cinema-group.jpg" alt="3D cinema stop" loading="lazy" style="object-position:50% 50%"><span class="glass">3D cinema stop</span></li><li class="shot"><img src="media/mep/zoo-guide-tagaytay.jpg" alt="Guided zoo walk" loading="lazy" style="object-position:50% 50%"><span class="glass">Guided zoo walk</span></li></ul>
-    </div>
   </section>
 
   <section class="sec faqsec" id="faq"><div class="wrap">
@@ -570,6 +541,7 @@
 <script src="data.js"></script>
 <script src="r4.js"></script>
 <script src="hero.js"></script>
+<script src="go.js"></script>
 <script>
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -688,11 +660,6 @@
   const rvIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add("in"); rvIO.unobserve(e.target);
     e.target.querySelectorAll("[data-count]").forEach(count); }), { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
   document.querySelectorAll(".rv").forEach((el) => (document.hidden ? el.classList.add("in") : rvIO.observe(el)));
-  /* Photo strip: arrows page through, and switch off at either end */
-  const track = document.querySelector(".gal-track"), gbtns = document.querySelectorAll(".gbtn");
-  const ends = () => { const max = track.scrollWidth - track.clientWidth - 2; gbtns[0].disabled = track.scrollLeft <= 2; gbtns[1].disabled = track.scrollLeft >= max; };
-  gbtns.forEach((b) => b.addEventListener("click", () => track.scrollBy({ left: +b.dataset.dir * track.clientWidth * 0.8, behavior: still ? "auto" : "smooth" })));
-  track.addEventListener("scroll", ends, { passive: true }); addEventListener("resize", ends); ends();
 
   ["services", "trips", "about", "faq"].forEach((id) => new IntersectionObserver(([e]) => { if (e.isIntersecting) mark(id); }, { rootMargin: "-40% 0px -55% 0px" }).observe(document.getElementById(id)));
 
