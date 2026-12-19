@@ -22,6 +22,17 @@
         "-c-1"
       ],
       "port": 4174
+    },
+    {
+      "name": "travelos-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "dev",
+        "-p",
+        "4175"
+      ],
+      "port": 4175
     }
   ]
 }

@@ -4741,12 +4741,3 @@ td strong {
   max-width: 140px;
 }
 
-/* Temporary public front page at "/" (replaced by the website build) */
-.site-holding { min-height: 100svh; background: #292b2f; color: #fff; display: grid; grid-template-rows: auto 1fr; }
-.site-holding-bar { padding: 20px clamp(20px, 5vw, 64px); }
-.site-holding-body { align-self: center; padding: 0 clamp(20px, 5vw, 64px) 12vh; max-width: 760px; }
-.site-holding-eyebrow { color: #c8e63c; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .8125rem; margin: 0 0 12px; }
-.site-holding h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: .95; letter-spacing: -0.03em; margin: 0 0 20px; text-wrap: balance; }
-.site-holding p { color: #c4c7cc; font-size: 1.125rem; line-height: 1.55; margin: 0 0 28px; }
-.site-holding a { color: #fff; }
-.site-holding-team { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #c8e63c; color: #292b2f !important; font-weight: 700; text-decoration: none; }

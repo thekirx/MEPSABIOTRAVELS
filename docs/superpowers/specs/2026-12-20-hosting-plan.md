@@ -1,6 +1,6 @@
 # Hosting plan: website at meptravelsabio.kirkorino.com, TravelOS at /team
 
-Updated: 20 December 2026. Status: **step 1 done** (20 Dec); steps 2–6 not started.
+Updated: 20 December 2026. Status: **steps 1–2 done** (20 Dec); steps 3–6 not started.
 
 ## Target
 
@@ -29,7 +29,7 @@ One app, one address. Because the website and TravelOS share the same origin, th
    - Replace hard-coded links with one helper (`teamPath("/quotations")`) so the prefix lives in one place.
    - Old links keep working: `/dashboard/` etc. redirect to `/team/dashboard/` (Vercel `redirects` in `vercel.json`, since static export has no server).
    - Check: typecheck, lint, unit tests, build, Playwright (update its URLs).
-2. **Build the public site at `/`** from the approved mock (Q home: Unfold hero, Where to next bar, Go together gallery, What we do, Popular right now, About, FAQs, map footer).
+2. **Build the public site at `/`** from the approved mock (Q home: Unfold hero, Where to next bar, Go together gallery, What we do, Popular right now, About, FAQs, map footer). — **done 20 Dec**. Code in `src/features/site/` (`home.tsx`, `gallery.tsx`, `quote-sheet.tsx`); styles in `site.css`, all scoped under `.mep` so they never reach `/team`. Trips, services, About text and contact details read the **published** website data; the "Where to next?" bar and every trip open a quote form that calls `submitWebsiteInquiry`, so a request shows up in TravelOS under People asking → New Inquiry. Inter Tight is stored in `src/app/fonts/` because the Google Fonts download failed in Turbopack builds. Hero copy, gallery captions and FAQs are still fixed text (editable in step 3 if wanted).
    - Its own layout, no TravelOS menus; reads **published** trips only; quote bar creates a website inquiry through the existing bridge.
    - Media from `public/site-media/`.
 3. **TravelOS Website screen** at `/team/website/`: trip list with Published / Changes not published / Draft / Expired, edit, publish, and the inquiry inbox. Anyone can publish (your decision).

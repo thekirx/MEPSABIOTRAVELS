@@ -686,3 +686,38 @@ test("owner: approves a low markup from Home and compares months", async ({
     12,
   );
 });
+test("website: a visitor's quote request lands in TravelOS as a new inquiry", async ({
+  page,
+}) => {
+  await page.goto("/");
+  // Published trips from TravelOS show on the public site; drafts and expired offers don't.
+  await expect(page.getByRole("heading", { name: "El Nido Island Days" })).toBeVisible();
+  await expect(page.getByText("Batanes Heritage Trail")).toHaveCount(0);
+  await expect(page.getByText("Ilocos Heritage Weekend")).toHaveCount(0);
+  const bar = page.getByRole("form", { name: "Where to next?" });
+  await bar.getByLabel("Where to").fill("Coron, Palawan");
+  await bar.getByRole("button", { name: "Get my quote" }).click();
+  const sheet = page.getByRole("dialog", { name: "Get a group quote" });
+  await expect(sheet.getByLabel("Where to?")).toHaveValue("Coron, Palawan");
+  await sheet.getByLabel("Your name").fill("Website Visitor");
+  await sheet.getByLabel("Email").fill("visitor@example.com");
+  await sheet.getByRole("button", { name: "Send request" }).click();
+  await expect(sheet.getByText("Thanks, Website. Your request is in.")).toBeVisible();
+  await expect(sheet.getByText(/WEB-\d{4}-\d{4}/)).toBeVisible();
+  // New website requests wait in TravelOS under "People asking" → New Inquiry.
+  await sheet.getByRole("link", { name: "Open TravelOS inquiries" }).click();
+  await expect(page.getByRole("link", { name: "Website Visitor" }).first()).toBeVisible();
+});
+test("website: a trip's own quote form needs a name and a way to reply", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Boracay Beach Retreat/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Boracay Beach Retreat" });
+  await expect(sheet.getByText("Paraw sunset sail", { exact: true })).toBeVisible();
+  await sheet.getByRole("button", { name: "Send request" }).click();
+  await expect(sheet.getByText("Please enter your name.")).toBeVisible();
+  await expect(sheet.getByText("Please enter an email or mobile number so we can reply.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+});
