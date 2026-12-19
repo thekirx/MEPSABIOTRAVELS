@@ -91,7 +91,7 @@ export function Money() {
           title="Only the owner sees company money"
           tag={`Signed in as ${me.name}`}
           action={
-            <Link className="btn" href="/my-pay">
+            <Link className="btn" href="/team/my-pay">
               Open My pay
             </Link>
           }
@@ -279,7 +279,7 @@ export function Money() {
           variant="char"
           tag="Still to collect"
           action={
-            <Link className="btn lime" href="/payments">
+            <Link className="btn lime" href="/team/payments">
               Open payments
             </Link>
           }

@@ -27,7 +27,7 @@ export function BookingPayments({
         <>
           <Link
             className="btn ghost small"
-            href={`/payments?statement=${b.id}`}
+            href={`/team/payments?statement=${b.id}`}
           >
             Print statement
           </Link>

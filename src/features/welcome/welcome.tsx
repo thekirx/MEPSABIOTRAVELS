@@ -66,7 +66,7 @@ export function Welcome() {
     // The demo opens as the owner, so every screen in the tour is visible.
     const owner = s.agents.find((a) => a.role === "Owner");
     if (owner && s.currentAgentId !== owner.id) s.setCurrentAgent(owner.id);
-    router.push("/dashboard");
+    router.push("/team/dashboard");
     // Step 1 of the tour is a welcome card; the slides already did that.
     if (tour) start(1);
   };

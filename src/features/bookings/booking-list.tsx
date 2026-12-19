@@ -68,7 +68,7 @@ export function BookingList() {
     .reduce((sum, b) => sum + financials(s, b).balance, 0);
   return (
     <>
-      <Link className="back" href="/dashboard">
+      <Link className="back" href="/team/dashboard">
         ← Home
       </Link>
       <section className="hello">
@@ -76,7 +76,7 @@ export function BookingList() {
           <h1>All trips</h1>
           <p>Every booking, what&apos;s paid, and what it needs next.</p>
         </div>
-        <Link className="btn lime" href="/quotations">
+        <Link className="btn lime" href="/team/quotations">
           + New booking from a quote
         </Link>
       </section>
@@ -150,7 +150,7 @@ export function BookingList() {
                   <td>
                     <Link
                       className="trip-link"
-                      href={`/bookings/view?id=${b.id}`}
+                      href={`/team/bookings/view?id=${b.id}`}
                     >
                       <span className="trip-code">
                         {destinationCode(place)}
@@ -192,7 +192,7 @@ export function BookingList() {
                   </td>
                   <td>
                     <Link
-                      href={`/bookings/view?id=${b.id}`}
+                      href={`/team/bookings/view?id=${b.id}`}
                       className="next-link"
                     >
                       <StatusChip

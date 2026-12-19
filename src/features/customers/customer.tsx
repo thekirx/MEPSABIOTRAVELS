@@ -34,7 +34,7 @@ export function CustomerPage() {
     .reduce((sum, b) => sum + quoteTotals(b.quotationSnapshot).selling, 0);
   return (
     <>
-      <Link className="back" href="/inquiries">
+      <Link className="back" href="/team/inquiries">
         ← People asking
       </Link>
       <HeadBlock
@@ -64,7 +64,7 @@ export function CustomerPage() {
                 onClick={() =>
                   notify(() => {
                     const id = s.createQuotation(leads[0].id);
-                    router.push(`/quotations/view?id=${id}`);
+                    router.push(`/team/quotations/view?id=${id}`);
                   }, "Quote draft created")
                 }
               >
@@ -149,7 +149,7 @@ export function CustomerPage() {
                     <td>
                       <Link
                         className="linkish"
-                        href={`/quotations/view?id=${q.id}`}
+                        href={`/team/quotations/view?id=${q.id}`}
                       >
                         {q.ref}
                       </Link>
@@ -185,7 +185,7 @@ export function CustomerPage() {
                   <tr key={b.id}>
                     <td>
                       <Link
-                        href={`/bookings/view?id=${b.id}`}
+                        href={`/team/bookings/view?id=${b.id}`}
                         className="linkish"
                       >
                         {b.ref}

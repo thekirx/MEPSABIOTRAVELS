@@ -35,12 +35,12 @@ export function Inquiries() {
   const query = (key: string, value: string) => {
     const p = new URLSearchParams(params.toString());
     p.set(key, value);
-    router.replace(`/inquiries?${p}`, { scroll: false });
+    router.replace(`/team/inquiries?${p}`, { scroll: false });
   };
   const customer = params.get("customer");
   useEffect(() => {
     if (customer)
-      router.replace(`/customers/view?id=${encodeURIComponent(customer)}`);
+      router.replace(`/team/customers/view?id=${encodeURIComponent(customer)}`);
   }, [customer, router]);
   if (customer) return <p>Opening customer…</p>;
   const rows = table
@@ -54,7 +54,7 @@ export function Inquiries() {
     notify(() => {
       const id = s.createQuotation(l.id);
       s.updateLeadStage(l.id, "Quoted");
-      router.push(`/quotations/view?id=${id}`);
+      router.push(`/team/quotations/view?id=${id}`);
     }, "Quote draft created");
   const more = (l: Lead) => (
     <select
@@ -121,7 +121,7 @@ export function Inquiries() {
       );
     if (quote)
       return (
-        <Link className="btn small" href={`/quotations/view?id=${quote.id}`}>
+        <Link className="btn small" href={`/team/quotations/view?id=${quote.id}`}>
           Open quote
         </Link>
       );
@@ -191,7 +191,7 @@ export function Inquiries() {
               {rows.map((l) => (
                 <tr key={l.id}>
                   <td>
-                    <Link href={`/customers/view?id=${l.customerId}`}>
+                    <Link href={`/team/customers/view?id=${l.customerId}`}>
                       {s.customers.find((c) => c.id === l.customerId)?.name}
                     </Link>
                   </td>
@@ -222,7 +222,7 @@ export function Inquiries() {
                 data-testid="person-card"
               >
                 <h3>
-                  <Link href={`/customers/view?id=${c.id}`}>{c.name}</Link>
+                  <Link href={`/team/customers/view?id=${c.id}`}>{c.name}</Link>
                 </h3>
                 <span className="person-budget">
                   {l.budgetCentavos

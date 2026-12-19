@@ -1,6 +1,6 @@
 # Hosting plan: website at meptravelsabio.kirkorino.com, TravelOS at /team
 
-Updated: 20 December 2026. Status: **plan, not started**.
+Updated: 20 December 2026. Status: **step 1 done** (20 Dec); steps 2–6 not started.
 
 ## Target
 
@@ -24,7 +24,7 @@ One app, one address. Because the website and TravelOS share the same origin, th
 
 ## Steps
 
-1. **Move TravelOS under `/team`** (one change, own commit)
+1. **Move TravelOS under `/team`** — **done 20 Dec**. Pages live in `src/app/team/`; links were prefixed directly (`/team/quotations/…`) rather than through a helper; the shell treats everything outside `/team` and `/approve` as public; `/approve/` stays at the root because customers open it from an email; `/` shows a temporary "Preview" page until step 2; `vercel.json` redirects the old addresses.
    - Move `src/app/{dashboard,quotations,bookings,…}` into `src/app/team/…`; the demo welcome moves to `src/app/team/page.tsx`.
    - Replace hard-coded links with one helper (`teamPath("/quotations")`) so the prefix lives in one place.
    - Old links keep working: `/dashboard/` etc. redirect to `/team/dashboard/` (Vercel `redirects` in `vercel.json`, since static export has no server).

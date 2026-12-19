@@ -40,7 +40,7 @@ export function QuotationDetails() {
   };
   return (
     <>
-      <Link href={`/quotations/view?id=${q.id}`} className="back no-print">
+      <Link href={`/team/quotations/view?id=${q.id}`} className="back no-print">
         ← Quote summary
       </Link>
       <div className="no-print">
@@ -57,7 +57,7 @@ export function QuotationDetails() {
             <>
               <Link
                 className="btn ghost small"
-                href={`/quotations/view?id=${q.id}`}
+                href={`/team/quotations/view?id=${q.id}`}
               >
                 See customer copy
               </Link>

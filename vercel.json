@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:section(dashboard|inquiries|quotations|payments|visas|money|salary|my-pay|bookings|customers|settings)/:rest*",
+      "destination": "/team/:section/:rest*",
+      "permanent": false
+    },
+    {
+      "source": "/:section(dashboard|inquiries|quotations|payments|visas|money|salary|my-pay|bookings|customers|settings)",
+      "destination": "/team/:section/",
+      "permanent": false
+    }
+  ]
+}

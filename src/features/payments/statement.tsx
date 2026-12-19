@@ -15,7 +15,7 @@ export function Statement({ booking: b }: { booking: Booking }) {
     .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   return (
     <>
-      <Link className="back no-print" href="/payments">
+      <Link className="back no-print" href="/team/payments">
         ← Payments
       </Link>
       <section className="hello no-print">

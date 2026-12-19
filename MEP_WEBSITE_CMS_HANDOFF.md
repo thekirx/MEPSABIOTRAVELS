@@ -17,7 +17,7 @@ Read in order:
 
 ## User decisions
 
-- **Separate links in the demo.** TravelOS keeps its routes (demo welcome at `/`). The public website lives at `/site/` with its own client-facing layout and no TravelOS menus. Same origin only so the browser-saved demo data is shared. In production they become two linked apps (client site + team portal) on a shared backend.
+- **20 Dec update: one address, `meptravelsabio.kirkorino.com`.** The public website is at `/`, TravelOS at `/team/` (welcome at `/team/`), the client approval page stays at `/approve/`. See [hosting plan](docs/superpowers/specs/2026-12-20-hosting-plan.md). Earlier plan, now replaced: TravelOS kept its routes (demo welcome at `/`) and the public website lived at `/site/` with its own client-facing layout and no TravelOS menus. Same origin only so the browser-saved demo data is shared. In production they become two linked apps (client site + team portal) on a shared backend.
 - **Visual concepts first.** Public pages are built only after the user picks a direction. Data work does not wait.
 - **Anyone can publish** (Owner or Staff).
 - **TravelOS is the main product; the CMS is an add-on.** Combine work that shares core files; split only independent parts. Keep the demo easy to follow.

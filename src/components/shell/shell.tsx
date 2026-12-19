@@ -16,11 +16,11 @@ import { Tour, TourButton } from "@/features/tour/tour";
 import { persistGate } from "@/store/persist-gate";
 import type { DemoData } from "@/domain/types";
 const nav = [
-  ["/dashboard", "Home"],
-  ["/inquiries", "People asking"],
-  ["/quotations", "Quotes"],
-  ["/payments", "Payments"],
-  ["/visas", "Visas"],
+  ["/team/dashboard", "Home"],
+  ["/team/inquiries", "People asking"],
+  ["/team/quotations", "Quotes"],
+  ["/team/payments", "Payments"],
+  ["/team/visas", "Visas"],
 ] as const;
 const pageNames: Record<string, string> = {
   dashboard: "Home",
@@ -48,7 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     const handler = (e: KeyboardEvent) => {
       const t = e.target;
       if (
-        !window.location.pathname.startsWith("/site") &&
+        window.location.pathname.startsWith("/team") &&
         e.shiftKey &&
         e.key.toLowerCase() === "r" &&
         !(t instanceof HTMLInputElement) &&
@@ -84,26 +84,28 @@ export function Shell({ children }: { children: React.ReactNode }) {
     };
   }, []);
   useEffect(() => {
+    // Public pages (outside /team and /approve) keep their own title.
+    if (!path.startsWith("/team") && !path.startsWith("/approve")) return;
     const frame = requestAnimationFrame(() => {
-      document.title = `${pageNames[path.split("/")[1]] ?? "TravelOS"} · ${s.settings.agencyName}`;
+      document.title = `${pageNames[(path.startsWith("/team") ? path.split("/")[2] : path.split("/")[1]) ?? ""] ?? "TravelOS"} · ${s.settings.agencyName}`;
     });
     return () => cancelAnimationFrame(frame);
   }, [path, s.settings.agencyName, s.hydrated]);
   const me = s.agents.find((a) => a.id === s.currentAgentId) ?? s.agents[0],
     can = permissions(me?.role);
   const links = can.isOwner
-    ? [...nav, ["/money", "Money"] as const, ["/salary", "Salary"] as const]
-    : [...nav, ["/my-pay", "My pay"] as const];
+    ? [...nav, ["/team/money", "Money"] as const, ["/team/salary", "Salary"] as const]
+    : [...nav, ["/team/my-pay", "My pay"] as const];
   // Client demo front door: a full-screen welcome, no app bar.
-  if (path === "/")
+  if (path === "/team" || path === "/team/")
     return (
       <>
         {children}
         <Toaster position="bottom-center" />
       </>
     );
-  // Public website (client-facing): its own layout, no staff menus.
-  if (path.startsWith("/site"))
+  // Public website (client-facing, everything outside /team and /approve): its own layout, no staff menus.
+  if (!path.startsWith("/team") && !path.startsWith("/approve"))
     return (
       <>
         {children}
@@ -150,7 +152,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           .map((c) => ({
             label: c.name,
             sub: "Customer",
-            href: `/customers/view?id=${c.id}`,
+            href: `/team/customers/view?id=${c.id}`,
           })),
         ...s.bookings
           .filter((b) =>
@@ -161,7 +163,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           .map((b) => ({
             label: b.ref,
             sub: "Trip",
-            href: `/bookings/view?id=${b.id}`,
+            href: `/team/bookings/view?id=${b.id}`,
           })),
         ...s.quotations
           .filter((x) =>
@@ -172,7 +174,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           .map((x) => ({
             label: x.ref,
             sub: "Quote",
-            href: `/quotations/view?id=${x.id}`,
+            href: `/team/quotations/view?id=${x.id}`,
           })),
       ].slice(0, 9)
     : [];
@@ -182,7 +184,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="appbar-in">
           <Link
             className="brand"
-            href="/dashboard"
+            href="/team/dashboard"
             aria-label={s.settings.agencyName}
           >
             <AgencyLogo compact />
@@ -194,7 +196,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 href={href}
                 className={
                   path.startsWith(href) ||
-                  (href === "/dashboard" && path.startsWith("/bookings"))
+                  (href === "/team/dashboard" && path.startsWith("/team/bookings"))
                     ? "active"
                     : ""
                 }
@@ -260,7 +262,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                     ))}
                   </div>
                   <hr />
-                  <Link href="/settings" onClick={() => setMenu(false)}>
+                  <Link href="/team/settings" onClick={() => setMenu(false)}>
                     Settings
                   </Link>
                   <button

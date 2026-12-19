@@ -10,6 +10,18 @@
         "4300"
       ],
       "port": 4300
+    },
+    {
+      "name": "travelos-build",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "http-server",
+        "out",
+        "-p",
+        "4174",
+        "-c-1"
+      ],
+      "port": 4174
     }
   ]
 }

@@ -29,7 +29,7 @@ export function BookingOverview({ booking: b }: { booking: Booking }) {
             label: "Customer",
             value: (
               <Link
-                href={`/customers/view?id=${b.customerId}`}
+                href={`/team/customers/view?id=${b.customerId}`}
                 className="linkish"
               >
                 {customer?.name}
@@ -46,7 +46,7 @@ export function BookingOverview({ booking: b }: { booking: Booking }) {
           {
             label: "From quote",
             value: (
-              <Link className="linkish" href={`/quotations/view?id=${q.id}`}>
+              <Link className="linkish" href={`/team/quotations/view?id=${q.id}`}>
                 {q.ref} · v{q.version}
               </Link>
             ),

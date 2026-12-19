@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 async function reset(page: import("@playwright/test").Page) {
-  await page.goto("/settings");
+  await page.goto("/team/settings");
   await page
     .getByRole("button", { name: "Reset demo data", exact: true })
     .click();
@@ -10,7 +10,7 @@ async function reset(page: import("@playwright/test").Page) {
   ).toBeVisible();
 }
 async function accept(page: import("@playwright/test").Page) {
-  await page.goto("/quotations/view?id=q1");
+  await page.goto("/team/quotations/view?id=q1");
   await page
     .getByRole("button", { name: "Accept & convert to booking" })
     .click();
@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }) => reset(page));
 test("1: Andrea lead → quote, live math and print isolation", async ({
   page,
 }) => {
-  await page.goto("/inquiries");
+  await page.goto("/team/inquiries");
   await page
     .getByRole("link", { name: "Andrea Reyes", exact: true })
     .first()
@@ -59,7 +59,7 @@ test("1: Andrea lead → quote, live math and print isolation", async ({
 test("2: conversion creates consistent booking and increments KPI", async ({
   page,
 }) => {
-  await page.goto("/bookings");
+  await page.goto("/team/bookings");
   const before = Number(await page.getByTestId("kpi-bookings").innerText());
   await accept(page);
   await page
@@ -68,45 +68,45 @@ test("2: conversion creates consistent booking and increments KPI", async ({
   await expect(page.getByTestId("traveler-row")).toHaveCount(4);
   await expect(page.getByTestId("service-row")).toHaveCount(5);
   await expect(page.getByTestId("installment-row")).toHaveCount(2);
-  await page.goto("/inquiries?view=table");
+  await page.goto("/team/inquiries?view=table");
   await expect(
     page
       .locator("tr")
       .filter({ hasText: "Andrea Reyes" })
       .getByLabel("Lead stage"),
   ).toHaveValue("Won");
-  await page.goto("/bookings");
+  await page.goto("/team/bookings");
   await expect(page.getByTestId("kpi-bookings")).toHaveText(String(before + 1));
 });
 test("3: deposit updates balance, receivables, ledger and customer", async ({
   page,
 }) => {
   await accept(page);
-  await page.goto("/payments");
+  await page.goto("/team/payments");
   const before = await page
     .getByTestId("kpi-receivables")
     .getAttribute("data-centavos");
-  await page.goto("/bookings/view?id=b8");
+  await page.goto("/team/bookings/view?id=b8");
   await deposit(page);
-  await page.goto("/payments");
+  await page.goto("/team/payments");
   expect(
     Number(
       await page.getByTestId("kpi-receivables").getAttribute("data-centavos"),
     ),
   ).toBe(Number(before) - 6000000);
-  await page.goto("/payments");
+  await page.goto("/team/payments");
   const row = page
     .getByTestId("receivables-table")
     .locator("tbody tr")
     .filter({ hasText: "Andrea Reyes" });
   await expect(row).toContainText("₱160,000.00");
   await expect(row).toContainText("Partially Paid");
-  await page.goto("/customers/view?id=c1");
+  await page.goto("/team/customers/view?id=c1");
   await expect(page.getByTestId("customer-balance")).toHaveText("₱160,000.00");
 });
 test("4: visa creation, checklist and stage counts", async ({ page }) => {
   await accept(page);
-  await page.goto("/bookings/details?id=b8");
+  await page.goto("/team/bookings/details?id=b8");
   await page
     .getByRole("button", { name: "Create visa case", exact: true })
     .first()
@@ -124,7 +124,7 @@ test("4: visa creation, checklist and stage counts", async ({ page }) => {
 test("5: home ticket job requires reference, clears, and persists", async ({
   page,
 }) => {
-  await page.goto("/dashboard");
+  await page.goto("/team/dashboard");
   await page
     .getByRole("button", { name: "Record ticket", exact: true })
     .click();
@@ -157,19 +157,19 @@ test("6: refresh persists; reset restores all seed records", async ({
   await page.reload();
   await expect(page.getByTestId("booking-balance")).toHaveText("₱160,000.00");
   await reset(page);
-  await page.goto("/quotations/view?id=q1");
+  await page.goto("/team/quotations/view?id=q1");
   await expect(page.getByTestId("preview-total")).toHaveText("₱220,000.00");
   await expect(
     page.getByRole("button", { name: "Accept & convert to booking" }),
   ).toBeEnabled();
-  await page.goto("/bookings");
+  await page.goto("/team/bookings");
   await expect(page.locator("tbody tr")).toHaveCount(7);
 });
 
 test("global search opens the customer page from inquiries", async ({
   page,
 }) => {
-  await page.goto("/inquiries");
+  await page.goto("/team/inquiries");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByLabel("Global search").fill("Andrea");
   await page
@@ -204,7 +204,7 @@ test("adding a traveler is reflected consistently in booking list", async ({
   page,
 }) => {
   await accept(page);
-  await page.goto("/bookings/details?id=b8");
+  await page.goto("/team/bookings/details?id=b8");
   await page.getByRole("button", { name: "Add traveler", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Full name", { exact: true }).fill("Demo Guest");
@@ -216,7 +216,7 @@ test("adding a traveler is reflected consistently in booking list", async ({
     .getByRole("button", { name: "Add traveler", exact: true })
     .click();
   await expect(page.getByTestId("traveler-row")).toHaveCount(5);
-  await page.goto("/bookings");
+  await page.goto("/team/bookings");
   await expect(
     page.locator("tr").filter({ hasText: "Andrea Reyes" }),
   ).toContainText("5 pax");
@@ -225,7 +225,7 @@ test("adding a traveler is reflected consistently in booking list", async ({
 test("inquiry card advances stage and URL filter persists", async ({
   page,
 }) => {
-  await page.goto("/inquiries?stage=New%20Inquiry");
+  await page.goto("/team/inquiries?stage=New%20Inquiry");
   const card = page.getByTestId("person-card").first();
   const name = await card.locator("h3").innerText();
   await card
@@ -270,7 +270,7 @@ test("trip next step collects remaining deposit then advances to suppliers", asy
 test("urgent trip ticket deadline clears from trip and Home", async ({
   page,
 }) => {
-  await page.goto("/bookings/view?id=b1");
+  await page.goto("/team/bookings/view?id=b1");
   await expect(
     page.getByRole("heading", { name: "Issue Miguel's plane ticket" }),
   ).toBeVisible();
@@ -285,7 +285,7 @@ test("urgent trip ticket deadline clears from trip and Home", async ({
   await expect(
     page.getByRole("heading", { name: "Issue Miguel's plane ticket" }),
   ).toHaveCount(0);
-  await page.goto("/dashboard");
+  await page.goto("/team/dashboard");
   await expect(
     page.getByRole("button", { name: "Record ticket", exact: true }),
   ).toHaveCount(0);
@@ -294,7 +294,7 @@ test("urgent trip ticket deadline clears from trip and Home", async ({
 test("Trip details refuses Issued without a supplier reference", async ({
   page,
 }) => {
-  await page.goto("/bookings/details?id=b1");
+  await page.goto("/team/bookings/details?id=b1");
   const airfare = page
     .getByTestId("service-row")
     .filter({ hasText: "Airfare" });
@@ -308,7 +308,7 @@ test("Trip details refuses Issued without a supplier reference", async ({
   await airfare.getByLabel("Supplier reference").fill("SIM-TKT-7788");
   await airfare.getByLabel("Service status").selectOption("Issued");
   await expect(airfare.getByLabel("Service status")).toHaveValue("Issued");
-  await page.goto("/dashboard");
+  await page.goto("/team/dashboard");
   await expect(
     page.getByRole("button", { name: "Record ticket", exact: true }),
   ).toHaveCount(0);
@@ -317,7 +317,7 @@ test("Trip details refuses Issued without a supplier reference", async ({
 test("trip search and counted filters show the correct records", async ({
   page,
 }) => {
-  await page.goto("/bookings");
+  await page.goto("/team/bookings");
   await page.getByLabel("Find a name or place").fill("Miguel");
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await expect(page.locator("tbody tr")).toContainText("HTT-B-2026-0081");
@@ -332,7 +332,7 @@ test("trip search and counted filters show the correct records", async ({
 test("local logo and identity persist across documents and reset restores MEP", async ({
   page,
 }) => {
-  await page.goto("/settings");
+  await page.goto("/team/settings");
   await page
     .getByLabel("Upload logo")
     .setInputFiles("public/brand/mep-mark.png");
@@ -342,7 +342,7 @@ test("local logo and identity persist across documents and reset restores MEP", 
   await page.getByLabel("Agency name").fill("Demo Island Travel");
   await page.getByLabel("Logo text", { exact: true }).fill("DIT");
   await page.getByRole("button", { name: "Save identity" }).click();
-  await page.goto("/quotations/view?id=q1");
+  await page.goto("/team/quotations/view?id=q1");
   await expect(page.locator(".doc-top img")).toHaveAttribute(
     "alt",
     "Demo Island Travel",
@@ -351,7 +351,7 @@ test("local logo and identity persist across documents and reset restores MEP", 
     "src",
     /^data:image\/png;base64,/,
   );
-  await page.goto("/payments?statement=b1");
+  await page.goto("/team/payments?statement=b1");
   await expect(page.locator(".doc-top img")).toHaveAttribute(
     "alt",
     "Demo Island Travel",
@@ -411,7 +411,7 @@ test("Andrea's complete checklist reaches Ready to fly and survives reload", asy
       .click();
     for (const box of await page.getByRole("checkbox").all()) await box.check();
     await page.getByLabel("Visa stage").selectOption("Approved");
-    await page.goto("/bookings/view?id=b8");
+    await page.goto("/team/bookings/view?id=b8");
   }
   await expect(
     page.getByRole("heading", { name: "Collect the ₱154,000.00 balance" }),
@@ -459,20 +459,20 @@ test("front-screen dialogs support keyboard opening, focus trapping and Escape",
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();
   };
-  await checkDialog("/dashboard", "Search");
-  await checkDialog("/inquiries", "+ Someone new");
-  await checkDialog("/quotations/view?id=q1", "Accept & convert to booking");
-  await checkDialog("/bookings/view?id=b1", "Record ticket");
-  await checkDialog("/bookings/view?id=b1", "Record payment");
+  await checkDialog("/team/dashboard", "Search");
+  await checkDialog("/team/inquiries", "+ Someone new");
+  await checkDialog("/team/quotations/view?id=q1", "Accept & convert to booking");
+  await checkDialog("/team/bookings/view?id=b1", "Record ticket");
+  await checkDialog("/team/bookings/view?id=b1", "Record payment");
 });
 
 test("route titles and mobile statements identify the page without overflow", async ({
   page,
 }) => {
   for (const [route, title] of [
-    ["/dashboard", "Home"],
-    ["/quotations/edit?id=q1", "Quotes"],
-    ["/payments?statement=b1", "Payments"],
+    ["/team/dashboard", "Home"],
+    ["/team/quotations/edit?id=q1", "Quotes"],
+    ["/team/payments?statement=b1", "Payments"],
   ]) {
     await page.goto(route);
     await expect(page).toHaveTitle(`${title} · MEP Sabio Travel`);
@@ -493,7 +493,7 @@ test("short-notice trip uses the same installment allocation on front, details a
     value.setDate(value.getDate() + days);
     return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
   };
-  await page.goto("/quotations/edit?id=q1");
+  await page.goto("/team/quotations/edit?id=q1");
   await page.getByLabel("Departure", { exact: true }).fill(date(10));
   await page.getByLabel("Return", { exact: true }).fill(date(15));
   await accept(page);
@@ -504,12 +504,12 @@ test("short-notice trip uses the same installment allocation on front, details a
       exact: true,
     }),
   ).toBeVisible();
-  await page.goto("/bookings/details?id=b8");
+  await page.goto("/team/bookings/details?id=b8");
   const plan = page.getByTestId("installment-row");
   await expect(plan.first()).toContainText("Final balance");
   await expect(plan.first()).toContainText("₱94,000.00");
   await expect(plan.nth(1)).toContainText("₱66,000.00");
-  await page.goto("/payments");
+  await page.goto("/team/payments");
   const row = page
     .getByTestId("receivables-table")
     .locator("tbody tr")
@@ -522,12 +522,12 @@ test("short-notice trip uses the same installment allocation on front, details a
 test("quote flow: flight screenshot on the customer copy, insurance and email for approval", async ({
   page,
 }) => {
-  await page.goto("/quotations/edit?id=q1#flights");
+  await page.goto("/team/quotations/edit?id=q1#flights");
   await page
     .getByLabel("Upload flight screenshot")
     .setInputFiles("public/demo/flight-options-q1.png");
   await expect(page.getByAltText("Flight screenshot 2")).toBeVisible();
-  await page.goto("/quotations/view?id=q1");
+  await page.goto("/team/quotations/view?id=q1");
   await expect(page.locator(".doc-flights img")).toHaveCount(2);
   await expect(page.locator(".doc-services")).toContainText("Travel insurance");
   await page
@@ -566,10 +566,10 @@ test("pitch: client approves and pays, staff get the job, owner sees commission"
   ).toBeVisible();
   await expect(page.getByText("₱66,000.00 · Maya")).toBeVisible();
 
-  await page.goto("/bookings/view?id=b8");
+  await page.goto("/team/bookings/view?id=b8");
   await expect(page.getByTestId("booking-balance")).toHaveText("₱154,000.00");
 
-  await page.goto("/dashboard");
+  await page.goto("/team/dashboard");
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("radio", { name: /Luis Tan/ }).click();
   await expect(
@@ -582,7 +582,7 @@ test("pitch: client approves and pays, staff get the job, owner sees commission"
   await expect(page.getByRole("link", { name: "Money" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "My pay" })).toBeVisible();
   // Nico's quote: Luis sees the price but not the cost or markup.
-  await page.goto("/quotations/view?id=q2");
+  await page.goto("/team/quotations/view?id=q2");
   await expect(page.getByText("Price set by Nico")).toBeVisible();
   await expect(page.getByText("We earn")).toHaveCount(0);
 
@@ -608,7 +608,7 @@ test("pitch: client approves and pays, staff get the job, owner sees commission"
 test("guided tour walks through the portal without changing data", async ({
   page,
 }) => {
-  await page.goto("/dashboard");
+  await page.goto("/team/dashboard");
   const before = await page.evaluate(() =>
     localStorage.getItem("travelos-demo-v1"),
   );
@@ -643,7 +643,7 @@ test("guided tour walks through the portal without changing data", async ({
 test("client demo: greeting, intro slides, then the walkthrough", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/team/");
   await expect(
     page.getByRole("heading", { name: "Welcome, MEP Sabio Travel" }),
   ).toBeVisible();
@@ -657,7 +657,7 @@ test("client demo: greeting, intro slides, then the walkthrough", async ({
     page.getByRole("dialog", { name: "Home: today's jobs" }),
   ).toBeVisible();
 
-  await page.goto("/");
+  await page.goto("/team/");
   await page.getByRole("button", { name: /explore on my own/ }).click();
   await expect(page).toHaveURL(/dashboard/);
   await expect(page.locator(".tour-card")).toHaveCount(0);
@@ -666,7 +666,7 @@ test("client demo: greeting, intro slides, then the walkthrough", async ({
 test("owner: approves a low markup from Home and compares months", async ({
   page,
 }) => {
-  await page.goto("/dashboard");
+  await page.goto("/team/dashboard");
   await expect(page.getByTestId("approval-markup")).toContainText(
     "Katrina wants ₱500 markup per person",
   );

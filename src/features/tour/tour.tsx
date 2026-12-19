@@ -259,7 +259,7 @@ export function Tour() {
             onClick={() => {
               if (last) {
                 stop();
-                router.push("/dashboard");
+                router.push("/team/dashboard");
               } else go(index + 1);
             }}
           >
