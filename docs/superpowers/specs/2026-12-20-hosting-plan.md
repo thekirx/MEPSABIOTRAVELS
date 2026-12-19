@@ -1,0 +1,51 @@
+# Hosting plan: website at meptravelsabio.kirkorino.com, TravelOS at /team
+
+Updated: 20 December 2026. Status: **plan, not started**.
+
+## Target
+
+| Address | What | Who |
+|---|---|---|
+| `meptravelsabio.kirkorino.com/` | MEP public website (the Q home mock, built for real) | Clients |
+| `meptravelsabio.kirkorino.com/trips/…`, `/quote/…` | Trip pages, quote form | Clients |
+| `meptravelsabio.kirkorino.com/team/` | TravelOS (demo welcome, then dashboard, quotations, bookings…) | MEP staff |
+| `meptravelsabio.kirkorino.com/team/website/` | TravelOS "Website" screen: edit and publish trips, see website inquiries | MEP staff |
+
+One app, one address. Because the website and TravelOS share the same origin, they share the demo's browser storage (`travelos-demo-v1`): a quote request sent on the website shows up in TravelOS straight away in the same browser, and a trip published in TravelOS shows on the website. This is the "connected demo" the handoff asks for.
+
+**Limit to say out loud in the demo:** storage is per browser. A client on their phone and staff on their laptop do not see each other's data until there is a shared backend (Supabase is already a connected service and is the natural next step).
+
+## What we found
+
+- kirkorino.com is hosted on **Vercel** with DNS on **Cloudflare** (`thea`/`anuj.ns.cloudflare.com`). `meptravelsabio.kirkorino.com` does not exist yet.
+- TravelOS is Next.js 16 with `output: "export"` and `trailingSlash: true`: plain static files, so any static host works and Vercel is simplest.
+- Today TravelOS owns `/` (demo welcome) and top-level routes `/dashboard/`, `/quotations/`, `/bookings/` … About 32 internal links point at those.
+- GitHub repo `thekirx/MEPSABIOTRAVELS` is **public**; the new work is on branch `website-cms`.
+
+## Steps
+
+1. **Move TravelOS under `/team`** (one change, own commit)
+   - Move `src/app/{dashboard,quotations,bookings,…}` into `src/app/team/…`; the demo welcome moves to `src/app/team/page.tsx`.
+   - Replace hard-coded links with one helper (`teamPath("/quotations")`) so the prefix lives in one place.
+   - Old links keep working: `/dashboard/` etc. redirect to `/team/dashboard/` (Vercel `redirects` in `vercel.json`, since static export has no server).
+   - Check: typecheck, lint, unit tests, build, Playwright (update its URLs).
+2. **Build the public site at `/`** from the approved mock (Q home: Unfold hero, Where to next bar, Go together gallery, What we do, Popular right now, About, FAQs, map footer).
+   - Its own layout, no TravelOS menus; reads **published** trips only; quote bar creates a website inquiry through the existing bridge.
+   - Media from `public/site-media/`.
+3. **TravelOS Website screen** at `/team/website/`: trip list with Published / Changes not published / Draft / Expired, edit, publish, and the inquiry inbox. Anyone can publish (your decision).
+4. **Preview deploy** on Vercel from branch `website-cms` (new Vercel project, build `npm run build`, output `out/`). Check every page at phone, foldable and desktop sizes on the preview link.
+5. **Attach the domain**
+   - Vercel: add `meptravelsabio.kirkorino.com` to the project.
+   - Cloudflare: `CNAME meptravelsabio → cname.vercel-dns.com`, **DNS only (grey cloud)** so Vercel issues the certificate; proxying can be turned on later with SSL set to Full (strict).
+6. **Merge** `website-cms` into `main` once you approve the preview.
+
+## Decisions for you
+
+1. **Who can open `/team`?** Right now anyone with the link can. Options: leave it open (it's a demo with sample data), a simple demo PIN screen, or Vercel password protection (needs a paid Vercel plan).
+2. **Keep search engines out?** The site uses MEP's real name, logo and client photos but isn't MEP's official site yet. Recommend `noindex` on everything plus a small "Preview" label until MEP signs off.
+3. **GitHub repo visibility.** It is public, so the client photos and MEP branding are public there. Fine for now per your call; revisit before MEP's final photos go in.
+4. **Old TravelOS demo links** (shared earlier at the old address, if any): redirect them, or let them break.
+
+## Not in this plan
+
+Real backend (accounts, shared data, emails), payments, analytics, and MEP's own domain (meptravel.com). Each is a later step once MEP approves the site.
