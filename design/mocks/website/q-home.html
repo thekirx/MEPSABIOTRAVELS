@@ -218,105 +218,157 @@
     .reel { scroll-snap-align: start; } .reel:nth-child(2) { translate: none; }
   }
 
-  /* ---------- 4 · Below the fold: content from MEP's current site ---------- */
-  .sec { padding: clamp(64px, 9vw, 128px) 0; }
-  .sec-hd { display: flex; justify-content: space-between; align-items: end; gap: 16px 40px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 48px); }
-  .sec-hd h2 { font-size: clamp(2.3rem, 5vw, 4.4rem); line-height: .95; margin: 8px 0 0; color: var(--char); max-width: 14ch; }
-  .sec-hd p { margin: 0; max-width: 44ch; color: var(--muted); font-size: 1.0625rem; line-height: 1.55; }
+  /* ---------- 4 · Below the fold: What we do → Popular right now → About → FAQ → Visit us ---------- */
+  .sec { padding: clamp(72px, 10vw, 136px) 0; }
+  .sec-hd { display: flex; justify-content: space-between; align-items: end; gap: 20px 48px; flex-wrap: wrap; margin-bottom: clamp(32px, 4.5vw, 56px); }
+  .sec-hd h2, .about h2, .faqsec h2 { font-size: clamp(2.4rem, 5.2vw, 4.6rem); line-height: .94; letter-spacing: -0.045em; margin: 10px 0 0; color: var(--char); max-width: 13ch; text-wrap: balance; }
+  .sec-hd > p { margin: 0; max-width: 40ch; color: var(--muted); font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty; }
   .eyebrow.dk { color: var(--muted); }
-  .link { display: inline-flex; gap: 6px; align-items: center; color: var(--char); font-weight: 700; text-decoration: none; }
-  .link svg { width: 18px; height: 18px; transition: translate 200ms var(--ease-out); }
-  @media (hover: hover) { .link:hover svg { translate: 3px 0; } }
+  .eyebrow .n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-right: 10px; border-radius: 999px; background: var(--char); color: var(--lime); font-size: .6875rem; letter-spacing: 0; vertical-align: 1px; }
+  .arrow-c { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--char); transition: translate 260ms var(--ease-out), background-color 160ms ease; }
+  .arrow-c svg { width: 18px; height: 18px; }
 
-  /* Accreditation */
-  .trust { background: #fff; padding: clamp(40px, 6vw, 72px) 0; border-bottom: 1px solid var(--line); }
-  .trust .wrap { display: grid; grid-template-columns: minmax(0, 15rem) 1fr; gap: 24px 56px; align-items: center; }
-  .trust h2 { margin: 0; font: 700 1.25rem/1.25 var(--display); letter-spacing: -0.02em; color: var(--char); }
-  .trust h2 small { display: block; margin-top: 8px; font: 500 .9375rem/1.45 var(--body); letter-spacing: 0; color: var(--muted); }
-  .logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, auto)); justify-content: space-between; align-items: center; gap: 20px 28px; }
-  .logos img { display: block; height: 56px; width: auto; max-width: 100%; object-fit: contain; }
-  .logos li:nth-child(3) img, .logos li:nth-child(4) img, .logos li:nth-child(5) img, .logos li:nth-child(6) img { height: 44px; }
-  @media (max-width: 1100px) { .trust .wrap { grid-template-columns: 1fr; } .logos { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; } }
-  @media (max-width: 520px) { .logos { gap: 18px 16px; } .logos img { height: 44px; } .logos li:nth-child(n+3):nth-child(-n+6) img { height: 30px; } }
+  /* Scroll reveal: one gentle rise per item, staggered, once. Content stays visible without JS. */
+  .js .rv { opacity: 0; translate: 0 22px; transition: opacity 700ms var(--ease-out), translate 800ms var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
+  .js .rv.in { opacity: 1; translate: 0 0; }
+  @media (prefers-reduced-motion: reduce) { .js .rv { translate: none; transition: opacity 300ms ease; transition-delay: 0ms; } }
 
-  /* Popular trips */
-  .tripsec { background: var(--bg); }
-  .trips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .trip { display: grid; gap: 14px; color: var(--ink); text-decoration: none; }
-  .trip .ph { aspect-ratio: 4 / 3; border-radius: 20px; }
-  .trip .ph > img { transition: scale 500ms var(--ease-out); }
-  @media (hover: hover) { .trip:hover .ph > img { scale: 1.03; } }
-  .trip .tag { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 6px 10px; border-radius: 999px; background: oklch(1 0 0 / .9); font: 700 .75rem/1 var(--body); letter-spacing: .04em; color: var(--char); }
-  .trip h3 { margin: 0; font: 700 1.375rem/1.15 var(--display); letter-spacing: -0.025em; }
-  .trip .meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .9375rem; margin-top: -8px; }
-  .trip .meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
-  @media (max-width: 900px) { .trips { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(78%, 340px); overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 0 16px 8px; scroll-padding-inline: 16px; scrollbar-width: none; } .trip { scroll-snap-align: start; } }
+  /* 4a · What we do: a bento of the nine services, photo-led */
+  .svcsec { background: var(--bg); }
+  .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(200px, 19vw, 260px); gap: 14px;
+    grid-template-areas: "tours tours mice land" "tours tours yacht air" "visa passport hotel heli"; }
+  .tile { position: relative; overflow: hidden; border-radius: 24px; color: #fff; text-decoration: none; isolation: isolate; background: var(--char); box-shadow: 0 1px 2px oklch(0 0 0 / .06), 0 8px 24px oklch(0 0 0 / .06); }
+  .tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: scale 700ms var(--ease-out); }
+  .tile > img.region { inset: auto; width: calc(100% / var(--w)); height: calc(100% / var(--h)); left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); object-fit: fill; }
+  .tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, oklch(0.16 0.005 260 / .86) 0%, oklch(0.16 0.005 260 / .35) 45%, transparent 75%); }
+  .tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; pointer-events: none; }
+  .tile .chip { position: absolute; top: 14px; left: 14px; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: #fff;
+    background: oklch(1 0 0 / .16); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); box-shadow: inset 0 1px 0 oklch(1 0 0 / .22); }
+  .tile .chip svg { width: 20px; height: 20px; stroke-width: 1.75; }
+  .tile .tx { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 20px; display: grid; gap: 6px; }
+  .tile b { font: 700 1.1875rem/1.15 var(--display); letter-spacing: -0.02em; }
+  .tile span.s { color: #e2e4e8; font-size: .875rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile.big b { font-size: clamp(1.75rem, 2.6vw, 2.4rem); letter-spacing: -0.035em; }
+  .tile.big .tx { padding: 28px; gap: 10px; } .tile.big span.s { font-size: 1rem; max-width: 34ch; -webkit-line-clamp: 3; }
+  .tile.big .go { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; font-weight: 600; color: var(--lime); }
+  .tile:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+  @media (hover: hover) { .tile:hover > img { scale: 1.05; } }
+  .tile { transition: scale 160ms var(--ease-out); } .tile:active { scale: .985; }
+  @media (max-width: 1000px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 190px; grid-template-areas: "tours tours" "tours tours" "mice land" "yacht air" "visa passport" "hotel heli"; } }
+  @media (max-width: 420px) { .bento { gap: 10px; grid-auto-rows: 168px; } .tile .tx { padding: 14px; } .tile b { font-size: 1.0625rem; } .tile span.s { display: none; } .tile.big span.s { display: -webkit-box; } }
 
-  /* Services */
-  .svcsec { background: #fff; }
-  .svcs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-  .svcs li { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; padding: 24px 24px 24px 0; border-bottom: 1px solid var(--line); }
-  .svcs .ico { grid-row: span 2; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--soft); color: var(--char); }
-  .svcs .ico svg { width: 22px; height: 22px; }
-  .svcs b { font: 700 1.125rem/1.2 var(--display); letter-spacing: -0.02em; color: var(--char); align-self: end; }
-  .svcs span:last-child { color: var(--muted); font-size: .9375rem; line-height: 1.5; }
-  @media (max-width: 900px) { .svcs { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 560px) { .svcs { grid-template-columns: 1fr; } .svcs li { padding-right: 0; } }
+  /* 4b · Popular right now: one feature card, two side cards */
+  .tripsec { background: #fff; }
+  .picks-grid { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; }
+  .card { position: relative; display: grid; border-radius: 26px; overflow: hidden; color: var(--ink); text-decoration: none; background: var(--bg);
+    box-shadow: 0 0 0 1px oklch(0 0 0 / .06), 0 1px 2px oklch(0 0 0 / .05), 0 12px 32px oklch(0 0 0 / .06); transition: scale 160ms var(--ease-out), box-shadow 300ms ease; }
+  .card:active { scale: .985; }
+  .card .ph { position: relative; overflow: hidden; } .card .ph > img { transition: scale 700ms var(--ease-out); }
+  .card .body { display: grid; gap: 8px; padding: 20px 22px 22px; align-content: start; }
+  .card .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+  .card h3 { margin: 0; font: 700 1.5rem/1.1 var(--display); letter-spacing: -0.03em; color: var(--char); }
+  .card .where { color: var(--muted); font-size: .9375rem; }
+  .card .price { font-size: .9375rem; color: var(--muted); } .card .price b { display: block; font: 800 1.5rem/1.1 var(--display); letter-spacing: -0.03em; color: var(--char); font-variant-numeric: tabular-nums; }
+  .pills { position: absolute; z-index: 1; top: 14px; left: 14px; display: flex; gap: 6px; }
+  .pills span { padding: 7px 11px; border-radius: 999px; font: 700 .75rem/1 var(--body); letter-spacing: .02em; background: oklch(1 0 0 / .9); color: var(--char); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .pills span.dk { background: var(--char); color: var(--lime); }
+  .card.feat { grid-row: span 2; grid-template-rows: 1fr auto; background: var(--char); color: #fff; }
+  .card.feat .ph { min-height: 340px; }
+  .card.feat h3 { color: #fff; font-size: clamp(1.9rem, 3vw, 2.75rem); } .card.feat .where, .card.feat .price { color: #b9bcc2; } .card.feat .price b { color: var(--lime); }
+  .card.feat .body { padding: 26px 28px 28px; } .card.feat .hl { color: #d9dbe0; line-height: 1.55; margin: 2px 0 6px; max-width: 46ch; }
+  .card.side { grid-template-columns: 44% 1fr; } .card.side .ph { height: 100%; min-height: 200px; }
+  .card .arrow-c { box-shadow: inset 0 0 0 1px oklch(0 0 0 / .1); } .card.feat .arrow-c { background: var(--lime); box-shadow: none; }
+  @media (hover: hover) { .card:hover .ph > img { scale: 1.05; } .card:hover .arrow-c { translate: 4px 0; } .card:hover { box-shadow: 0 0 0 1px oklch(0 0 0 / .08), 0 2px 4px oklch(0 0 0 / .06), 0 22px 48px oklch(0 0 0 / .1); } }
+  .card:focus-visible { outline: 3px solid var(--char); outline-offset: 3px; }
+  .all-trips { margin-top: 28px; display: flex; justify-content: center; }
+  @media (max-width: 860px) { .picks-grid { grid-template-columns: 1fr; grid-template-rows: none; } .card.feat { grid-row: auto; } .card.feat .ph { min-height: 0; aspect-ratio: 4 / 3; } }
+  @media (max-width: 480px) { .card.side { grid-template-columns: 38% 1fr; } .card .body { padding: 16px; } .card h3 { font-size: 1.25rem; } .card.side .hl { display: none; } }
 
-  /* About */
-  .about { background: var(--char); color: #fff; }
-  .about .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
-  .about .ph { aspect-ratio: 4 / 3; border-radius: 24px; } .about .ph::after { outline-color: oklch(1 0 0 / .1); }
-  .about h2 { font-size: clamp(2.3rem, 5vw, 4.4rem); line-height: .95; margin: 8px 0 0; max-width: 12ch; }
-  .about h2 em { font-style: normal; color: var(--lime); }
-  .about p { color: #d9dbe0; font-size: 1.0625rem; line-height: 1.6; max-width: 48ch; margin: 20px 0 0; }
-  .facts { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .facts li { padding: 16px; border-radius: 16px; background: oklch(1 0 0 / .06); }
-  .facts b { display: block; font: 800 1.5rem/1.05 var(--display); letter-spacing: -0.03em; color: var(--lime); }
-  .facts span { display: block; margin-top: 6px; color: #b9bcc2; font-size: .875rem; line-height: 1.35; }
-  .about .eyebrow { color: #a9acb2; }
-  @media (max-width: 900px) { .about .wrap { grid-template-columns: 1fr; } }
-  @media (max-width: 420px) { .facts { grid-template-columns: 1fr; } }
+  /* 4c · About: photo collage, counting facts, accreditation */
+  .about { background: var(--char); color: #fff; overflow: hidden; }
+  .about .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .collage { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1.35fr 1fr; gap: 12px; aspect-ratio: 5 / 4; }
+  .collage .ph { border-radius: 22px; } .collage .ph::after { outline-color: oklch(1 0 0 / .1); }
+  .collage .ph:first-child { grid-column: span 2; } .collage .ph:first-child img { object-position: 50% 30%; }
+  .collage .badge { position: absolute; right: -10px; top: 24px; padding: 14px 18px; border-radius: 18px; background: var(--lime); color: var(--char); font: 700 .9375rem/1.2 var(--body); box-shadow: 0 12px 30px oklch(0 0 0 / .3); }
+  .collage .badge b { display: block; font: 800 1.75rem/1 var(--display); letter-spacing: -0.03em; }
+  .about h2 { color: #fff; max-width: 12ch; } .about h2 em { font-style: normal; color: var(--lime); }
+  .about .lede { color: #d9dbe0; font-size: 1.125rem; line-height: 1.6; max-width: 46ch; margin: 22px 0 0; text-wrap: pretty; }
+  .about .eyebrow { color: #a9acb2; } .about .eyebrow .n { background: var(--lime); color: var(--char); }
+  .facts { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid oklch(1 0 0 / .12); }
+  .facts li { padding: 20px 16px 0 0; }
+  .facts b { display: block; font: 800 clamp(2.2rem, 3.6vw, 3.25rem)/1 var(--display); letter-spacing: -0.04em; color: var(--lime); font-variant-numeric: tabular-nums; }
+  .facts span { display: block; margin-top: 8px; color: #b9bcc2; font-size: .9375rem; line-height: 1.35; }
+  .accr { margin-top: 36px; padding: 18px 20px; border-radius: 20px; background: #fff; display: grid; gap: 12px; }
+  .accr p { margin: 0; color: var(--muted); font: 600 .75rem/1 var(--body); letter-spacing: .1em; text-transform: uppercase; }
+  .logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; gap: 12px 14px; }
+  .logos img { display: block; height: 40px; width: 100%; object-fit: contain; }
+  @media (max-width: 1000px) { .about .wrap { grid-template-columns: 1fr; } .collage { aspect-ratio: 4 / 3; } .collage .badge { right: 12px; } }
+  @media (max-width: 560px) { .logos { grid-template-columns: repeat(4, minmax(0, 1fr)); } .logos img { height: 36px; } .facts b { font-size: 2rem; } .facts span { font-size: .8125rem; } }
 
-  /* FAQ */
+  /* 4d · FAQ: sticky help card, smooth accordion */
   .faqsec { background: var(--bg); }
-  .faqsec .wrap { display: grid; grid-template-columns: minmax(0, 22rem) 1fr; gap: 24px clamp(32px, 6vw, 88px); align-items: start; }
-  .faqsec .sec-hd { display: block; margin: 0; position: sticky; top: 110px; }
-  .faqsec .sec-hd p { margin-top: 16px; }
-  .faqs { border-top: 1px solid var(--line); }
-  .faqs details { border-bottom: 1px solid var(--line); }
-  .faqs summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; cursor: pointer; list-style: none; font: 700 1.1875rem/1.3 var(--display); letter-spacing: -0.015em; color: var(--char); }
-  .faqs summary::-webkit-details-marker { display: none; }
-  .faqs summary .pm { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px var(--line); transition: rotate 200ms var(--ease-out), background-color 150ms ease; }
-  .faqs summary .pm svg { width: 16px; height: 16px; }
-  .faqs details[open] .pm { rotate: 45deg; background: var(--lime); box-shadow: none; }
-  .faqs .a { padding: 0 52px 24px 0; color: var(--muted); line-height: 1.6; }
-  .faqs .a p { margin: 0 0 10px; } .faqs .a ul { margin: 0; padding-left: 18px; }
-  .faqs :focus-visible { outline: 2px solid var(--char); outline-offset: 4px; border-radius: 8px; }
-  @media (max-width: 900px) { .faqsec .wrap { grid-template-columns: 1fr; } .faqsec .sec-hd { position: static; } .faqs .a { padding-right: 0; } }
+  .faqsec .wrap { display: grid; grid-template-columns: minmax(0, 24rem) 1fr; gap: 32px clamp(32px, 6vw, 96px); align-items: start; }
+  .faq-side { position: sticky; top: 110px; }
+  .faq-side .lead { margin: 16px 0 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.55; max-width: 34ch; }
+  .help { margin-top: 28px; padding: 22px; border-radius: 22px; background: var(--char); color: #fff; display: grid; gap: 14px; box-shadow: 0 12px 32px oklch(0 0 0 / .12); }
+  .help b { font: 700 1.25rem/1.2 var(--display); letter-spacing: -0.02em; } .help p { margin: 0; color: #b9bcc2; line-height: 1.5; }
+  .help .acts { display: flex; gap: 8px; flex-wrap: wrap; } .help .btn { padding: 12px 18px; }
+  .qa-list { border-top: 1px solid var(--line); }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa h3 { margin: 0; }
+  .qa button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; background: none; border: 0; cursor: pointer; text-align: left;
+    font: 700 clamp(1.125rem, 1.6vw, 1.3125rem)/1.3 var(--display); letter-spacing: -0.02em; color: var(--char); -webkit-tap-highlight-color: transparent; }
+  .qa .pm { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px var(--line); transition: rotate 280ms var(--ease-out), background-color 200ms ease, box-shadow 200ms ease; }
+  .qa .pm svg { width: 16px; height: 16px; }
+  .qa button[aria-expanded="true"] .pm { rotate: 45deg; background: var(--lime); box-shadow: none; }
+  @media (hover: hover) { .qa button:hover .pm { box-shadow: inset 0 0 0 1px var(--char); } }
+  .qa button:focus-visible { outline: 2px solid var(--char); outline-offset: 4px; border-radius: 10px; }
+  .ans { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--ease-out); }
+  .qa.open .ans { grid-template-rows: 1fr; transition-duration: 380ms; }
+  .ans > div { overflow: hidden; }
+  .ans .in { padding: 0 64px 26px 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.6; opacity: 0; translate: 0 -6px; transition: opacity 180ms ease, translate 240ms var(--ease-out); }
+  .qa.open .ans .in { opacity: 1; translate: 0 0; transition-duration: 320ms; transition-delay: 60ms; }
+  .ans p { margin: 0 0 10px; } .ans ul { margin: 0; padding-left: 20px; } .ans li { margin-bottom: 6px; } .ans a { color: var(--char); font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .ans, .ans .in { transition: none; translate: none; } }
+  @media (max-width: 900px) { .faqsec .wrap { grid-template-columns: 1fr; } .faq-side { position: static; } .ans .in { padding-right: 0; } }
 
-  /* Contact + footer */
+  /* 4e · Visit us: CTA, minimap, contacts */
   .foot > .wrap { display: block; }
-  .foot { background: var(--char); color: #fff; padding: clamp(64px, 8vw, 112px) 0 28px; }
-  .foot .cta-row { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; padding-bottom: clamp(40px, 5vw, 64px); border-bottom: 1px solid oklch(1 0 0 / .1); }
-  .foot h2 { font-size: clamp(2.6rem, 6vw, 5.6rem); line-height: .92; margin: 0; max-width: 12ch; } .foot h2 em { font-style: normal; color: var(--lime); }
-  .foot .cols { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 32px; padding: clamp(36px, 5vw, 56px) 0; }
-  .foot h3 { margin: 0 0 14px; font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #a9acb2; }
+  .foot { background: var(--char); color: #fff; padding: clamp(72px, 9vw, 120px) 0 28px; }
+  .foot .cta-row { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; padding-bottom: clamp(40px, 5vw, 64px); }
+  .foot h2 { font-size: clamp(2.6rem, 6vw, 5.6rem); line-height: .92; letter-spacing: -0.045em; margin: 0; max-width: 12ch; } .foot h2 em { font-style: normal; color: var(--lime); }
+  .visit { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+  .map { position: relative; min-height: 380px; border-radius: 26px; overflow: hidden; background: #3a3c41; isolation: isolate; }
+  .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(.9) contrast(1.02); transition: filter 400ms ease; }
+  @media (hover: hover) { .map:hover iframe { filter: none; } }
+  .map::after { content: ""; position: absolute; inset: 0; border-radius: inherit; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; pointer-events: none; }
+  .map .here { position: absolute; z-index: 1; left: 16px; top: 16px; right: 16px; max-width: 380px; display: flex; gap: 14px; align-items: center; padding: 14px 14px 14px 16px; border-radius: 18px;
+    background: oklch(0.22 0.005 260 / .82); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); box-shadow: inset 0 1px 0 oklch(1 0 0 / .1), 0 12px 30px oklch(0 0 0 / .3); }
+  .map .here .dot { position: relative; width: 14px; height: 14px; flex: none; border-radius: 50%; background: var(--lime); }
+  .map .here .dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--lime); opacity: 0; animation: ping 2.4s var(--ease-out) infinite; }
+  @keyframes ping { 0% { scale: .6; opacity: .8; } 100% { scale: 1.8; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .map .here .dot::after { animation: none; } }
+  .map .here div { flex: 1; min-width: 0; font-size: .875rem; line-height: 1.4; color: #d9dbe0; } .map .here b { display: block; color: #fff; font-size: .9375rem; }
+  .map .here .btn { padding: 11px 16px; font-size: .875rem; }
+  .reach-us { display: grid; gap: 12px; align-content: start; }
+  .cbox { padding: 20px 22px; border-radius: 22px; background: oklch(1 0 0 / .05); box-shadow: inset 0 0 0 1px oklch(1 0 0 / .08); }
+  .foot h3 { margin: 0 0 12px; font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #a9acb2; }
   .foot address { font-style: normal; color: #d9dbe0; line-height: 1.6; }
-  .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .foot a { color: #fff; text-decoration: none; } .foot li a { color: #d9dbe0; transition: color 150ms ease; }
   @media (hover: hover) { .foot li a:hover { color: #fff; } }
-  .foot .map { display: inline-flex; gap: 6px; align-items: center; margin-top: 14px; color: var(--lime); font-weight: 600; }
-  .foot .map svg { width: 16px; height: 16px; }
-  .foot .tel b { display: block; font: 700 1.25rem/1.2 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .social { display: flex; gap: 8px; margin-top: 4px; }
-  .social a { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0 / .08); color: #fff; transition: background-color 150ms ease; }
-  @media (hover: hover) { .social a:hover { background: oklch(1 0 0 / .16); } }
+  .foot .tel b { display: block; font: 700 1.375rem/1.2 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #fff; }
+  .social { display: flex; gap: 8px; }
+  .social a { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0 / .08); color: #fff; transition: background-color 150ms ease, scale 160ms var(--ease-out); }
+  .social a:active { scale: .94; } @media (hover: hover) { .social a:hover { background: oklch(1 0 0 / .16); } }
   .social svg { width: 18px; height: 18px; }
-  .legal { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid oklch(1 0 0 / .1); color: #a9acb2; font-size: .875rem; }
+  .explore { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 28px 0; margin-top: 28px; border-top: 1px solid oklch(1 0 0 / .1); }
+  .explore a { color: #d9dbe0; font-weight: 500; } @media (hover: hover) { .explore a:hover { color: #fff; } }
+  .legal { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid oklch(1 0 0 / .1); color: #a9acb2; font-size: .875rem; }
   .legal .logo img { height: 36px; }
-  @media (max-width: 900px) { .foot .cols { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 520px) { .foot .cols { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .visit { grid-template-columns: 1fr; } .map { min-height: 320px; } }
+  @media (max-width: 420px) { .map .here { flex-wrap: wrap; } .map .here .btn { width: 100%; justify-content: center; } }
   @media (prefers-reduced-motion: reduce) { .wbar.rise-in { opacity: 1; translate: 0 -50%; transition: none; } .nav, .nav[data-hidden] { transform: none; } }
 </style>
 </head>
@@ -328,9 +380,10 @@
       <nav class="links" aria-label="Main">
         <a href="#where" data-sec="where">Plan a trip</a>
         <a href="#reels" data-sec="reels">Group trips</a>
+        <a href="#services" data-sec="services">What we do</a>
         <a href="#trips" data-sec="trips">Tours &amp; packages</a>
-        <a href="#services" data-sec="services">Services</a>
         <a href="#about" data-sec="about">About us</a>
+        <a href="#faq" data-sec="faq">FAQs</a>
       </nav>
       <div class="act">
         <a class="call" href="tel:+63288870943" aria-label="Call MEP, (02) 8887-0943"><span class="round" data-icon="phone"></span><span><small>Call us</small><b>(02) 8887-0943</b></span></a>
@@ -426,46 +479,60 @@
     </div>
   </section>
 
-  <section class="trust" aria-labelledby="trust-h"><div class="wrap">
-    <h2 id="trust-h">Accredited regular member of<small>Licensed and in good standing since 2014.</small></h2>
-    <ul class="logos"><li><img src="media/accreditation/dot.png" alt="Department of Tourism" loading="lazy"></li><li><img src="media/accreditation/bi.png" alt="Bureau of Immigration" loading="lazy"></li><li><img src="media/accreditation/ptaa.png" alt="Philippine Travel Agencies Association" loading="lazy"></li><li><img src="media/accreditation/tpb.png" alt="Tourism Promotions Board Philippines" loading="lazy"></li><li><img src="media/accreditation/philtoa.png" alt="Philippine Tour Operators Association" loading="lazy"></li><li><img src="media/accreditation/naitas.png" alt="National Association of Independent Travel Agencies" loading="lazy"></li><li><img src="media/accreditation/tcp.png" alt="Tourism Congress of the Philippines" loading="lazy"></li><li><img src="media/accreditation/wit.png" alt="Women in Travel Manila" loading="lazy"></li></ul>
+  <section class="sec svcsec" id="services"><div class="wrap">
+    <div class="sec-hd"><div class="rv"><p class="eyebrow dk"><span class="n">01</span>What we do</p><h2 class="display">One team for the whole trip.</h2></div><p class="rv" style="--i:1">Flights, rooms, tours, visas and the coach to get there. Ask for one thing or all of it, and we quote it together.</p></div>
+    <div class="bento" id="svcList"></div>
   </div></section>
 
   <section class="sec tripsec" id="trips"><div class="wrap">
-    <div class="sec-hd"><div><p class="eyebrow dk">Ready-made trips</p><h2 class="display">Popular right now</h2></div><a class="link" href="#">See all trips <span data-icon="arrow"></span></a></div>
-    <div class="trips" id="tripList"></div>
-  </div></section>
-
-  <section class="sec svcsec" id="services"><div class="wrap">
-    <div class="sec-hd"><div><p class="eyebrow dk">What we do</p><h2 class="display">One team for the whole trip.</h2></div><p>Flights, rooms, tours, visas and the coach to get there. Ask for one thing or all of it.</p></div>
-    <ul class="svcs" id="svcList"></ul>
+    <div class="sec-hd"><div class="rv"><p class="eyebrow dk"><span class="n">02</span>Popular right now</p><h2 class="display">Trips groups keep booking.</h2></div><p class="rv" style="--i:1">Ready-made itineraries with hotels, transfers and tours sorted. We adjust the dates and size to your group.</p></div>
+    <div class="picks-grid" id="tripList"></div>
+    <div class="all-trips rv"><a class="btn btn-dark press" href="#">See all 6 trips <span data-icon="arrow"></span></a></div>
   </div></section>
 
   <section class="sec about" id="about"><div class="wrap">
-    <div class="ph"><img src="media/intramuros/mep-team.jpg" alt="Three MEP staff in red company shirts smiling at the camera" loading="lazy"></div>
+    <div class="collage rv">
+      <div class="ph"><img src="media/intramuros/mep-team.jpg" alt="Three MEP staff in red company shirts smiling at the camera" loading="lazy"></div>
+      <div class="ph"><img src="media/intramuros/guide-talk.jpg" alt="An MEP guide talking to a tour group" loading="lazy"></div>
+      <div class="ph"><img src="media/coron-dock.jpg" alt="An MEP group in life vests on a dock in Coron" loading="lazy"></div>
+      <div class="badge">Since<b>21 July 2014</b></div>
+    </div>
     <div>
-      <p class="eyebrow">About MEP</p>
-      <h2 class="display">The red shirts <em>are us.</em></h2>
-      <p>M.E.P. Sabio Travel has planned trips from Las Piñas since 21 July 2014. We tailor tours in the Philippines and abroad, and we organise team building, group outings and company events. Booking as a group keeps the trip affordable and gives everyone the same good day.</p>
-      <ul class="facts"><li><b>2014</b><span>Planning trips since 21 July</span></li><li><b>8</b><span>Tourism bodies we're accredited with</span></li><li><b>Free</b><span>Quotations, made for your group</span></li></ul>
+      <p class="eyebrow rv"><span class="n">03</span>About us</p>
+      <h2 class="display rv" style="--i:1">The red shirts <em>are us.</em></h2>
+      <p class="lede rv" style="--i:2">M.E.P. Sabio Travel plans trips from Las Piñas. We tailor tours in the Philippines and abroad, and organise team building, group outings and company events. Booking as a group keeps the trip affordable and gives everyone the same good day.</p>
+      <ul class="facts rv" style="--i:3"><li><b data-count="12">12</b><span>years planning trips</span></li><li><b data-count="8">8</b><span>tourism bodies accredit us</span></li><li><b data-count="9">9</b><span>services under one roof</span></li></ul>
+      <div class="accr rv" style="--i:4"><p>Accredited regular member of</p><ul class="logos"><li><img src="media/accreditation/dot.png" alt="Department of Tourism" loading="lazy"></li><li><img src="media/accreditation/bi.png" alt="Bureau of Immigration" loading="lazy"></li><li><img src="media/accreditation/ptaa.png" alt="Philippine Travel Agencies Association" loading="lazy"></li><li><img src="media/accreditation/tpb.png" alt="Tourism Promotions Board Philippines" loading="lazy"></li><li><img src="media/accreditation/philtoa.png" alt="Philippine Tour Operators Association" loading="lazy"></li><li><img src="media/accreditation/naitas.png" alt="National Association of Independent Travel Agencies" loading="lazy"></li><li><img src="media/accreditation/tcp.png" alt="Tourism Congress of the Philippines" loading="lazy"></li><li><img src="media/accreditation/wit.png" alt="Women in Travel Manila" loading="lazy"></li></ul></div>
     </div>
   </div></section>
 
   <section class="sec faqsec" id="faq"><div class="wrap">
-    <div class="sec-hd"><p class="eyebrow dk">Good to know</p><h2 class="display">Questions we get a lot</h2><p>Something else? Call <a class="link" href="tel:+63288870943">(02) 8887-0943</a> or email the team.</p></div>
-    <div class="faqs"><details><summary>Are you a registered travel agency?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><p>Yes. MEP is an accredited member of the Department of Tourism (DOT), the Bureau of Immigration (BI), PTAA, PHILTOA, NAITAS, the Tourism Promotions Board (TPB), Tourism Congress of the Philippines (TCP) and Women in Travel.</p></div></details><details><summary>Is a quotation free?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><p>Yes. Tell us your name, how to reach you, how many are travelling, your dates and where you want to go, plus anything we should know (no airfare, infants or seniors in the group). We send a proposal as soon as we can.</p></div></details><details><summary>Do you handle company events and MICE?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><p>Yes. Meetings, incentive trips, conferences and events, local and abroad, are a speciality of the team, along with team building and group outings.</p></div></details><details><summary>How do I pay?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><p>By cheque or cash deposit over the counter at BDO or Security Bank.</p></div></details><details><summary>What do you need from me to book?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><ul><li>Philippine trips: a copy of a valid government ID.</li><li>Trips abroad: a passport valid for at least 6 months, and a visa if the country needs one. Passports and visas must be in good condition, with no water damage, tears, unofficial marks or missing pages.</li></ul></div></details><details><summary>What is your refund policy?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><p>Refunds follow the rules of the airline, hotel or supplier. If they approve a refund, we pass it on, less any service fees or costs they don’t return. Email <a href="mailto:reservations@meptravel.com">reservations@meptravel.com</a> and the team will review your request and reply within 24 hours.</p></div></details></div>
+    <div class="faq-side">
+      <p class="eyebrow dk rv"><span class="n">04</span>FAQs</p>
+      <h2 class="display rv" style="--i:1">Questions we get a lot.</h2>
+      <p class="lead rv" style="--i:2">The quick answers. Anything else, a real person picks up.</p>
+      <div class="help rv" style="--i:3"><b>Still unsure?</b><p>Call the office or send us your group's details and we'll walk you through it.</p>
+        <div class="acts"><a class="btn btn-lime press" href="tel:+63288870943"><span data-icon="phone"></span> (02) 8887-0943</a><a class="btn btn-line press" href="mailto:reservations@meptravel.com">Email us</a></div></div>
+    </div>
+    <div class="qa-list"><div class="qa open rv" style="--i:0"><h3><button type="button" id="q0" aria-expanded="true" aria-controls="a0">Are you a registered travel agency?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a0" role="region" aria-labelledby="q0"><div><div class="in"><p>Yes. MEP is an accredited member of the Department of Tourism (DOT), the Bureau of Immigration (BI), PTAA, PHILTOA, NAITAS, the Tourism Promotions Board (TPB), Tourism Congress of the Philippines (TCP) and Women in Travel.</p></div></div></div></div><div class="qa rv" style="--i:1"><h3><button type="button" id="q1" aria-expanded="false" aria-controls="a1">Is a quotation free?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a1" role="region" aria-labelledby="q1" inert><div><div class="in"><p>Yes. Tell us your name, how to reach you, how many are travelling, your dates and where you want to go, plus anything we should know (no airfare, infants or seniors in the group). We send a proposal as soon as we can.</p></div></div></div></div><div class="qa rv" style="--i:2"><h3><button type="button" id="q2" aria-expanded="false" aria-controls="a2">Do you handle company events and MICE?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a2" role="region" aria-labelledby="q2" inert><div><div class="in"><p>Yes. Meetings, incentive trips, conferences and events, local and abroad, are a speciality of the team, along with team building and group outings.</p></div></div></div></div><div class="qa rv" style="--i:3"><h3><button type="button" id="q3" aria-expanded="false" aria-controls="a3">How do I pay?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a3" role="region" aria-labelledby="q3" inert><div><div class="in"><p>By cheque or cash deposit over the counter at BDO or Security Bank.</p></div></div></div></div><div class="qa rv" style="--i:4"><h3><button type="button" id="q4" aria-expanded="false" aria-controls="a4">What do you need from me to book?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a4" role="region" aria-labelledby="q4" inert><div><div class="in"><ul><li>Philippine trips: a copy of a valid government ID.</li><li>Trips abroad: a passport valid for at least 6 months, and a visa if the country needs one. Passports and visas must be in good condition, with no water damage, tears, unofficial marks or missing pages.</li></ul></div></div></div></div><div class="qa rv" style="--i:5"><h3><button type="button" id="q5" aria-expanded="false" aria-controls="a5">What is your refund policy?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a5" role="region" aria-labelledby="q5" inert><div><div class="in"><p>Refunds follow the rules of the airline, hotel or supplier. If they approve a refund, we pass it on, less any service fees or costs they don’t return. Email <a href="mailto:reservations@meptravel.com">reservations@meptravel.com</a> and the team will review your request and reply within 24 hours.</p></div></div></div></div></div>
   </div></section>
 </main>
 
 <footer class="foot" id="contact"><div class="wrap">
-  <div class="cta-row"><h2 class="display">Where should the group <em>go next?</em></h2><a class="btn btn-lime press" href="#where" data-quote>Get a free quote <span data-icon="arrow"></span></a></div>
-  <div class="cols">
-    <div><h3>Visit us</h3><address>2/F Unit 205 SMB Building,<br>#27 Naga Road, Pulang Lupa Dos,<br>Las Piñas City</address><a class="map" href="https://maps.google.com/maps?ll=14.461188,120.993982&amp;z=16" target="_blank" rel="noopener">Open in Google Maps <span data-icon="arrow"></span></a></div>
-    <div><h3>Call or text</h3><ul class="tel"><li><a href="tel:+63288870943"><b>(02) 8887-0943</b></a></li><li><a href="tel:+639178689974">0917-868-9974</a></li><li><a href="tel:+639215795145">0921-579-5145</a></li></ul></div>
-    <div><h3>Write to us</h3><ul><li><a href="mailto:reservations@meptravel.com">reservations@meptravel.com</a></li></ul><h3 style="margin-top:24px">Follow us</h3>
-      <div class="social"><a href="https://www.facebook.com/mepsabiotravel" target="_blank" rel="noopener" aria-label="MEP on Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a><a href="https://www.instagram.com/mepsabiotravel_/" target="_blank" rel="noopener" aria-label="MEP on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01"/></svg></a><a href="https://www.youtube.com/channel/UCfj2L9G02CAO88DvlRDwqeg" target="_blank" rel="noopener" aria-label="MEP on YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></a></div></div>
-    <div><h3>Explore</h3><ul><li><a href="#trips">Tour packages</a></li><li><a href="#services">Services</a></li><li><a href="#">Visa assistance</a></li><li><a href="#">Gallery</a></li><li><a href="#">Travel tips</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+  <div class="cta-row"><h2 class="display rv">Where should the group <em>go next?</em></h2><a class="btn btn-lime press rv" style="--i:1" href="#where" data-quote>Get a free quote <span data-icon="arrow"></span></a></div>
+  <div class="visit">
+    <div class="map rv" id="map">
+      <iframe title="Map showing MEP Sabio Travel's office in Pulang Lupa Dos, Las Piñas City" src="https://www.openstreetmap.org/export/embed.html?bbox=120.9885%2C14.4578%2C120.9995%2C14.4648&amp;layer=mapnik&amp;marker=14.461188%2C120.993982" loading="lazy"></iframe>
+      <div class="here"><span class="dot" aria-hidden="true"></span><div><b>MEP Sabio Travel</b>2/F Unit 205 SMB Building, Las Piñas</div><a class="btn btn-lime press" href="https://www.google.com/maps/dir/?api=1&amp;destination=14.461188,120.993982" target="_blank" rel="noopener">Directions</a></div>
+    </div>
+    <div class="reach-us">
+      <div class="cbox rv" style="--i:1"><h3>Visit us</h3><address>2/F Unit 205 SMB Building,<br>#27 Naga Road, Pulang Lupa Dos,<br>Las Piñas City</address></div>
+      <div class="cbox rv" style="--i:2"><h3>Call or text</h3><ul class="tel"><li><a href="tel:+63288870943"><b>(02) 8887-0943</b></a></li><li><a href="tel:+639178689974">0917-868-9974</a> · <a href="tel:+639215795145">0921-579-5145</a></li></ul></div>
+      <div class="cbox rv" style="--i:3"><h3>Write or follow</h3><ul><li><a href="mailto:reservations@meptravel.com">reservations@meptravel.com</a></li></ul>
+        <div class="social" style="margin-top:14px"><a href="https://www.facebook.com/mepsabiotravel" target="_blank" rel="noopener" aria-label="MEP on Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a><a href="https://www.instagram.com/mepsabiotravel_/" target="_blank" rel="noopener" aria-label="MEP on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01"/></svg></a><a href="https://www.youtube.com/channel/UCfj2L9G02CAO88DvlRDwqeg" target="_blank" rel="noopener" aria-label="MEP on YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></a></div></div>
+    </div>
   </div>
+  <nav class="explore" aria-label="Explore"><a href="#services">What we do</a><a href="#trips">Tour packages</a><a href="#about">About us</a><a href="#faq">FAQs</a><a href="#">Visa assistance</a><a href="#">Gallery</a><a href="#">Travel tips</a></nav>
   <div class="legal"><a class="logo" href="#top"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel, back to top"></a><span>© 2026 MEP Sabio Travel Services · Terms and conditions</span></div>
 </div></footer>
 <dialog data-sheet></dialog>
@@ -560,13 +627,39 @@
     const top = Math.min(Math.max((intro.offsetHeight + 28) / h, 0.4), 0.64); frame.style.setProperty("--T", (top * 100).toFixed(2) + "%"); };
   new ResizeObserver(fit).observe(intro); addEventListener("resize", fit); fit();
 
-  /* Popular trips and services, from the same data the CMS publishes */
+  /* What we do (bento) and Popular right now, from the same data the CMS publishes */
+  const M = window.MEP || { trips: [], services: [] };
   const R = window.R4;
-  document.getElementById("tripList").innerHTML = (window.MEP?.trips || []).filter((t) => t.featured).map((t) => `
-    <a class="trip" href="#" data-trip="${t.id}"><div class="ph">${R ? R.tripImg(t) : `<img src="media/${t.img}.jpg" alt="" loading="lazy">`}<span class="tag">${t.region === "Domestic" ? "Philippines" : "Abroad"}</span></div>
-      <h3>${t.title}</h3><div class="meta"><span>${t.dest} · ${t.len}</span><span>from <b>₱${t.price.toLocaleString("en-PH")}</b></span></div></a>`).join("");
-  document.getElementById("svcList").innerHTML = (window.MEP?.services || []).map((v) => `<li><span class="ico" data-icon="${v.key}"></span><b>${v.title}</b><span>${v.summary}</span></li>`).join("");
-  ["trips", "services", "about"].forEach((id) => new IntersectionObserver(([e]) => { if (e.isIntersecting) mark(id); }, { rootMargin: "-40% 0px -55% 0px" }).observe(document.getElementById(id)));
+  const order = ["tours", "mice", "land", "yacht", "air", "visa", "passport", "hotel", "heli"];
+  const svcImg = { hotel: `<img src="media/kayangan-lake.jpg" alt="" loading="lazy" class="region" style="--x:.24;--y:.62;--w:.52;--h:.38">` };
+  const byKey = Object.fromEntries(M.services.map((v) => [v.key === "helicopter" ? "heli" : v.key, v]));
+  document.getElementById("svcList").innerHTML = order.filter((k) => byKey[k]).map((k, i) => { const v = byKey[k]; const big = k === "tours";
+    return `<a class="tile rv${big ? " big" : ""}" href="#where" data-quote style="grid-area:${k};--i:${i % 4}">${svcImg[k] || `<img src="media/${v.img}.jpg" alt="" loading="lazy">`}
+      <span class="chip" data-icon="${v.key}"></span><span class="tx"><b>${v.title}</b><span class="s">${v.summary}</span>${big ? `<span class="go">Plan a group trip <span data-icon="arrow"></span></span>` : ""}</span></a>`; }).join("");
+  const feat = M.trips.filter((t) => t.featured);
+  const img = (t) => (R ? R.tripImg(t) : `<img src="media/${t.img}.jpg" alt="" loading="lazy">`);
+  document.getElementById("tripList").innerHTML = feat.map((t, i) => `
+    <a class="card ${i === 0 ? "feat" : "side"} rv" href="#" data-trip="${t.id}" style="--i:${i}">
+      <div class="ph">${img(t)}<span class="pills"><span${i === 0 ? ' class="dk"' : ""}>${t.region === "Domestic" ? "Philippines" : "Abroad"}</span><span>${t.len}</span></span></div>
+      <div class="body"><h3>${t.title}</h3><span class="where">${t.dest}</span>${i === 0 ? `<p class="hl">${t.summary}</p>` : ""}
+        <div class="row"><span class="price">from<b>${peso(t.price)}</b></span><span class="arrow-c" data-icon="arrow"></span></div></div></a>`).join("");
+  document.querySelector(".all-trips .btn").firstChild.textContent = `See all ${M.trips.length} trips `;
+
+  /* FAQ accordion: several can be open; closed answers are skipped by keyboard and screen readers */
+  document.querySelectorAll(".qa button").forEach((b) => b.addEventListener("click", () => {
+    const qa = b.closest(".qa"), open = !qa.classList.contains("open");
+    qa.classList.toggle("open", open); b.setAttribute("aria-expanded", open); qa.querySelector(".ans").inert = !open;
+  }));
+
+  /* Reveal on scroll (once), and count the About facts up the first time they're seen */
+  document.documentElement.classList.add("js");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const count = (el) => { const to = +el.dataset.count; if (still) return; const t0 = performance.now(), d = 900;
+    const step = (t) => { const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); setTimeout(() => (el.textContent = to), d + 150); };
+  const rvIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add("in"); rvIO.unobserve(e.target);
+    e.target.querySelectorAll("[data-count]").forEach(count); }), { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
+  document.querySelectorAll(".rv").forEach((el) => (document.hidden ? el.classList.add("in") : rvIO.observe(el)));
+  ["services", "trips", "about", "faq"].forEach((id) => new IntersectionObserver(([e]) => { if (e.isIntersecting) mark(id); }, { rootMargin: "-40% 0px -55% 0px" }).observe(document.getElementById(id)));
 
   /* Where to next? */
   const trips = window.MEP?.trips || [];
