@@ -498,7 +498,7 @@ export function SiteHome() {
 
       <main>
         <section className="stage" id="top" ref={stageRef}>
-          <div className="pin">
+          <div className="map-pin">
             <div className="intro" ref={introRef}>
               <div className="wrap">
                 <h1 className="display rise">
@@ -845,18 +845,25 @@ export function SiteHome() {
             <div className="map rv">
               <iframe
                 title="Map showing MEP Sabio Travel's office in Pulang Lupa Dos, Las Piñas City"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=120.9885%2C14.4578%2C120.9995%2C14.4648&layer=mapnik&marker=14.461188%2C120.993982"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=120.988482%2C14.457688%2C120.999482%2C14.464688&layer=mapnik"
                 loading="lazy"
+                tabIndex={-1}
               />
-              <div className="here glass" style={{ background: "oklch(0.2 0.005 260 / .78)" }}>
-                <span className="dot" aria-hidden="true" />
+              <span className="map-pin" aria-hidden="true">
+                <span className="map-pin-dot" />
+                <span className="map-pin-tag">MEP</span>
+              </span>
+              <div className="here">
                 <div>
                   <b>MEP Sabio Travel</b>2/F Unit 205 SMB Building, Las Piñas
                 </div>
                 <a className="btn btn-lime press" href="https://www.google.com/maps/dir/?api=1&destination=14.461188,120.993982" target="_blank" rel="noopener noreferrer">
-                  Directions
+                  Directions <Icon name="arrow" />
                 </a>
               </div>
+              <a className="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+                © OpenStreetMap
+              </a>
             </div>
             <div className="reach-us">
               <div className="cbox rv" style={{ "--i": 1 } as React.CSSProperties}>
