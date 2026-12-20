@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEP website · map options</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: #f3f1ea; color: #1d1e21; font-family: system-ui, sans-serif; }
+  .wrap { width: min(1320px, calc(100% - 40px)); margin-inline: auto; }
+  header.top { padding: 40px 0 8px; }
+  h1 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); letter-spacing: -0.02em; margin: 0 0 10px; }
+  .lede { max-width: 76ch; color: #4a4c52; margin: 0; }
+  .rec { margin: 22px 0 8px; padding: 18px 20px; border-radius: 16px; background: #292b2f; color: #fff; max-width: 900px; }
+  .rec b { color: #c8e63c; }
+  .h { padding: 36px 0; border-top: 1px solid #dcd8cc; }
+  .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 14px; }
+  .hd h2 { margin: 0; font-size: 1.6rem; letter-spacing: -0.01em; }
+  .hd h2 small { font-size: .9rem; font-weight: 600; color: #3f5f00; background: #c8e63c; padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+  .hd a { color: #1d1e21; font-weight: 600; }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 16px; color: #3a3c41; font-size: .9375rem; }
+  .notes b { display: block; color: #1d1e21; font-size: .8125rem; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .shots { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 16px; align-items: start; }
+  .frame { position: relative; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px oklch(0 0 0 / .08), 0 12px 30px oklch(0 0 0 / .08); }
+  .frame iframe { border: 0; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .frame.desk { aspect-ratio: 1440 / 900; } .frame.desk iframe { width: 1440px; height: 900px; }
+  .frame.phone { aspect-ratio: 390 / 844; border-radius: 26px; } .frame.phone iframe { width: 390px; height: 844px; }
+  .cap { font-size: .8125rem; color: #6a6c72; margin-top: 6px; }
+  @media (max-width: 1000px) { .shots { grid-template-columns: 1fr 1fr; } .shots > :first-child { grid-column: 1 / -1; } .notes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><h1>Footer map · 4 options</h1>
+<p class="lede">Same address, phone and directions in each. Desktop on the left, phone on the right. Click a title to open it full size.</p>
+<div class="rec"><b>My pick: B · Lime band.</b> It is the only one that looks like MEP rather than "a map in a box": full width, lime on charcoal like the rest of the site, and it gives the footer a proper ending. A is the safe fallback.</div>
+</header>
+<section class="h"><div class="hd"><h2><a href="map-option.html?o=a" target="_blank">A · Night map</a></h2></div>
+<div class="notes"><div><b>Idea</b>What is on the preview now. Dark street map in the footer card, lime MEP pin, frosted address card.</div><div><b>Good</b>Quiet; matches the navbar glass</div><div><b>Trade-off</b>Still a small boxed map. Best for: default footer, low risk.</div></div>
+<div class="shots"><div><div class="frame desk"><iframe src="map-option.html?o=a" loading="lazy" title="A · Night map desktop"></iframe></div><div class="cap">Desktop 1440</div></div>
+<div><div class="frame phone"><iframe src="map-option.html?o=a" loading="lazy" title="A · Night map phone"></iframe></div><div class="cap">Phone 390</div></div><div></div></div></section>
+<section class="h"><div class="hd"><h2><a href="map-option.html?o=b" target="_blank">B · Lime band</a> <small>recommended</small></h2></div>
+<div class="notes"><div><b>Idea</b>One wide strip across the whole footer, streets drawn in lime on charcoal, address set big on the left.</div><div><b>Good</b>Most "MEP": bold, brand colour, full width</div><div><b>Trade-off</b>Map is decoration more than a tool on phones. Best for: a confident sign-off.</div></div>
+<div class="shots"><div><div class="frame desk"><iframe src="map-option.html?o=b" loading="lazy" title="B · Lime band desktop"></iframe></div><div class="cap">Desktop 1440</div></div>
+<div><div class="frame phone"><iframe src="map-option.html?o=b" loading="lazy" title="B · Lime band phone"></iframe></div><div class="cap">Phone 390</div></div><div></div></div></section>
+<section class="h"><div class="hd"><h2><a href="map-option.html?o=c" target="_blank">C · Team at the door</a></h2></div>
+<div class="notes"><div><b>Idea</b>Real MEP team photo with a small round map badge; says "come meet us" rather than "here is a map".</div><div><b>Good</b>Human, shows real people</div><div><b>Trade-off</b>Needs MEP to OK the team photo. Best for: building trust with first-time clients.</div></div>
+<div class="shots"><div><div class="frame desk"><iframe src="map-option.html?o=c" loading="lazy" title="C · Team at the door desktop"></iframe></div><div class="cap">Desktop 1440</div></div>
+<div><div class="frame phone"><iframe src="map-option.html?o=c" loading="lazy" title="C · Team at the door phone"></iframe></div><div class="cap">Phone 390</div></div><div></div></div></section>
+<section class="h"><div class="hd"><h2><a href="map-option.html?o=d" target="_blank">D · Boarding pass</a></h2></div>
+<div class="notes"><div><b>Idea</b>The trip to the office as a cream ticket: YOU → MEP, gate, terminal, contacts, map on the stub.</div><div><b>Good</b>Playful, on-theme for travel, memorable</div><div><b>Trade-off</b>Cream card breaks the all-dark footer; a bit of a gimmick. Best for: a playful brand.</div></div>
+<div class="shots"><div><div class="frame desk"><iframe src="map-option.html?o=d" loading="lazy" title="D · Boarding pass desktop"></iframe></div><div class="cap">Desktop 1440</div></div>
+<div><div class="frame phone"><iframe src="map-option.html?o=d" loading="lazy" title="D · Boarding pass phone"></iframe></div><div class="cap">Phone 390</div></div><div></div></div></section></div>
+<script>
+function fit(){document.querySelectorAll('.frame').forEach(f=>{const i=f.querySelector('iframe');i.style.transform='scale('+(f.clientWidth/parseFloat(getComputedStyle(i).width))+')';});}
+addEventListener('resize',fit);fit();
+document.querySelectorAll('.frame iframe').forEach(i=>i.addEventListener('load',()=>{try{const d=i.contentDocument;d.documentElement.scrollTop=d.body.scrollHeight;}catch(e){}}));
+</script></body></html>
