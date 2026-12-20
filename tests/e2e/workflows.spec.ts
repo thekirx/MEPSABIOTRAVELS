@@ -769,3 +769,11 @@ test("website CMS: contact details change on the site only after publishing", as
   await page.goto("/");
   await expect(page.getByRole("contentinfo").getByText("(02) 8123-4567").first()).toBeVisible();
 });
+test("old TravelOS addresses forward to the same page under /team", async ({
+  page,
+}) => {
+  await page.goto("/bookings/view/?id=b1");
+  await expect(page).toHaveURL(/\/team\/bookings\/view\/\?id=b1$/);
+  await page.goto("/dashboard/");
+  await expect(page).toHaveURL(/\/team\/dashboard\/$/);
+});

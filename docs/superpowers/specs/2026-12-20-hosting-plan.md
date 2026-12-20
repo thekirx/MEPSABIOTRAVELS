@@ -1,6 +1,6 @@
 # Hosting plan: website at meptravelsabio.kirkorino.com, TravelOS at /team
 
-Updated: 20 December 2026. Status: **steps 1–3 done** (20 Dec); steps 4–6 not started.
+Updated: 20 December 2026. Status: **steps 1–4 done** (20 Dec); steps 5–6 not started.
 
 ## Target
 
@@ -24,16 +24,16 @@ One app, one address. Because the website and TravelOS share the same origin, th
 
 ## Steps
 
-1. **Move TravelOS under `/team`** — **done 20 Dec**. Pages live in `src/app/team/`; links were prefixed directly (`/team/quotations/…`) rather than through a helper; the shell treats everything outside `/team` and `/approve` as public; `/approve/` stays at the root because customers open it from an email; `/` shows a temporary "Preview" page until step 2; `vercel.json` redirects the old addresses.
+1. **Move TravelOS under `/team`** — **done 20 Dec**. Pages live in `src/app/team/`; links were prefixed directly (`/team/quotations/…`) rather than through a helper; the shell treats everything outside `/team` and `/approve` as public; `/approve/` stays at the root because customers open it from an email; `/` shows a temporary "Preview" page until step 2; old addresses forward to `/team/…` (see below).
    - Move `src/app/{dashboard,quotations,bookings,…}` into `src/app/team/…`; the demo welcome moves to `src/app/team/page.tsx`.
    - Replace hard-coded links with one helper (`teamPath("/quotations")`) so the prefix lives in one place.
-   - Old links keep working: `/dashboard/` etc. redirect to `/team/dashboard/` (Vercel `redirects` in `vercel.json`, since static export has no server).
+   - Old links keep working: `/dashboard/`, `/bookings/view/?id=…` etc. forward to the same page under `/team/`, keeping `?id=` and `#` anchors. These are small pages in `src/app/<old path>/` using `src/features/legacy/move-to-team.tsx`. (Redirects in `vercel.json` were tried first, but Vercel ignored them for this static export, so `vercel.json` is now empty.)
    - Check: typecheck, lint, unit tests, build, Playwright (update its URLs).
 2. **Build the public site at `/`** from the approved mock (Q home: Unfold hero, Where to next bar, Go together gallery, What we do, Popular right now, About, FAQs, map footer). — **done 20 Dec**. Code in `src/features/site/` (`home.tsx`, `gallery.tsx`, `quote-sheet.tsx`); styles in `site.css`, all scoped under `.mep` so they never reach `/team`. Trips, services, About text and contact details read the **published** website data; the "Where to next?" bar and every trip open a quote form that calls `submitWebsiteInquiry`, so a request shows up in TravelOS under People asking → New Inquiry. Inter Tight is stored in `src/app/fonts/` because the Google Fonts download failed in Turbopack builds. Hero copy, gallery captions and FAQs are still fixed text (editable in step 3 if wanted).
    - Its own layout, no TravelOS menus; reads **published** trips only; quote bar creates a website inquiry through the existing bridge.
    - Media from `public/site-media/`.
 3. **TravelOS Website screen** at `/team/website/`: trip list with Published / Changes not published / Draft / Expired, edit, publish, and the inquiry inbox. Anyone can publish (your decision). — **done 20 Dec**. Code in `src/features/website/`. "Website" is in the TravelOS menu for everyone. The list shows each trip's status (On the website, Changes not published, Draft, Scheduled, Offer ended, Archived) with one-click publish; the trip editor (`/team/website/trip/?id=…`, no id = new trip) edits name, destination, length, summary, photo (pick or upload), "from" price, show-from/until dates, linked TravelOS package and the detail lists, with a live card preview; services (What we do) and contact details + About text publish as sections; the latest website requests link to People asking. Still fixed text on the site: hero headline, gallery captions and FAQs. The TravelOS menu bar now scrolls sideways on narrower laptops instead of widening the page.
-4. **Preview deploy** on Vercel from branch `website-cms` (new Vercel project, build `npm run build`, output `out/`). Check every page at phone, foldable and desktop sizes on the preview link.
+4. **Preview deploy** on Vercel from branch `website-cms` — **done 20 Dec**. No new project was needed: the existing Vercel project `mepsabiotravels` is connected to the GitHub repo, so every push to `website-cms` builds a preview automatically. Fixed address for the branch: `https://mepsabiotravels-git-website-cms-thekirxs-projects.vercel.app/` (TravelOS at `/team/`). Previews are behind Vercel's login (Vercel Authentication), so only signed-in team members can open them; a temporary share link (23 h) was created through the Vercel connector to test it. Production (`mepsabiotravels.vercel.app`) still serves `main` and was not touched.
 5. **Attach the domain**
    - Vercel: add `meptravelsabio.kirkorino.com` to the project.
    - Cloudflare: `CNAME meptravelsabio → cname.vercel-dns.com`, **DNS only (grey cloud)** so Vercel issues the certificate; proxying can be turned on later with SSL set to Full (strict).
