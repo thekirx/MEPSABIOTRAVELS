@@ -1,6 +1,6 @@
 # Hosting plan: website at meptravelsabio.kirkorino.com, TravelOS at /team
 
-Updated: 20 December 2026. Status: **steps 1–2 done** (20 Dec); steps 3–6 not started.
+Updated: 20 December 2026. Status: **steps 1–3 done** (20 Dec); steps 4–6 not started.
 
 ## Target
 
@@ -32,7 +32,7 @@ One app, one address. Because the website and TravelOS share the same origin, th
 2. **Build the public site at `/`** from the approved mock (Q home: Unfold hero, Where to next bar, Go together gallery, What we do, Popular right now, About, FAQs, map footer). — **done 20 Dec**. Code in `src/features/site/` (`home.tsx`, `gallery.tsx`, `quote-sheet.tsx`); styles in `site.css`, all scoped under `.mep` so they never reach `/team`. Trips, services, About text and contact details read the **published** website data; the "Where to next?" bar and every trip open a quote form that calls `submitWebsiteInquiry`, so a request shows up in TravelOS under People asking → New Inquiry. Inter Tight is stored in `src/app/fonts/` because the Google Fonts download failed in Turbopack builds. Hero copy, gallery captions and FAQs are still fixed text (editable in step 3 if wanted).
    - Its own layout, no TravelOS menus; reads **published** trips only; quote bar creates a website inquiry through the existing bridge.
    - Media from `public/site-media/`.
-3. **TravelOS Website screen** at `/team/website/`: trip list with Published / Changes not published / Draft / Expired, edit, publish, and the inquiry inbox. Anyone can publish (your decision).
+3. **TravelOS Website screen** at `/team/website/`: trip list with Published / Changes not published / Draft / Expired, edit, publish, and the inquiry inbox. Anyone can publish (your decision). — **done 20 Dec**. Code in `src/features/website/`. "Website" is in the TravelOS menu for everyone. The list shows each trip's status (On the website, Changes not published, Draft, Scheduled, Offer ended, Archived) with one-click publish; the trip editor (`/team/website/trip/?id=…`, no id = new trip) edits name, destination, length, summary, photo (pick or upload), "from" price, show-from/until dates, linked TravelOS package and the detail lists, with a live card preview; services (What we do) and contact details + About text publish as sections; the latest website requests link to People asking. Still fixed text on the site: hero headline, gallery captions and FAQs. The TravelOS menu bar now scrolls sideways on narrower laptops instead of widening the page.
 4. **Preview deploy** on Vercel from branch `website-cms` (new Vercel project, build `npm run build`, output `out/`). Check every page at phone, foldable and desktop sizes on the preview link.
 5. **Attach the domain**
    - Vercel: add `meptravelsabio.kirkorino.com` to the project.

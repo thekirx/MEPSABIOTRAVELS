@@ -721,3 +721,51 @@ test("website: a trip's own quote form needs a name and a way to reply", async (
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
 });
+test("website CMS: a new trip stays off the website until staff publish it", async ({
+  page,
+}) => {
+  await page.goto("/team/website/");
+  await page.getByRole("link", { name: "+ New trip" }).click();
+  await page.getByLabel("Trip name").fill("Caramoan Island Escape");
+  await page.getByLabel("Destination").fill("Caramoan, Camarines Sur");
+  await page.getByLabel("Length").fill("3D2N");
+  await page.getByLabel("Short summary").fill("Quiet beaches and island hopping in Camarines Sur.");
+  await page.getByLabel("Starting price in pesos").fill("9900");
+  await page.getByRole("radio", { name: /tour group in life vests/ }).click();
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(page).toHaveURL(/trip\/?\?id=sp\d+/);
+  await expect(page.getByText("Draft", { exact: true })).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("link", { name: /Caramoan/ })).toHaveCount(0);
+
+  await page.goto("/team/website/?filter=Drafts");
+  await page.getByRole("button", { name: "Publish Caramoan Island Escape" }).click();
+  await expect(page.getByText("“Caramoan Island Escape” is on the website")).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("link", { name: /Caramoan.*₱9,900/ })).toBeVisible();
+});
+test("website CMS: contact details change on the site only after publishing", async ({
+  page,
+}) => {
+  await page.goto("/team/website/");
+  await page.getByLabel("Office phone").fill("(02) 8123-4567");
+  await page
+    .getByRole("region", { name: "Contact details and About" })
+    .getByRole("button", { name: "Save draft" })
+    .click();
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo").getByText("(02) 8887-0943").first()).toBeVisible();
+  await expect(page.getByText("(02) 8123-4567")).toHaveCount(0);
+
+  await page.goto("/team/website/");
+  await page
+    .getByRole("region", { name: "Contact details and About" })
+    .getByRole("button", { name: "Publish", exact: true })
+    .click();
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo").getByText("(02) 8123-4567").first()).toBeVisible();
+});

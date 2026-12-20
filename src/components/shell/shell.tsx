@@ -21,6 +21,7 @@ const nav = [
   ["/team/quotations", "Quotes"],
   ["/team/payments", "Payments"],
   ["/team/visas", "Visas"],
+  ["/team/website", "Website"],
 ] as const;
 const pageNames: Record<string, string> = {
   dashboard: "Home",
@@ -29,6 +30,7 @@ const pageNames: Record<string, string> = {
   bookings: "Trips",
   payments: "Payments",
   visas: "Visas",
+  website: "Website",
   settings: "Settings",
   customers: "Customer",
   salary: "Salary",
@@ -83,6 +85,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
       window.removeEventListener("storage", sync);
     };
   }, []);
+  useEffect(() => {
+    // On narrower laptops the menu scrolls sideways: keep the current page's link in view.
+    const frame = requestAnimationFrame(() => {
+      const nav = document.querySelector<HTMLElement>(".topnav"),
+        on = nav?.querySelector<HTMLElement>("a.active");
+      if (nav && on && nav.scrollWidth > nav.clientWidth)
+        nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [path, s.hydrated]);
   useEffect(() => {
     // Public pages (outside /team and /approve) keep their own title.
     if (!path.startsWith("/team") && !path.startsWith("/approve")) return;
