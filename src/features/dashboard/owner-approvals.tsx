@@ -50,7 +50,7 @@ export function OwnerApprovals() {
               </span>
             </div>
             <div className="approval-acts">
-              <Link className="btn ghost" href={`/quotations/view?id=${q.id}`}>
+              <Link className="btn ghost" href={`/team/quotations/view?id=${q.id}`}>
                 See quote
               </Link>
               <Button

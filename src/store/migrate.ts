@@ -1,7 +1,8 @@
 import type { DemoData } from "@/domain/types";
 import { quoteTotals } from "@/domain/quote";
 import { demoBrackets, demoPayRules, demoPricing, demoSalesLog } from "@/seed";
-export const schemaVersion = 4;
+import { buildWebsite } from "@/seed/website";
+export const schemaVersion = 5;
 /**
  * Version 1 saved a percentage markup. Open quotes switch to a fixed peso
  * markup per traveler with the same price. Accepted quotes and booking
@@ -93,13 +94,26 @@ function fromV3(saved: Partial<DemoData>): Partial<DemoData> {
       ),
   };
 }
+/**
+ * Version 5 adds the public website content (CMS add-on). Every saved
+ * operation (customers, inquiries, quotes, bookings, payments) is kept as is.
+ */
+function fromV4(saved: Partial<DemoData>): Partial<DemoData> {
+  return {
+    ...saved,
+    schemaVersion: 5,
+    website: saved.website ?? buildWebsite(),
+  };
+}
 export function migrateSaved(saved: Partial<DemoData> | undefined) {
   if (!saved) return undefined;
   if (saved.schemaVersion === schemaVersion) return saved;
   if (saved.schemaVersion === 1 && saved.quotations)
-    return fromV3(fromV2(fromV1(saved)));
+    return fromV4(fromV3(fromV2(fromV1(saved))));
   if (saved.schemaVersion === 2 && saved.quotations)
-    return fromV3(fromV2(saved));
-  if (saved.schemaVersion === 3 && saved.quotations) return fromV3(saved);
+    return fromV4(fromV3(fromV2(saved)));
+  if (saved.schemaVersion === 3 && saved.quotations)
+    return fromV4(fromV3(saved));
+  if (saved.schemaVersion === 4 && saved.quotations) return fromV4(saved);
   return undefined;
 }

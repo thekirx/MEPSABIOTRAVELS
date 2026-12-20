@@ -32,11 +32,11 @@ export function BookingDetails() {
   const createVisa = (traveler: Traveler) =>
     notify(() => {
       const id = s.createVisaCase(b.id, traveler.id);
-      router.push(`/visas?case=${id}`);
+      router.push(`/team/visas?case=${id}`);
     }, "Visa case opened (demo)");
   return (
     <>
-      <Link className="back" href={`/bookings/view?id=${b.id}`}>
+      <Link className="back" href={`/team/bookings/view?id=${b.id}`}>
         ← Trip summary
       </Link>
       <HeadBlock
@@ -60,7 +60,7 @@ export function BookingDetails() {
           <>
             <Link
               className="btn ghost small"
-              href={`/payments?statement=${b.id}`}
+              href={`/team/payments?statement=${b.id}`}
             >
               Print statement
             </Link>

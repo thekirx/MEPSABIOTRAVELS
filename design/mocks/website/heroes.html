@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEP website · hero studies (round 5)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: #f3f1ea; color: #1d1e21; font-family: system-ui, sans-serif; }
+  .wrap { width: min(1320px, calc(100% - 40px)); margin-inline: auto; }
+  header.top { padding: 40px 0 8px; }
+  h1 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); letter-spacing: -0.02em; margin: 0 0 10px; }
+  .lede { max-width: 72ch; color: #4a4c52; margin: 0; }
+  .rec { margin: 22px 0 8px; padding: 18px 20px; border-radius: 16px; background: #292b2f; color: #fff; max-width: 860px; }
+  .rec b { color: #c8e63c; }
+  .h { padding: 36px 0; border-top: 1px solid #dcd8cc; }
+  .h:first-of-type { border-top: 0; }
+  .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 14px; }
+  .hd h2 { margin: 0; font-size: 1.6rem; letter-spacing: -0.01em; }
+  .hd h2 small { font-size: .9rem; font-weight: 600; color: #3f5f00; background: #c8e63c; padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+  .hd a { color: #1d1e21; font-weight: 600; }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 16px; color: #3a3c41; font-size: .9375rem; }
+  .notes b { display: block; color: #1d1e21; font-size: .8125rem; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .shots { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; align-items: start; }
+  .frame { position: relative; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px oklch(0 0 0 / .08), 0 12px 30px oklch(0 0 0 / .08); }
+  .frame iframe { border: 0; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .frame.desk { aspect-ratio: 1440 / 900; } .frame.desk iframe { width: 1440px; height: 900px; }
+  .frame.phone { aspect-ratio: 390 / 844; border-radius: 26px; } .frame.phone iframe { width: 390px; height: 844px; }
+  .cap { font-size: .8125rem; color: #6a6c72; margin-top: 6px; }
+  @media (max-width: 900px) { .shots { grid-template-columns: 1fr 160px; } .notes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Round 5: five hero studies</h1>
+  <p class="lede">Same palette (charcoal, lime, cream) and the same logo on charcoal. This round only answers one question: what is the first screen? Each hero uses MEP's own Intramuros photos and, for the first time, MEP's own phone videos from the same day. Every preview below is live: scroll inside it, or open it on its own.</p>
+  <div class="rec">My pick: <b>M · Reels</b>. The videos are the strongest thing MEP has: real people, moving, filmed upright on phones, so they look honest rather than like stock. On a phone it becomes a full-screen video with the headline on top, which is where most visitors will see it.</div>
+</div></header>
+<main class="wrap"><a href="q-home.html" style="display:block;margin:8px 0 0;padding:18px 20px;border-radius:16px;background:#c8e63c;color:#292b2f;font-weight:700;text-decoration:none">New · Q · Home: Unfold → Where to next → Reels, with the clip playing as you scroll →</a></main><main class="wrap" id="list"></main>
+<script>
+  const H = [
+    ["l-full-frame.html", "L · Full Frame", "The whole first screen is the trip: four photos from the tour slowly drifting and crossfading, huge type on a dark scrim.", "Closest to Contiki. Feels like a real travel brand straight away.", "Needs photos without the client's banner to feel less like an event recap."],
+    ["m-reels.html", "M · Reels", "Charcoal, wide heavy type, and three upright phone videos from the tour playing side by side. On a phone, one video fills the screen behind the headline.", "Energy and proof at once: you see real groups having a good day.", "Videos are 720px phone clips, so they stay in cards on big screens rather than going edge to edge.", true],
+    ["n-where-to.html", "N · Where To", "A framed photo with a question for a headline, and the quote starts right in the hero: where, how many, when.", "Most useful: the first screen is already the first step of a quote.", "Feels more like a booking tool than a brand moment."],
+    ["o-lime.html", "O · Lime", "The brand colour is the hero. One giant line edge to edge, then a photo, a moving reel and the pitch side by side.", "Unmistakably MEP's colours, loud and confident.", "Lime everywhere can tire the eye; it works for one screen, not a whole site."],
+    ["p-unfold.html", "P · Unfold", "Apple product-page move: a calm headline over a framed photo that opens to fill the screen as you scroll, then the pitch appears on it.", "The most polished, memorable motion.", "The big moment needs a scroll, so it's quieter at first glance."],
+  ];
+  document.getElementById("list").innerHTML = H.map(([f, n, idea, good, bad, pick]) => `
+    <section class="h">
+      <div class="hd"><h2>${n}${pick ? "<small>My pick</small>" : ""}</h2><a href="${f}" target="_blank">Open on its own ↗</a></div>
+      <div class="notes"><div><b>Idea</b>${idea}</div><div><b>Best at</b>${good}</div><div><b>Trade-off</b>${bad}</div></div>
+      <div class="shots">
+        <div><div class="frame desk"><iframe src="${f}" title="${n} on a computer" loading="lazy"></iframe></div><div class="cap">Computer, 1440 × 900</div></div>
+        <div><div class="frame phone"><iframe src="${f}" title="${n} on a phone" loading="lazy"></iframe></div><div class="cap">Phone, 390 × 844</div></div>
+      </div>
+    </section>`).join("");
+  const fit = () => document.querySelectorAll(".frame").forEach((fr) => { const i = fr.querySelector("iframe"); i.style.transform = `scale(${fr.clientWidth / parseFloat(getComputedStyle(i).width)})`; });
+  new ResizeObserver(fit).observe(document.body); addEventListener("load", fit);
+</script>
+</body>
+</html>

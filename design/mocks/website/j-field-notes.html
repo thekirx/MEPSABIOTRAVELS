@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J · Field Notes · MEP Sabio Travel (concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="r4.css">
+<style>
+  /* J · Field Notes. A travel magazine, not a template: a big serif, photos with real captions,
+     trips as a printed index. Calm paper, charcoal ink, lime only for the one action. */
+  :root { --display: "Instrument Serif", Georgia, serif; --bg: #f4f1e8; --soft: #ebe7db; --card: #fbfaf6; --line: #d9d3c4; }
+  .display { font-weight: 400; letter-spacing: -0.02em; line-height: .92; }
+  .display em { font-style: italic; }
+  h2.display { font-size: clamp(3rem, 7vw, 6.4rem); margin: 10px 0 0; }
+  section.s { padding-block: clamp(72px, 9vw, 128px); }
+  .rule { border: 0; border-top: 1px solid var(--ink); margin: 0; }
+
+  /* ---------- Hero: headline left, MEP guide photo right ---------- */
+  .hero { padding-top: clamp(32px, 5vw, 64px); }
+  .hero .in { display: grid; grid-template-columns: 1.25fr .75fr; gap: clamp(24px, 4vw, 56px); align-items: end; }
+  .hero h1 { font-size: clamp(4.4rem, 11vw, 10.5rem); margin: 18px 0 28px; }
+  .hero h1 em { color: #6b7a14; }
+  .hero p.sub { font-size: clamp(1.125rem, 1.5vw, 1.3rem); max-width: 42ch; margin: 0 0 28px; color: #3e4046; }
+  .hero .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero figure { margin: 0; display: grid; gap: 10px; }
+  .hero figure .ph { aspect-ratio: 4 / 5; border-radius: 4px; }
+  .hero figure img { object-position: 78% 50%; }
+  @media (max-width: 880px) { .hero .in { grid-template-columns: 1fr; } .hero figure .ph { aspect-ratio: 4 / 3; } }
+
+  /* ---------- Photo spread with captions ---------- */
+  .spread { display: grid; grid-template-columns: 1.4fr .8fr 1fr; gap: 18px; align-items: start; margin-top: clamp(56px, 7vw, 96px); }
+  .spread figure { margin: 0; display: grid; gap: 10px; }
+  .spread .ph { border-radius: 4px; background: var(--soft); }
+  .spread figure:nth-child(1) .ph { aspect-ratio: 4 / 3; }
+  .spread figure:nth-child(2) .ph { aspect-ratio: 3 / 5; margin-top: 64px; }
+  .spread figure:nth-child(3) .ph { aspect-ratio: 4 / 5; }
+  .spread figcaption b { color: var(--ink); font-weight: 600; }
+  @media (max-width: 760px) { .spread { grid-template-columns: 1fr 1fr; } .spread figure:nth-child(1) { grid-column: span 2; } .spread figure:nth-child(2) .ph { margin-top: 0; aspect-ratio: 3 / 4; } .spread figure:nth-child(3) .ph { aspect-ratio: 3 / 4; } }
+
+  /* ---------- Trips as a printed index (no weak photos) ---------- */
+  .ihead { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+  .index { border-top: 1px solid var(--ink); }
+  .entry { display: grid; grid-template-columns: 2.2fr 1.2fr .6fr .8fr 40px; gap: 20px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .entry h3 { font: 400 clamp(2rem, 3.6vw, 3rem)/1 var(--display); letter-spacing: -0.02em; margin: 0; transition: color 160ms ease; }
+  .entry span { color: var(--muted); }
+  .entry b { font-size: 1.125rem; font-weight: 600; }
+  .entry .i { width: 22px; height: 22px; align-self: center; transition: transform 200ms var(--ease-out); }
+  .labels { display: grid; grid-template-columns: 2.2fr 1.2fr .6fr .8fr 40px; gap: 20px; padding: 10px 0; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  @media (hover: hover) { .entry:hover h3 { color: #6b7a14; } .entry:hover .i { transform: translateX(4px); } }
+  .entry:active { transform: scale(.995); }
+  .empty { padding: 32px 0; } .empty h3 { font: 400 2.4rem var(--display); margin: 0 0 6px; }
+  @media (max-width: 760px) {
+    .labels { display: none; }
+    .entry { grid-template-columns: 1fr auto; gap: 4px 16px; }
+    .entry h3 { grid-column: 1 / -1; } .entry .len { display: none; } .entry .i { display: none; }
+  }
+
+  /* ---------- What we handle for groups ---------- */
+  .groups { background: var(--char); color: #fff; }
+  .groups .in { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .groups .eyebrow { color: #a9acb2; }
+  .groups h2 em { color: var(--lime); }
+  .groups p.lead { color: #cfd1d6; font-size: 1.125rem; max-width: 44ch; margin: 22px 0 30px; }
+  .groups dl { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; margin: 0 0 32px; }
+  .groups dt { font: 400 1.6rem/1.1 var(--display); color: #fff; } .groups dd { margin: 4px 0 0; color: #aeb0b6; font-size: .9375rem; }
+  .groups figure { margin: 0; display: grid; gap: 10px; } .groups .ph { aspect-ratio: 4 / 5; border-radius: 4px; } .groups .ph::after { outline-color: oklch(1 0 0 / .1); }
+  .groups figcaption { color: #9fa2a8; }
+  @media (max-width: 880px) { .groups .in { grid-template-columns: 1fr; } .groups .ph { aspect-ratio: 4 / 3; } }
+  @media (max-width: 480px) { .groups dl { grid-template-columns: 1fr; } }
+
+  /* ---------- Services: three plain columns ---------- */
+  .svc { columns: 3; column-gap: 40px; margin-top: 36px; }
+  .svc div { break-inside: avoid; padding: 0 0 22px; }
+  .svc b { display: flex; gap: 10px; align-items: center; font-size: 1.0625rem; } .svc b .i { width: 20px; height: 20px; color: #6b7a14; }
+  .svc p { margin: 4px 0 0; color: var(--muted); font-size: .9375rem; }
+  @media (max-width: 900px) { .svc { columns: 2; } } @media (max-width: 560px) { .svc { columns: 1; } }
+
+  /* ---------- Quote ---------- */
+  .quote .in { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .quote .lead { color: var(--muted); font-size: 1.125rem; max-width: 40ch; margin: 18px 0 28px; }
+  .formc { border-radius: 8px; }
+  .chip { border-radius: 999px; }
+  @media (max-width: 880px) { .quote .in { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav><a href="#trips">Trips</a><a href="#groups">Groups</a><a href="#services">Services</a><a href="#quote">Contact</a></nav>
+  <a class="tel" href="#quote"><span data-icon="phone"></span>(02) 8887-0943</a>
+  <a class="btn btn-lime press" href="#quote">Get a quote</a>
+</div></header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="in">
+        <div>
+          <p class="eyebrow rise">MEP Sabio Travel · since 2014</p>
+          <h1 class="display rise d1">We plan it, <em>then we come along.</em></h1>
+          <p class="sub rise d2">Group tours, company outings and trips abroad, planned by one team in Las Piñas. On group days you'll find us there, in the red shirts.</p>
+          <div class="btns rise d3"><a class="btn btn-dark press" href="#quote">Get a quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#trips">Browse trips</a></div>
+        </div>
+        <figure class="rise d2">
+          <div class="ph"><img src="media/intramuros/guide-talk.jpg" alt="An MEP staff member in a red shirt while the guide talks to the group at the National Museum"></div>
+          <figcaption><b>National Museum of Natural History.</b> Our guide briefs the group; MEP staff in red, right.</figcaption>
+        </figure>
+      </div>
+
+      <div class="spread">
+        <figure><div class="ph"><img src="media/intramuros/luneta-group.jpg" alt="The tour group at the Rizal Monument" loading="lazy" style="object-position:50% 60%"></div><figcaption><b>Rizal Park.</b> First stop of a company walking tour, December 2026.</figcaption></figure>
+        <figure><div class="ph"><img src="media/intramuros/cathedral-door.jpg" alt="The main door of Manila Cathedral" loading="lazy"></div><figcaption><b>Manila Cathedral.</b> The main door.</figcaption></figure>
+        <figure><div class="ph"><img src="media/intramuros/intramuros-sign.jpg" alt="The Plaza Moriones heritage marker in Intramuros" loading="lazy"></div><figcaption><b>Plaza Moriones.</b> On foot between stops in Intramuros.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="trips" style="padding-top:0">
+    <div class="wrap" data-catalog>
+      <div class="ihead">
+        <div><p class="eyebrow">The trips</p><h2 class="display">This season</h2></div>
+        <div class="chips" role="group" aria-label="Filter trips">
+          <button class="chip press" data-region="All" aria-pressed="true">All</button>
+          <button class="chip press" data-region="Domestic" aria-pressed="false">Philippines</button>
+          <button class="chip press" data-region="International" aria-pressed="false">Abroad</button>
+        </div>
+      </div>
+      <div class="labels" aria-hidden="true"><span>Trip</span><span>Where</span><span>Length</span><span>From, per person</span><span></span></div>
+      <div class="index" id="index"></div>
+      <div class="empty" data-empty hidden><h3>Nothing listed yet</h3><p>We plan trips that aren't on this page. <a href="#quote">Tell us where.</a></p></div>
+    </div>
+  </section>
+
+  <section class="s groups" id="groups">
+    <div class="wrap in">
+      <div>
+        <p class="eyebrow">For groups and companies</p>
+        <h2 class="display">One quote, <em>the whole day.</em></h2>
+        <p class="lead">Tell us how many people and what you have in mind. We come back with a plan and a single price, then run it on the day.</p>
+        <dl>
+          <div><dt>Transport</dt><dd>Coaches and vans with drivers, from your office or school.</dd></div>
+          <div><dt>Guides</dt><dd>Local guides and entrance fees arranged ahead.</dd></div>
+          <div><dt>Meals</dt><dd>Restaurants booked for the group's size and budget.</dd></div>
+          <div><dt>On the day</dt><dd>MEP staff with the group from pick-up to drop-off.</dd></div>
+        </dl>
+        <a class="btn btn-lime press" href="#quote">Ask about a group trip <span data-icon="arrow"></span></a>
+      </div>
+      <figure><div class="ph"><img src="media/intramuros/museum-stairs-group.jpg" alt="The group seated on the museum's white staircase listening to the guide" loading="lazy" style="object-position:40% 60%"></div><figcaption>The group on the museum's main staircase.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="s" id="services">
+    <div class="wrap">
+      <hr class="rule">
+      <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:end;margin-top:28px"><h2 class="display" style="margin:0">Also from our office</h2><p class="eyebrow">Nine services</p></div>
+      <div class="svc" id="svc"></div>
+    </div>
+  </section>
+
+  <section class="s quote" id="quote" style="background:var(--soft)">
+    <div class="wrap in">
+      <div>
+        <p class="eyebrow">Free quote</p>
+        <h2 class="display">Where shall <em>we go?</em></h2>
+        <p class="lead">Send the basics. Someone on our team replies with a full plan and price during office hours.</p>
+        <div class="contact" id="contact"></div>
+      </div>
+      <div class="formc"><div data-form-slot></div></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"><span>Concept J · Field Notes · photos from MEP's Intramuros tour, December 2026</span></div></footer>
+<dialog data-sheet aria-label="Trip details"></dialog>
+
+<script src="data.js"></script>
+<script src="r4.js"></script>
+<script>
+  const { trips, services, peso, contactHTML } = R4;
+  document.getElementById("index").innerHTML = trips.map((t) => `
+    <a class="entry" href="#" data-trip="${t.id}">
+      <h3>${t.title}</h3><span>${t.dest}</span><span class="len">${t.len}</span><b class="num">${peso(t.price)}</b><span data-icon="arrow"></span>
+    </a>`).join("");
+  document.getElementById("svc").innerHTML = services.map((s) => `<div><b><span data-icon="${s.key}"></span>${s.title}</b><p>${s.summary}</p></div>`).join("");
+  document.getElementById("contact").innerHTML = contactHTML();
+</script>
+<script src="kit.js"></script>
+</body>
+</html>

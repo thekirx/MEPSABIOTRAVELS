@@ -20,7 +20,7 @@ export function Visas() {
   const [stage, setStage] = useState("All");
   const selected = params.get("case") ?? "";
   const setSelected = (id: string) =>
-    router.replace(id ? `/visas?case=${id}` : "/visas", { scroll: false });
+    router.replace(id ? `/team/visas?case=${id}` : "/team/visas", { scroll: false });
   const counts = visaCounts(s),
     rows = s.visas.filter((v) => stage === "All" || v.stage === stage),
     v = s.visas.find((v) => v.id === selected);

@@ -1,11 +1,6 @@
-import { Suspense } from "react";
-import { QuotationBuilder } from "@/features/quotations/quotation-builder";
+import { MoveToTeam } from "@/features/legacy/move-to-team";
+// Old address from before TravelOS moved under /team.
 export default function Page() {
-  return (
-    <Suspense>
-      <QuotationBuilder />
-    </Suspense>
-  );
+  return <MoveToTeam />;
 }
-
-export const metadata = { title: "Quotes · MEP Sabio Travel" };
+export const metadata = { title: "TravelOS has moved", robots: { index: false } };

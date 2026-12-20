@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TravelOS · Website — concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  /* TravelOS's own look: flat blocks, charcoal / lime / cream, big words, one main button per block. */
+  :root { --char:#292b2f; --lime:#c8e63c; --red:#c62828; --cream:#f2f1ea; --white:#fff; --ink:#1d1f22; --muted:#5f636a; --line:#e2e1d8; --line-strong:#9a9a92; --amber:#8a5a00; --amber-bg:#fdf1d6; --focus:#3d6b00; --r-input:8px; }
+  body { font-family: Barlow, system-ui, sans-serif; background: var(--cream); color: var(--ink); font-size: 1rem; line-height: 1.5; }
+  .cond { font-family: "Barlow Condensed", sans-serif; font-weight: 700; }
+  .top { background: var(--char); color: #fff; }
+  .top .in { display: flex; align-items: center; gap: 22px; height: 60px; padding: 0 20px; }
+  .top img { height: 36px; } .top nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .top nav a { color: oklch(1 0 0 / .75); text-decoration: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; white-space: nowrap; }
+  .top nav a[aria-current] { background: var(--lime); color: var(--char); }
+  .top .who { margin-left: auto; font-size: .875rem; opacity: .8; white-space: nowrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 2px solid transparent; border-radius: 8px; padding: 10px 16px; font: 700 .9375rem/1 Barlow, sans-serif; text-decoration: none; }
+  .btn-primary { background: var(--char); color: #fff; } .btn-primary .i { color: var(--lime); }
+  .btn-lime { background: var(--lime); color: var(--char); }
+  .btn-ghost { background: var(--white); border-color: var(--line-strong); color: var(--ink); }
+  @media (hover:hover) { .btn-primary:hover { background: #000; } .btn-lime:hover { background: #d6f05a; } .btn-ghost:hover { border-color: var(--ink); } }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+
+  main { padding: 24px 20px 64px; max-width: 1320px; margin-inline: auto; }
+  .titlebar { display: flex; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .titlebar h1 { font: 700 2.6rem/1 "Barlow Condensed", sans-serif; margin: 0; }
+  .titlebar p { margin: 4px 0 0; color: var(--muted); }
+  .titlebar .act { margin-left: auto; display: flex; gap: 8px; }
+
+  .inbox { background: var(--char); color: #fff; border-radius: 12px; padding: 16px 18px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; margin-bottom: 18px; }
+  .inbox .dot { width: 40px; height: 40px; border-radius: 10px; background: var(--lime); color: var(--char); display: grid; place-items: center; }
+  .inbox b { display: block; } .inbox span { color: oklch(1 0 0 / .75); font-size: .9375rem; }
+  @media (max-width: 640px) { .inbox { grid-template-columns: 1fr; } }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+  .tabs button { border: 0; background: none; font: 700 1rem Barlow, sans-serif; padding: 10px 14px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; white-space: nowrap; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--char); }
+  .tabs .n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 999px; background: var(--line); font-size: .75rem; margin-left: 6px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); gap: 18px; align-items: start; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+  .panel { background: var(--white); border-radius: 12px; border: 1px solid var(--line); }
+
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li + li { border-top: 1px solid var(--line); }
+  .item { width: 100%; display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: center; padding: 12px 14px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: background-color 120ms ease; }
+  @media (hover:hover) { .item:hover { background: #fafaf6; } }
+  .item[aria-current="true"] { background: #f6f9e6; box-shadow: inset 4px 0 0 var(--lime); }
+  .item .ph { width: 72px; height: 54px; border-radius: 6px; }
+  .item b { display: block; } .item small { color: var(--muted); }
+  .pill { font-size: .8125rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .pill.pub { background: #e9f4c6; color: #2f5200; } .pill.chg { background: var(--amber-bg); color: var(--amber); }
+  .pill.draft { background: #ecebe4; color: var(--muted); } .pill.exp { background: #fde2e2; color: #8f1d1d; }
+
+  .editor { position: sticky; top: 16px; }
+  .ed-head { padding: 16px 18px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+  .ed-head h2 { font: 700 1.8rem/1 "Barlow Condensed", sans-serif; margin: 0; }
+  .banner { display: grid; grid-template-columns: 20px 1fr; gap: 10px; padding: 10px 12px; border-radius: 8px; font-size: .9375rem; }
+  .banner.chg { background: var(--amber-bg); color: #5c3c00; } .banner.ok { background: #eef6d3; color: #2f5200; } .banner .i { width: 20px; height: 20px; }
+  .ed-body { padding: 16px 18px; display: grid; gap: 14px; }
+  .ed-body .row2 { gap: 12px; }
+  .imgs { display: flex; gap: 8px; } .imgs .ph { width: 76px; height: 56px; border-radius: 6px; }
+  .imgs .add { width: 76px; height: 56px; border-radius: 6px; border: 2px dashed var(--line-strong); display: grid; place-items: center; color: var(--muted); background: none; cursor: pointer; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+  .check input { width: 18px; height: 18px; accent-color: var(--char); }
+  .link { font-size: .875rem; color: var(--muted); }
+  .link b { color: var(--ink); }
+  .ed-foot { padding: 14px 18px; border-top: 1px solid var(--line); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #fbfbf8; border-radius: 0 0 12px 12px; }
+  .ed-foot .btn-lime { margin-left: auto; }
+  .muted { color: var(--muted); font-size: .875rem; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 0); background: var(--char); color: #fff; padding: 12px 16px; border-radius: 10px; display: flex; gap: 10px; align-items: center; font-weight: 600;
+    opacity: 1; transition: opacity 400ms ease, transform 400ms ease; }
+  .toast .i { color: var(--lime); }
+  @starting-style { .toast { opacity: 0; transform: translate(-50%, 12px); } }
+  .toast[data-out] { opacity: 0; transform: translate(-50%, 12px); transition-duration: 200ms; }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <img src="mep-logo-horizontal.png" alt="MEP Sabio Travel">
+  <nav aria-label="TravelOS"><a href="#">Home</a><a href="#">People asking</a><a href="#">Quotes</a><a href="#">Payments</a><a href="#">Visas</a><a href="#" aria-current="page">Website</a></nav>
+  <span class="who">Isabel Santos · Staff</span>
+</div></div>
+
+<main>
+  <div class="titlebar">
+    <div><h1 class="cond">Website</h1><p>Change what visitors see on meptravel.com. Nothing changes on the website until you press Publish.</p></div>
+    <div class="act"><a class="btn btn-ghost" href="a-postcard.html" target="_blank">Open the website <span data-icon="arrow"></span></a></div>
+  </div>
+
+  <div class="inbox">
+    <span class="dot" data-icon="mail"></span>
+    <div><b>1 new request from the website</b><span>Trisha Gonzales asked about <b style="display:inline;color:#fff">El Nido Island Days</b> for 6 travelers · WEB-2026-0001 · assigned to Isabel</span></div>
+    <a class="btn btn-lime" href="#">Open in People asking</a>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true">Trips <span class="n">8</span></button>
+    <button role="tab" aria-selected="false">Services <span class="n">9</span></button>
+    <button role="tab" aria-selected="false">Pages</button>
+    <button role="tab" aria-selected="false">Photos <span class="n">23</span></button>
+  </div>
+
+  <div class="layout">
+    <div class="panel"><ul class="list" id="list"></ul></div>
+    <div class="panel editor" id="editor"></div>
+  </div>
+</main>
+
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<script>
+  const peso = (n) => "₱" + n.toLocaleString("en-PH");
+  const pills = { Published: "pub", "Changes not published": "chg", Draft: "draft", Expired: "exp" };
+  const items = [
+    ...MEP.trips.map((t) => ({ ...t, status: "Published", live: t.title })),
+    { id: "sp7", title: "Batanes Heritage Trail", dest: "Batanes", len: "4D3N", price: 32000, img: "batanes-basco", summary: "Rolling hills, stone houses and the Basco Lighthouse. Flights are limited, so book early.", status: "Draft" },
+    { id: "sp8", title: "Ilocos Heritage Weekend", dest: "Ilocos Norte and Sur", len: "3D2N", price: 11000, img: "ilocos-crisologo", summary: "Vigan's Calle Crisologo, Bantay bell tower and Paoay Church.", status: "Expired", until: "Ended 3 days ago" },
+  ];
+  items[1].status = "Changes not published"; items[1].draftPrice = 19500;
+  const link = { sp1: "El Nido 4D3N (pkg5)", sp2: "Boracay 4D3N (pkg6)", sp3: "Japan 6D5N (pkg1)", sp5: "Hong Kong 4D3N (pkg3)" };
+  let sel = "sp2";
+  const list = document.getElementById("list"), ed = document.getElementById("editor");
+  function renderList() {
+    list.innerHTML = items.map((t) => `<li><button class="item" data-id="${t.id}" aria-current="${t.id === sel}">
+      <span class="ph"><img src="media/${t.img}.jpg" alt=""></span>
+      <span><b>${t.title}</b><small>${t.dest} · ${t.len} · from <span class="num">${peso(t.draftPrice ?? t.price)}</span>${t.until ? " · " + t.until : ""}</small></span>
+      <span class="pill ${pills[t.status]}">${t.status}</span></button></li>`).join("");
+  }
+  function renderEd() {
+    const t = items.find((x) => x.id === sel);
+    const banner = {
+      "Changes not published": ["chg", "clock", `The website still shows the published version (from ${peso(t.price)}). Publish to show your changes.`],
+      Published: ["ok", "check", "The website shows this version."],
+      Draft: ["chg", "clock", "Not on the website yet. Publish when it's ready."],
+      Expired: ["chg", "clock", "The offer ended, so the website hides it. Change “Valid until” to publish it again."],
+    }[t.status];
+    ed.innerHTML = `
+      <div class="ed-head"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2>${t.title}</h2><span class="pill ${pills[t.status]}">${t.status}</span></div>
+        <div class="banner ${banner[0]}" role="status"><span data-icon="${banner[1]}"></span><span>${banner[2]}</span></div></div>
+      <div class="ed-body">
+        <div class="field"><label for="f-t">Title</label><input id="f-t" value="${t.title}"></div>
+        <div class="row2"><div class="field"><label for="f-d">Destination</label><input id="f-d" value="${t.dest}"></div><div class="field"><label for="f-l">Length</label><input id="f-l" value="${t.len}"></div></div>
+        <div class="row2"><div class="field"><label for="f-p">Starting price per person</label><input id="f-p" class="num" value="${peso(t.draftPrice ?? t.price)}"></div>
+          <div class="field"><label for="f-u">Valid until <span class="muted">(optional)</span></label><input id="f-u" type="date"></div></div>
+        <div class="field"><label for="f-s">Short summary</label><textarea id="f-s">${t.summary}</textarea></div>
+        <div class="field"><label>Photos</label><div class="imgs"><span class="ph"><img src="media/${t.img}.jpg" alt=""></span>${(t.alt ?? []).map((a) => `<span class="ph"><img src="media/${a}.jpg" alt=""></span>`).join("")}<button class="add press" aria-label="Add a photo">+</button></div></div>
+        <label class="check"><input type="checkbox" ${t.featured ? "checked" : ""}> Show on the homepage</label>
+        <p class="link">Quotes start from: <b>${link[t.id] ?? "Custom trip (no package linked)"}</b>. Changing the website price never changes a quote.</p>
+      </div>
+      <div class="ed-foot">
+        <button class="btn btn-ghost" ${t.status === "Changes not published" ? "" : "disabled"} data-act="revert">Undo changes</button>
+        <button class="btn btn-ghost" data-act="save">Save draft</button>
+        <button class="btn btn-lime" data-act="publish" ${t.status === "Expired" ? "disabled" : ""}>Publish</button>
+      </div>`;
+    MEPKit.paintIcons(ed);
+  }
+  function toast(msg) {
+    document.querySelector(".toast")?.remove();
+    const el = document.createElement("div"); el.className = "toast"; el.innerHTML = MEPKit.icon("check") + msg; document.body.append(el);
+    setTimeout(() => { el.dataset.out = "1"; setTimeout(() => el.remove(), 220); }, 2600);
+  }
+  list.addEventListener("click", (e) => { const b = e.target.closest(".item"); if (!b) return; sel = b.dataset.id; renderList(); renderEd(); });
+  ed.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-act]")?.dataset.act; if (!a) return; const t = items.find((x) => x.id === sel);
+    if (a === "publish") { if (t.draftPrice) { t.price = t.draftPrice; delete t.draftPrice; } t.status = "Published"; toast(`${t.title} is live on the website`); }
+    if (a === "revert") { delete t.draftPrice; t.status = "Published"; toast("Changes undone. The website version is back."); }
+    if (a === "save") { if (t.status === "Published") t.status = "Changes not published"; toast("Draft saved. The website hasn't changed."); }
+    renderList(); renderEd();
+  });
+  renderList(); renderEd();
+</script>
+</body>
+</html>

@@ -54,7 +54,7 @@ export function BookingDetail() {
       if (t)
         notify(() => {
           const caseId = s.createVisaCase(b.id, t.id);
-          router.push(`/visas?case=${caseId}`);
+          router.push(`/team/visas?case=${caseId}`);
         }, "Visa case opened (demo)");
       return;
     }
@@ -62,7 +62,7 @@ export function BookingDetail() {
   };
   return (
     <>
-      <Link className="back" href="/dashboard">
+      <Link className="back" href="/team/dashboard">
         ← Home
       </Link>
       <section className="trip-front-top">
@@ -122,7 +122,7 @@ export function BookingDetail() {
         <span>
           {steps.filter((x) => x.done).length} of {steps.length} done
         </span>
-        <Link href={`/bookings/details?id=${b.id}`}>
+        <Link href={`/team/bookings/details?id=${b.id}`}>
           See full trip details →
         </Link>
       </div>
@@ -195,7 +195,7 @@ export function BookingDetail() {
             )}
             <Link
               className="btn ghost small"
-              href={`/bookings/details?id=${b.id}#payments`}
+              href={`/team/bookings/details?id=${b.id}#payments`}
             >
               See payments
             </Link>

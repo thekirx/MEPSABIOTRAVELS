@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I · Day Out · MEP Sabio Travel (concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="r4.css">
+<style>
+  /* I · Day Out. Big, loud grotesque type and MEP's own crowd photos, Contiki-style.
+     Energy comes from scale and real people, not decoration. Lime is the only accent. */
+  :root { --display: "Bricolage Grotesque", system-ui, sans-serif; --bg: #fbfaf6; --soft: #f0ede3; }
+  .display { font-weight: 800; letter-spacing: -0.04em; line-height: .86; font-variation-settings: "opsz" 96; }
+  h2.display { font-size: clamp(3rem, 7.5vw, 6.5rem); margin: 10px 0 0; }
+
+  /* ---------- Hero: type on charcoal, then the photo full-bleed ---------- */
+  .hero { background: var(--char); color: #fff; padding-top: clamp(28px, 5vw, 64px); }
+  .hero h1 { font-size: clamp(4.4rem, 12.4vw, 13rem); margin: 0; }
+  @media (min-width: 700px) { .hero h1 { white-space: nowrap; } }
+  .hero h1 span { color: var(--lime); }
+  .hero .row { display: flex; justify-content: space-between; align-items: end; gap: 24px 48px; flex-wrap: wrap; padding: 22px 0 clamp(28px, 4vw, 48px); }
+  .hero .row p { font-size: clamp(1.125rem, 1.6vw, 1.375rem); color: #dfe0e3; max-width: 40ch; margin: 0; }
+  .hero .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero .eyebrow { color: #a9acb2; margin-bottom: 18px; }
+  .hero figure { margin: 0; position: relative; }
+  .hero figure .ph { height: min(72vh, 720px); min-height: 400px; }
+  .hero figure img { object-position: 50% 68%; }
+  @media (max-width: 700px) { .hero figure .ph { height: 62vh; min-height: 360px; } .hero figure img { object-position: 50% 96%; } }
+  .hero figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 24px 18px; color: #fff; background: linear-gradient(transparent, oklch(0 0 0 / .55)); }
+  .hero figcaption .wrap { display: flex; gap: 8px; align-items: center; } .hero figcaption .i { width: 16px; height: 16px; color: var(--lime); }
+
+  section.s { padding-block: clamp(72px, 9vw, 128px); }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 20px 40px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 48px); }
+  .head p.lead { max-width: 46ch; color: var(--muted); font-size: 1.125rem; margin: 0; }
+
+  /* ---------- A real day, five stops ---------- */
+  .stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .stops li { display: grid; gap: 10px; align-content: start; }
+  .stops .ph { aspect-ratio: 3 / 4; border-radius: 18px; background: var(--soft); }
+  .stops li:nth-child(even) { margin-top: 44px; }
+  .stops small { font-weight: 700; font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stops b { display: block; font: 700 1.375rem/1.1 var(--display); letter-spacing: -0.02em; }
+  @media (max-width: 960px) { .stops { grid-template-columns: repeat(3, 1fr); } .stops li:nth-child(even) { margin-top: 0; } }
+  @media (max-width: 600px) { .stops { grid-template-columns: 1fr 1fr; } .stops li:first-child { grid-column: span 2; } .stops li:first-child .ph { aspect-ratio: 4 / 3; } }
+
+  /* ---------- Trips: a clean list, small cropped photos ---------- */
+  .trips { background: var(--soft); }
+  .list { border-top: 1.5px solid var(--ink); }
+  .row-trip { display: grid; grid-template-columns: 150px 1fr auto auto; gap: 24px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line-strong); color: inherit; text-decoration: none; }
+  .row-trip .ph { aspect-ratio: 4 / 3; border-radius: 12px; background: #ddd8cb; }
+  .row-trip h3 { font: 700 clamp(1.6rem, 3vw, 2.4rem)/1 var(--display); letter-spacing: -0.03em; margin: 0 0 6px; }
+  .row-trip .m { color: var(--muted); }
+  .row-trip .p { text-align: right; } .row-trip .p small { display: block; color: var(--muted); font-size: .8125rem; } .row-trip .p b { font-size: 1.25rem; }
+  .row-trip .go { width: 48px; height: 48px; border-radius: 50%; background: var(--char); color: var(--lime); display: grid; place-items: center; transition: transform 200ms var(--ease-out), background-color 160ms ease; }
+  @media (hover: hover) { .row-trip:hover .go { transform: translateX(4px); } .row-trip:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; } }
+  .row-trip:active { transform: scale(.99); }
+  .empty { padding: 40px; border-radius: 18px; background: #fff; text-align: center; margin-top: 20px; } .empty h3 { font: 700 2rem var(--display); margin: 0 0 6px; }
+  @media (max-width: 720px) {
+    .row-trip { grid-template-columns: 96px 1fr; gap: 6px 16px; }
+    .row-trip .ph { grid-row: span 2; } .row-trip .p { text-align: left; } .row-trip .go { display: none; }
+  }
+
+  /* ---------- Team: the red shirts ---------- */
+  .team { background: var(--char); color: #fff; }
+  .team .in { display: grid; grid-template-columns: 1.1fr .9fr; min-height: 600px; }
+  .team .ph { min-height: 360px; } .team .ph img { object-position: 50% 30%; }
+  .team .ph::after { outline-color: transparent; }
+  .team .txt { padding: clamp(36px, 6vw, 84px); display: grid; align-content: center; gap: 20px; }
+  .team .eyebrow { color: #a9acb2; }
+  .team p { color: #cfd1d6; font-size: 1.125rem; margin: 0; max-width: 42ch; }
+  .team ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .team li { display: flex; gap: 12px; align-items: center; } .team li .i { color: var(--lime); }
+  .team .btn { justify-self: start; }
+  @media (max-width: 880px) { .team .in { grid-template-columns: 1fr; } }
+
+  /* ---------- Services ---------- */
+  .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
+  .svc a { display: grid; grid-template-columns: 28px 1fr; gap: 2px 14px; padding: 20px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .svc .i { grid-row: span 2; width: 24px; height: 24px; margin-top: 2px; }
+  .svc b { font-size: 1.125rem; } .svc span.d { color: var(--muted); }
+  @media (hover: hover) { .svc a:hover b { text-decoration: underline; text-underline-offset: 4px; } }
+  @media (max-width: 900px) { .svc { grid-template-columns: 1fr 1fr; } } @media (max-width: 560px) { .svc { grid-template-columns: 1fr; } }
+
+  /* ---------- Quote ---------- */
+  .quote { background: var(--lime); }
+  .quote .in { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .quote h2 { color: var(--char); }
+  .quote .lead { color: #2f3a06; font-size: 1.125rem; max-width: 38ch; margin: 18px 0 28px; }
+  .quote .contact .ic { background: oklch(1 0 0 / .55); } .quote .contact small { color: #3d4a0a; }
+  .quote .formc { box-shadow: 0 24px 60px oklch(0.3 0.08 120 / .25); }
+  .quote .qform [type=submit] { background: var(--char); color: #fff; }
+  @media (max-width: 880px) { .quote .in { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav><a href="#trips">Trips</a><a href="#day">Group outings</a><a href="#services">Services</a><a href="#quote">Contact</a></nav>
+  <a class="tel" href="#quote"><span data-icon="phone"></span>(02) 8887-0943</a>
+  <a class="btn btn-lime press" href="#quote">Get a quote</a>
+</div></header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow rise">MEP Sabio Travel · Las Piñas · since 2014</p>
+      <h1 class="display rise d1">Bring <span>everyone.</span></h1>
+      <div class="row rise d2">
+        <p>Company outings, school trips, family reunions and tours abroad. We plan the coach, the stops, the guide and the meals, and our team comes along on the day.</p>
+        <div class="btns"><a class="btn btn-lime press" href="#quote">Get a group quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#trips">See trips</a></div>
+      </div>
+    </div>
+    <figure>
+      <div class="ph"><img src="media/intramuros/museum-columns-group.jpg" alt="A large tour group cheering on the steps of the National Museum of Natural History in Manila"></div>
+      <figcaption><div class="wrap"><span data-icon="pin"></span>National Museum of Natural History, Manila · a company outing with MEP, December 2026</div></figcaption>
+    </figure>
+  </section>
+
+  <section class="s" id="day">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="eyebrow">A recent group trip</p><h2 class="display">Intramuros in a day.</h2></div>
+        <p class="lead">One coach, one guide, five stops. This is the walking tour we ran for a company group in December. We can run it for yours, or plan something else entirely.</p>
+      </div>
+      <ol class="stops">
+        <li><div class="ph"><img src="media/intramuros/bus-guest.jpg" alt="A guest on the tour coach holding her ticket" loading="lazy" style="object-position:50% 40%"></div><small>Stop 1</small><b>Pick-up by coach</b></li>
+        <li><div class="ph"><img src="media/intramuros/luneta-group-wide.jpg" alt="The group in front of the Rizal Monument" loading="lazy" style="object-position:50% 70%"></div><small>Stop 2</small><b>Rizal Park</b></li>
+        <li><div class="ph"><img src="media/intramuros/museum-lolong.jpg" alt="The group beside the Lolong crocodile exhibit" loading="lazy"></div><small>Stop 3</small><b>National Museum</b></li>
+        <li><div class="ph"><img src="media/intramuros/cathedral-door.jpg" alt="The carved main door of Manila Cathedral" loading="lazy"></div><small>Stop 4</small><b>Manila Cathedral</b></li>
+        <li><div class="ph"><img src="media/intramuros/umbrella-walk.jpg" alt="Guests with umbrellas walking to Fort Santiago" loading="lazy" style="object-position:50% 60%"></div><small>Stop 5</small><b>Fort Santiago</b></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="s trips" id="trips">
+    <div class="wrap" data-catalog>
+      <div class="head">
+        <div><p class="eyebrow">Book a trip</p><h2 class="display">Where to next?</h2></div>
+        <div class="chips" role="group" aria-label="Filter trips">
+          <button class="chip press" data-region="All" aria-pressed="true">All</button>
+          <button class="chip press" data-region="Domestic" aria-pressed="false">Philippines</button>
+          <button class="chip press" data-region="International" aria-pressed="false">Abroad</button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="empty" data-empty hidden><h3>Nothing here yet</h3><p>We plan trips that aren't listed. Tell us where and we'll send options.</p><a class="btn btn-dark press" href="#quote">Ask about it <span data-icon="arrow"></span></a></div>
+    </div>
+  </section>
+
+  <section class="team">
+    <div class="in">
+      <div class="ph"><img src="media/intramuros/mep-team.jpg" alt="Three MEP staff members in red company shirts" loading="lazy"></div>
+      <div class="txt">
+        <p class="eyebrow">Who you'll deal with</p>
+        <h2 class="display" style="font-size:clamp(2.8rem,5.5vw,5rem);margin:0">The red shirts are us.</h2>
+        <p>A small team in Las Piñas plans every trip. On group tours, MEP staff travel with you: they check everyone in, keep the day on time and sort out problems on the spot.</p>
+        <ul>
+          <li><span data-icon="users"></span>Coach, guide, meals and entry fees in one quote</li>
+          <li><span data-icon="shield"></span>Travel insurance on every package</li>
+          <li><span data-icon="check"></span>Nothing is booked until you approve the quote</li>
+        </ul>
+        <a class="btn btn-lime press" href="#quote">Plan a group trip <span data-icon="arrow"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="services">
+    <div class="wrap">
+      <div class="head"><div><p class="eyebrow">Everything else</p><h2 class="display">One office for the whole trip.</h2></div></div>
+      <div class="svc" id="svc"></div>
+    </div>
+  </section>
+
+  <section class="s quote" id="quote">
+    <div class="wrap in">
+      <div>
+        <p class="eyebrow" style="color:#3d4a0a">Free quote</p>
+        <h2 class="display">Tell us the trip.</h2>
+        <p class="lead">Where, when and how many. We'll reply with a full plan and price during office hours.</p>
+        <div class="contact" id="contact"></div>
+      </div>
+      <div class="formc"><div data-form-slot></div></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"><span>Concept I · Day Out · photos from MEP's Intramuros tour, December 2026</span></div></footer>
+<dialog data-sheet aria-label="Trip details"></dialog>
+
+<script src="data.js"></script>
+<script src="r4.js"></script>
+<script>
+  const { trips, services, peso, tripImg, contactHTML } = R4;
+  document.getElementById("list").innerHTML = trips.map((t) => `
+    <a class="row-trip" href="#" data-trip="${t.id}">
+      <div class="ph">${tripImg(t)}</div>
+      <div><h3>${t.title}</h3><span class="m">${t.dest} · ${t.len}</span></div>
+      <div class="p"><small>From, per person</small><b class="num">${peso(t.price)}</b></div>
+      <span class="go" data-icon="arrow"></span>
+    </a>`).join("");
+  document.getElementById("svc").innerHTML = services.map((s) => `<a href="#quote"><span data-icon="${s.key}"></span><b>${s.title}</b><span class="d">${s.summary}</span></a>`).join("");
+  document.getElementById("contact").innerHTML = contactHTML();
+</script>
+<script src="kit.js"></script>
+</body>
+</html>

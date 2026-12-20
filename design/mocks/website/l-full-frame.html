@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L · Full Frame · MEP Sabio Travel (hero study)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="r4.css">
+<link rel="stylesheet" href="hero.css">
+<style>
+  /* L · Full Frame. The whole first screen is MEP's own trip, edge to edge, slowly drifting
+     through four stops of the Intramuros tour. Type is huge and sits on a measured scrim. */
+  :root { --display: "Bricolage Grotesque", system-ui, sans-serif; }
+  .hero { position: relative; height: max(620px, calc(100svh - 72px)); color: #fff; overflow: hidden; background: var(--char); }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to top, oklch(0.16 0.005 260 / .88) 0%, oklch(0.16 0.005 260 / .55) 38%, oklch(0.16 0.005 260 / 0) 70%),
+                linear-gradient(to right, oklch(0.16 0.005 260 / .62), oklch(0.16 0.005 260 / .25) 45%, oklch(0.16 0.005 260 / 0) 70%); }
+  .hero .in { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(28px, 5vw, 64px); }
+  .hero h1 { font: 800 clamp(3.6rem, 10.5vw, 10.5rem)/.84 var(--display); letter-spacing: -0.045em; margin: 0; font-variation-settings: "opsz" 96; max-width: 9ch; text-wrap: balance; }
+  .hero h1 em { font-style: normal; color: var(--lime); }
+  .hero .row { display: flex; justify-content: space-between; align-items: end; gap: 24px 40px; flex-wrap: wrap; margin-top: clamp(20px, 2.6vw, 32px); }
+  .hero p { margin: 0; max-width: 44ch; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); color: #eceef1; line-height: 1.5; }
+  .hero .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero .btn-line { color: #fff; }
+  .hero .meta { display: flex; align-items: center; gap: 14px; margin-top: 26px; padding-top: 18px; border-top: 1px solid oklch(1 0 0 / .18); }
+  .hero .meta .mbtn { position: static; flex: none; }
+  .hero .eyebrow { color: #d9dbe0; margin-bottom: 16px; }
+  @media (max-width: 640px) {
+    .hero { height: max(640px, calc(100svh - 64px)); }
+    .hero::after { background: linear-gradient(to top, oklch(0.16 0.005 260 / .92) 0%, oklch(0.16 0.005 260 / .6) 50%, oklch(0.16 0.005 260 / .1) 80%); }
+    .hero .btns .btn { flex: 1 1 auto; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav><a href="#">Trips</a><a href="#">Group outings</a><a href="#">Services</a><a href="#">Contact</a></nav>
+  <a class="tel" href="#"><span data-icon="phone"></span>(02) 8887-0943</a>
+  <a class="btn btn-lime press" href="#">Get a quote</a>
+</div></header>
+
+<main>
+  <section class="hero" data-media>
+    <div data-slides>
+      <div data-cap="Rizal Park, Manila · a company outing with MEP, December 2026"><img class="fill" src="media/intramuros/luneta-group.jpg" alt="" style="object-position:50% 62%"></div>
+      <div data-cap="National Museum of Natural History · same tour, stop three"><img class="fill" src="media/intramuros/museum-stairs-group.jpg" alt="" style="object-position:50% 70%"></div>
+      <div data-cap="Fort Santiago, Intramuros · last stop of the day"><img class="fill" src="media/intramuros/fort-santiago-wide.jpg" alt="" style="object-position:50% 58%"></div>
+      <div data-cap="Manila Cathedral · group photo before lunch"><img class="fill" src="media/intramuros/cathedral-group.jpg" alt="" style="object-position:50% 62%"></div>
+    </div>
+    <div class="in"><div class="wrap">
+      <p class="eyebrow rise">Group trips · since 2014</p>
+      <h1 class="rise d1">Bring the <em>whole team.</em></h1>
+      <div class="row rise d2">
+        <p>Company outings, school trips and tours abroad. One quote covers the coach, the guide, the meals and the entry fees, and our team comes along on the day.</p>
+        <div class="btns"><a class="btn btn-lime press" href="#">Get a group quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#">See trips</a></div>
+      </div>
+      <div class="meta"><button class="mbtn" data-pause type="button"></button><span class="cap"><span data-icon="pin"></span><span data-caption></span></span></div>
+    </div></div>
+  </section>
+  <section class="peek" data-peek></section>
+</main>
+<div class="study"><div class="wrap"><span>Hero study L · Full Frame</span><a href="heroes.html">All hero studies</a></div></div>
+<script src="data.js"></script>
+<script src="hero.js"></script>
+<script src="kit.js"></script>
+</body>
+</html>

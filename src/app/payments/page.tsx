@@ -1,11 +1,6 @@
-import { Suspense } from "react";
-import { PaymentsLedger } from "@/features/payments/payments-ledger";
+import { MoveToTeam } from "@/features/legacy/move-to-team";
+// Old address from before TravelOS moved under /team.
 export default function Page() {
-  return (
-    <Suspense>
-      <PaymentsLedger />
-    </Suspense>
-  );
+  return <MoveToTeam />;
 }
-
-export const metadata = { title: "Payments · MEP Sabio Travel" };
+export const metadata = { title: "TravelOS has moved", robots: { index: false } };

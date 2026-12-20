@@ -1,6 +1,6 @@
-import { Money } from "@/features/money/money";
+import { MoveToTeam } from "@/features/legacy/move-to-team";
+// Old address from before TravelOS moved under /team.
 export default function Page() {
-  return <Money />;
+  return <MoveToTeam />;
 }
-
-export const metadata = { title: "Money · MEP Sabio Travel" };
+export const metadata = { title: "TravelOS has moved", robots: { index: false } };

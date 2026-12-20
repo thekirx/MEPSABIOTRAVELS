@@ -111,7 +111,7 @@ export function attention(s: DemoData) {
           id: svc.id,
           title: `${svc.category} deadline`,
           detail: `${b.ref} · ${name}`,
-          href: `/bookings/view?id=${b.id}`,
+          href: `/team/bookings/view?id=${b.id}`,
           kind: "warning",
           tag: dueLabel(svc.deadline),
         });
@@ -121,7 +121,7 @@ export function attention(s: DemoData) {
         id: b.id,
         title: "Overdue balance",
         detail: `${name} · ${b.ref}`,
-        href: `/bookings/view?id=${b.id}`,
+        href: `/team/bookings/view?id=${b.id}`,
         kind: "danger",
         tag: "Payment overdue",
       });
@@ -134,7 +134,7 @@ export function attention(s: DemoData) {
       id: v.id,
       title: "Visa documents required",
       detail: `${v.country} · ${s.bookings.find((b) => b.id === v.bookingId)?.travelers.find((t) => t.id === v.travelerId)?.fullName}`,
-      href: `/visas?case=${v.id}`,
+      href: `/team/visas?case=${v.id}`,
       kind: "info",
       tag: `${v.checklist.filter((c) => !c.done).length} missing`,
     });
@@ -148,7 +148,7 @@ export function attention(s: DemoData) {
       id: q.id,
       title: "Quotation expiring soon",
       detail: `${q.ref} · ${s.customers.find((c) => c.id === q.customerId)?.name}`,
-      href: `/quotations/view?id=${q.id}`,
+      href: `/team/quotations/view?id=${q.id}`,
       kind: "warning",
       tag: dueLabel(q.validUntil),
     });

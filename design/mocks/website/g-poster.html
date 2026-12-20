@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G · Travel Poster — MEP Sabio Travel concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Idea: each destination is a printed travel poster. The place name is huge and the photo
+     shows through the letters, so the type does the work and weak photos barely matter. */
+  :root { --cream:#efe9dc; --ink:#151515; --red:#e5322d; --lime:#c8e63c; --char:#151515; --muted:#5a5650; --line:#cfc6b4; --line-strong:#857d6e; --focus:#151515; --error:#b3261e; --r-input:0; --bar-solid:#efe9dc; }
+  body { font-family: Barlow, system-ui, sans-serif; background: var(--cream); color: var(--ink); font-size: 1.0625rem; line-height: 1.5; }
+  .wrap { width: min(1320px, calc(100% - 40px)); margin-inline: auto; }
+  .a { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; line-height: .84; letter-spacing: -0.005em; }
+  .cap { font-weight: 700; font-size: .8125rem; letter-spacing: .14em; text-transform: uppercase; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 0; padding: 16px 24px; font: 700 .9375rem/1 Barlow, sans-serif; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+  .btn-primary { background: var(--ink); color: var(--cream); } .btn-primary .i { color: var(--lime); } @media (hover:hover) { .btn-primary:hover { background: var(--red); } .btn-primary:hover .i { color: #fff; } }
+  .btn-ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+
+  header[data-bar] { position: sticky; top: 0; z-index: 20; background: oklch(0.93 0.015 85 / .85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  header[data-bar][data-scrolled] { box-shadow: 0 2px 0 var(--ink); }
+  header .wrap { display: flex; align-items: center; gap: 24px; height: 66px; }
+  .logo { height: 40px; } .logo img { height: 100%; width: auto; }
+  header nav { display: flex; gap: 26px; margin-left: auto; } header nav a { color: var(--ink); text-decoration: none; } header nav a.cap { font-size: .8125rem; }
+  header .btn { padding: 12px 16px; }
+  @media (max-width: 820px) { header nav { display: none; } header .btn { margin-left: auto; } }
+  @media (max-width: 480px) { .logo { height: 34px; } header .btn { padding: 11px 12px; letter-spacing: .06em; } }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: clamp(24px, 4vw, 48px) 0 0; }
+  .hero .top { display: flex; justify-content: space-between; gap: 20px; border-bottom: 2px solid var(--ink); padding-bottom: 12px; flex-wrap: wrap; }
+  .hero h1 { font-size: clamp(6rem, 25vw, 23rem); margin: 0; padding-top: .08em; letter-spacing: -0.02em; }
+  .hero h1 .img { color: transparent; background: url(media/coron-dock.jpg) center 40% / cover; -webkit-background-clip: text; background-clip: text; }
+  .hero h1 .dot { color: var(--red); }
+  .hero .bot { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; border-top: 2px solid var(--ink); padding: 18px 0 clamp(40px, 6vw, 72px); }
+  .hero .bot p { font-size: clamp(1.125rem, 1.8vw, 1.4rem); max-width: 46ch; margin: 0; font-weight: 500; }
+  .hero .bot .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .hero .bot { grid-template-columns: 1fr; } .hero .top span:not(:first-child) { display: none; } }
+
+  /* ---------- Posters ---------- */
+  .posters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border-top: 2px solid var(--ink); }
+  .poster { --bg: var(--cream); --fg: var(--ink); background: var(--bg); color: var(--fg); padding: clamp(20px, 3vw, 36px); display: grid; grid-template-rows: auto 1fr auto; gap: 14px; min-height: clamp(420px, 48vw, 640px); text-decoration: none; border-bottom: 2px solid var(--ink); position: relative; overflow: hidden; }
+  .poster:nth-child(odd) { border-right: 2px solid var(--ink); }
+  .poster .tp { display: flex; justify-content: space-between; gap: 12px; }
+  .poster .word { align-self: center; font-size: clamp(4.4rem, 11.5vw, 10.5rem); margin: 0; color: transparent; background: var(--img) var(--pos, center) / var(--size, cover); -webkit-background-clip: text; background-clip: text; word-break: break-word; transition: transform 500ms var(--ease-out); }
+  .poster .word.long { font-size: clamp(3.4rem, 8.4vw, 7.6rem); }
+  .poster .bt { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: end; }
+  .poster h3 { font-size: 1.35rem; margin: 0; font-weight: 700; } .poster .sub { opacity: .75; font-size: .9375rem; }
+  .poster .price { text-align: right; } .poster .price small { display: block; } .poster .price b { font: 400 2.4rem/1 Anton, sans-serif; }
+  .poster .round { position: absolute; right: clamp(20px, 3vw, 36px); top: 50%; width: 88px; height: 88px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; text-align: center; font: 700 .75rem/1.1 Barlow, sans-serif; letter-spacing: .08em; text-transform: uppercase; transform: translateY(-50%) rotate(-12deg) scale(.9); opacity: 0; transition: opacity 200ms ease, transform 300ms var(--ease-out); }
+  @media (hover:hover) and (pointer:fine) { .poster:hover .word { transform: scale(1.03); } .poster:hover .round { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(1); } }
+  .poster:active { transform: scale(.995); } .poster { transition: transform 160ms var(--ease-out); }
+  .poster.dark { --bg: var(--ink); --fg: var(--cream); } .poster.red { --bg: var(--red); --fg: #fff; } .poster.lime { --bg: var(--lime); }
+  @media (max-width: 760px) { .posters { grid-template-columns: 1fr; } .poster:nth-child(odd) { border-right: 0; } .poster { min-height: 0; } .poster .round { display: none; } .poster .bt { grid-template-columns: 1fr; } .poster .price { text-align: left; } }
+
+  /* ---------- Services index ---------- */
+  section.s { padding-block: clamp(64px, 9vw, 120px); }
+  .sh { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; margin-bottom: 28px; }
+  .sh h2 { font-size: clamp(3.4rem, 9vw, 8rem); margin: 0; } .sh p { margin: 0; font-size: 1.1875rem; max-width: 40ch; justify-self: end; }
+  @media (max-width: 760px) { .sh { grid-template-columns: 1fr; } .sh p { justify-self: start; } }
+  .idx { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+  .idx a { border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 22px; display: grid; gap: 10px; align-content: start; color: inherit; text-decoration: none; min-height: 210px; transition: background-color 160ms ease, color 160ms ease; }
+  .idx .no { font: 400 2.6rem/1 Anton, sans-serif; color: var(--red); transition: color 160ms ease; }
+  .idx b { font: 400 1.8rem/1 Anton, sans-serif; text-transform: uppercase; } .idx span.s { color: var(--muted); transition: color 160ms ease; }
+  @media (hover:hover) { .idx a:hover { background: var(--ink); color: var(--cream); } .idx a:hover .no { color: var(--lime); } .idx a:hover span.s { color: #bdb6a8; } }
+  @media (max-width: 900px) { .idx { grid-template-columns: 1fr 1fr; } } @media (max-width: 560px) { .idx { grid-template-columns: 1fr; } .idx a { min-height: 0; } }
+
+  /* ---------- Groups: one red poster ---------- */
+  .grp { background: var(--red); color: #fff; }
+  .grp .wrap { padding-block: clamp(56px, 8vw, 110px); display: grid; gap: 22px; }
+  .grp h2 { font-size: clamp(4rem, 13vw, 12rem); margin: 0; }
+  .grp h2 .img { color: transparent; background: url(media/team-building.jpg) center / cover; -webkit-background-clip: text; background-clip: text; }
+  .grp .row { display: flex; justify-content: space-between; gap: 24px; align-items: end; flex-wrap: wrap; border-top: 2px solid #fff; padding-top: 18px; }
+  .grp p { font-size: 1.25rem; max-width: 46ch; margin: 0; }
+  .grp .btn { background: #fff; color: var(--red); } .grp .btn .i { color: var(--red); }
+
+  /* ---------- Contact ---------- */
+  .contact { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(24px, 4vw, 64px); align-items: start; }
+  .contact h2 { font-size: clamp(3.4rem, 9vw, 8rem); margin: 0 0 22px; }
+  .lines { border-top: 2px solid var(--ink); } .lines div { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 12px 0; border-bottom: 2px solid var(--ink); }
+  .formp { background: #fff; padding: clamp(20px, 3vw, 32px); box-shadow: 10px 10px 0 var(--ink); border: 2px solid var(--ink); }
+  .qform { display: grid; gap: 14px; } .qform .btn-primary { justify-self: start; }
+  .field label { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+  .field input, .field select, .field textarea { border: 0; border-bottom: 2px solid var(--ink); background: transparent; padding-inline: 0; }
+  .field input:focus, .field select:focus, .field textarea:focus { box-shadow: 0 2px 0 var(--red); border-color: var(--red); }
+  .success { display: grid; gap: 8px; justify-items: start; }
+  .success-mark { width: 58px; height: 58px; background: var(--red); color: #fff; display: grid; place-items: center; } .success-mark .i { width: 30px; height: 30px; stroke-width: 2.5; }
+  .success h3 { font: 400 2.6rem/1 Anton, sans-serif; text-transform: uppercase; margin: 8px 0 0; } .success p { color: var(--muted); margin: 0 0 6px; }
+  @media (max-width: 860px) { .contact { grid-template-columns: 1fr; } }
+
+  footer { background: var(--ink); color: #b9b2a4; padding: 26px 0; font-size: .875rem; } footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  /* ---------- Sheet ---------- */
+  dialog[data-sheet] { background: var(--cream); color: var(--ink); border-radius: 0; border: 2px solid var(--ink); }
+  .sheet-x { position: absolute; z-index: 4; right: 0; top: 0; width: 52px; height: 52px; display: grid; place-items: center; border: 0; background: var(--ink); color: var(--cream); }
+  .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; } .sheet-media { min-height: 100%; border-right: 2px solid var(--ink); } .sheet-media img { position: absolute; inset: 0; }
+  .sheet-body { padding: 30px; } .sheet-kicker { margin: 0; font-weight: 700; font-size: .8125rem; letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+  .sheet-title { font: 400 3.6rem/.88 Anton, sans-serif; text-transform: uppercase; margin: 10px 0 14px; }
+  .sheet-price b { font: 400 2rem Anton, sans-serif; }
+  .sheet-body h3 { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; margin: 22px 0 8px; border-top: 2px solid var(--ink); padding-top: 10px; }
+  .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; } .ticks li { padding-left: 22px; position: relative; }
+  .ticks li::before { content: ""; position: absolute; left: 0; top: .55em; width: 10px; height: 10px; background: var(--red); }
+  .days { margin: 0; padding-left: 22px; display: grid; gap: 4px; } .days li::marker { font-weight: 800; }
+  .sheet-form { padding: 26px 30px 30px; background: #fff; border-top: 2px solid var(--ink); } .sheet-form > h3 { font: 400 2.4rem Anton, sans-serif; text-transform: uppercase; margin: 0 0 12px; }
+  @media (max-width: 720px) { .sheet-grid { grid-template-columns: 1fr; } .sheet-media { aspect-ratio: 16/10; border-right: 0; } .sheet-body, .sheet-form { padding: 20px; } .sheet-x { top: 28px; } .sheet-title { font-size: 2.8rem; } dialog[data-sheet] { border-radius: 16px 16px 0 0; } }
+</style>
+</head>
+<body>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#top" aria-label="M.E.P. Sabio Travel home"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav aria-label="Main"><a class="cap" href="#posters">Trips</a><a class="cap" href="#services">Services</a><a class="cap" href="#groups">Groups</a><a class="cap" href="#contact">Contact</a></nav>
+  <a class="btn btn-primary" href="#contact">Get a quote</a>
+</div></header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="top rise"><span class="cap">MEP Sabio Travel</span><span class="cap">Las Piñas City · Est. 2014</span><span class="cap">Philippines &amp; abroad</span></div>
+      <h1 class="a rise d1"><span class="img">Go</span> <span class="img">far</span><span class="dot">.</span></h1>
+      <div class="bot rise d2">
+        <p>Your reliable travel partner. Custom trips, group tours and company events, planned by our team and approved by you before anything is booked.</p>
+        <div class="btns"><a class="btn btn-primary" href="#contact">Plan my trip <span data-icon="arrow"></span></a><a class="btn btn-ghost" href="#posters">See trips</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="posters" id="posters"></section>
+
+  <section class="s" id="services">
+    <div class="wrap">
+      <div class="sh"><h2 class="a">The whole trip.</h2><p>Nine services from one team. Combine what you need and get one quote.</p></div>
+      <div class="idx" id="idx"></div>
+    </div>
+  </section>
+
+  <section class="grp" id="groups">
+    <div class="wrap">
+      <span class="cap">Barkadas · families · companies</span>
+      <h2 class="a">Bring <span class="img">everyone.</span></h2>
+      <div class="row"><p>Outings, team building and incentive trips. We run the program, buses and rooms so your group can just enjoy it.</p><a class="btn" href="#contact">Plan a group trip <span data-icon="arrow"></span></a></div>
+    </div>
+  </section>
+
+  <section class="s" id="contact">
+    <div class="wrap contact">
+      <div><h2 class="a">Where to?</h2>
+        <div class="lines cap" style="letter-spacing:.06em" id="lines"></div></div>
+      <div class="formp" data-form-slot></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>© M.E.P. Sabio Travel Services · Las Piñas City</span><span>Demo concept · prices are illustrative</span></div></footer>
+<dialog data-sheet aria-label="Trip details"></dialog>
+
+<script src="data.js"></script>
+<script>
+  const { trips, services, contact } = MEP;
+  const peso = (n) => "₱" + n.toLocaleString("en-PH");
+  const word = { sp1: "El Nido", sp2: "Boracay", sp3: "Tokyo", sp4: "Bohol", sp5: "Hong Kong", sp6: "Siargao" };
+  const tone = ["", "dark", "red", "", "dark", "lime"];
+  // Today's destination photos have captions baked into their centre: zoom into the edges instead.
+  const crop = { sp1: "center 92% / 230%", sp2: "center 18% / 230%", sp4: "center 95% / 240%", sp6: "center 94% / 230%" };
+  document.getElementById("posters").innerHTML = trips.map((t, i) => `
+    <a class="poster ${tone[i]}" href="#" data-trip="${t.id}" style="--img:url(media/${t.img}.jpg);${crop[t.id] ? `--pos:${crop[t.id].split(" / ")[0]};--size:${crop[t.id].split(" / ")[1]}` : ""}">
+      <div class="tp"><span class="cap">No. ${String(i + 1).padStart(2, "0")}</span><span class="cap">${t.region === "International" ? "Abroad" : "Philippines"} · ${t.len}</span></div>
+      <h3 class="a word ${word[t.id].length > 7 ? "long" : ""}" aria-label="${word[t.id]}">${word[t.id]}</h3>
+      <div class="bt"><div><h3>${t.title}</h3><span class="sub">${t.highlights.join(" · ")}</span></div><div class="price"><small class="cap">From</small><b class="num">${peso(t.price)}</b></div></div>
+      <span class="round">See<br>trip</span>
+    </a>`).join("");
+  document.getElementById("idx").innerHTML = services.map((s, i) => `<a href="#contact" class="press"><span class="no">${String(i + 1).padStart(2, "0")}</span><b>${s.title}</b><span class="s">${s.summary}</span></a>`).join("");
+  document.getElementById("lines").innerHTML = [["Call", contact.phone], ["Text", contact.mobile], ["Email", contact.email], ["Visit", "Pulang Lupa Dos, Las Piñas City"]]
+    .map(([a, b]) => `<div><span>${a}</span><span style="text-transform:none;letter-spacing:0;font-weight:500;font-size:1rem">${b}</span></div>`).join("");
+</script>
+<script src="kit.js"></script>
+</body>
+</html>

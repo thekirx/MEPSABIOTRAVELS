@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H · Headline — MEP Sabio Travel concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Direction from the reference picks: one big confident serif line over a real photo,
+     then calm, well-spaced sections. Big moments only in the hero, groups band and quote.
+     MEP palette: charcoal, cream, lime as the single action colour. Logo always on charcoal. */
+  :root { --char:#292b2f; --char2:#1f2023; --cream:#f4f1e8; --paper:#fbfaf6; --lime:#c8e63c; --ink:#1d1e21; --muted:#5f6168; --line:#e2ddd0; --line-strong:#8c877b; --focus:#292b2f; --error:#b42318; --r-input:10px; --bar-solid:#292b2f; }
+  body { font-family: Barlow, system-ui, sans-serif; background: var(--paper); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; }
+  .wrap { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
+  .serif { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; letter-spacing: -0.015em; line-height: .95; }
+  .kick { font-weight: 600; font-size: .8125rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 999px; padding: 15px 24px; font: 600 1rem/1 Barlow, sans-serif; text-decoration: none; }
+  .btn-primary { background: var(--lime); color: var(--char); } @media (hover:hover) { .btn-primary:hover { background: #d4ee55; } }
+  .btn-dark { background: var(--char); color: #fff; } .btn-dark .i { color: var(--lime); } @media (hover:hover) { .btn-dark:hover { background: #000; } }
+  .btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+  /* ---------- Header: solid charcoal so the logo sits on its own background ---------- */
+  header[data-bar] { position: sticky; top: 0; z-index: 20; background: var(--char); color: #fff; }
+  header[data-bar][data-scrolled] { box-shadow: 0 1px 0 oklch(1 0 0 / .08), 0 8px 24px oklch(0 0 0 / .18); }
+  header .wrap { display: flex; align-items: center; gap: 28px; height: 72px; }
+  .logo { height: 44px; flex: none; } .logo img { height: 100%; width: auto; display: block; }
+  header nav { display: flex; gap: 26px; margin-left: auto; }
+  header nav a { color: #d9dade; text-decoration: none; font-weight: 500; transition: color 150ms ease; } @media (hover:hover) { header nav a:hover { color: #fff; } }
+  header .tel { color: #fff; text-decoration: none; font-weight: 600; display: inline-flex; gap: 8px; align-items: center; } header .tel .i { color: var(--lime); width: 18px; height: 18px; }
+  header .btn { padding: 12px 18px; }
+  @media (max-width: 1000px) { header nav { display: none; } header .tel { margin-left: auto; } }
+  @media (max-width: 560px) { header .tel { display: none; } header .btn { margin-left: auto; } .logo { height: 36px; } header .wrap { gap: 12px; } }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; min-height: min(86vh, 820px); display: grid; align-items: end; color: #fff; overflow: hidden; background: var(--char2); }
+  .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, oklch(0 0 0 / 0) 25%, oklch(0 0 0 / .55) 100%), linear-gradient(90deg, oklch(0 0 0 / .7) 0%, oklch(0 0 0 / .35) 45%, oklch(0 0 0 / 0) 70%); }
+  .hero .wrap { position: relative; padding-block: 0 clamp(36px, 6vw, 72px); }
+  .hero h1 { font-size: clamp(4.2rem, 12.5vw, 11.5rem); margin: 0 0 22px; max-width: 12ch; text-wrap: balance; }
+  .hero h1 em { font-style: italic; color: var(--lime); }
+  .hero .row { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+  .hero p { font-size: 1.25rem; font-weight: 500; max-width: 34ch; margin: 0 0 22px; color: #fff; text-shadow: 0 1px 12px oklch(0 0 0 / .5); }
+  .hero .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero .cap { font-size: .8125rem; color: #d7d5cf; display: inline-flex; gap: 8px; align-items: center; } .hero .cap .i { width: 16px; height: 16px; }
+
+  /* ---------- Proof row ---------- */
+  .proof { background: var(--cream); }
+  .proof ul { list-style: none; margin: 0; padding: 22px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .proof li { display: flex; gap: 12px; align-items: center; font-weight: 600; line-height: 1.3; }
+  .proof li span.ic { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--char); color: var(--lime); display: grid; place-items: center; } .proof li .i { width: 20px; height: 20px; }
+  @media (max-width: 900px) { .proof ul { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .proof ul { grid-template-columns: 1fr; gap: 12px; } }
+
+  section.s { padding-block: clamp(72px, 9vw, 120px); }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+  .head h2 { font-size: clamp(2.8rem, 6vw, 4.8rem); margin: 8px 0 0; }
+
+  /* ---------- Trips ---------- */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font: 600 .9375rem Barlow, sans-serif; padding: 10px 16px; border-radius: 999px; border: 0; background: #ecE9df; color: var(--ink); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+  .chip[aria-pressed="true"] { background: var(--char); color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 24px; }
+  .card { color: inherit; text-decoration: none; display: grid; gap: 14px; align-content: start; }
+  .card .ph { aspect-ratio: 4 / 3; border-radius: 16px; background: #ddd8cb; }
+  .card .meta { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .9375rem; }
+  .card h3 { font-size: 2rem; margin: 2px 0 0; }
+  .card .price { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .card .price b { font-size: 1.125rem; } .card .price span { color: var(--muted); font-size: .9375rem; }
+  .card .go { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; } .card .go .i { width: 18px; height: 18px; transition: transform 200ms var(--ease-out); }
+  @media (hover:hover) { .card:hover .go .i { transform: translateX(3px); } }
+  .card.custom { background: var(--char); color: #fff; border-radius: 16px; padding: 28px; align-content: space-between; min-height: 100%; }
+  .card.custom h3 { font-size: 2.4rem; } .card.custom p { color: #c9cbd0; margin: 0; } .card.custom .go { color: var(--lime); }
+  .empty { padding: 40px; border-radius: 16px; background: var(--cream); text-align: center; } .empty h3 { font-size: 2rem; margin: 0 0 6px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+  /* Today's destination photos have the caption printed in the middle: show only the lower part until MEP sends clean originals. */
+  .ph > img.region { position: absolute; max-width: none; margin: 0; object-fit: fill; width: calc(100% / var(--w)); height: calc(100% / var(--h)); left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
+
+  /* ---------- Groups band ---------- */
+  .groups { background: var(--char); color: #fff; }
+  .groups .in { display: grid; grid-template-columns: 1fr 1fr; min-height: 560px; }
+  .groups .ph { min-height: 340px; } .groups .ph img { object-position: 40% 0; transform: scale(1.18); transform-origin: 30% 0; } .groups .ph::after { outline-color: transparent; }
+  .groups .txt { padding: clamp(36px, 6vw, 80px); display: grid; align-content: center; gap: 18px; }
+  .groups h2 { font-size: clamp(2.8rem, 5.5vw, 4.6rem); margin: 0; } .groups h2 em { color: var(--lime); }
+  .groups p { color: #c9cbd0; margin: 0; max-width: 44ch; font-size: 1.125rem; }
+  .groups ul { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+  .groups li { display: flex; gap: 10px; align-items: center; } .groups li .i { color: var(--lime); width: 20px; height: 20px; }
+  .groups .btn { justify-self: start; }
+  @media (max-width: 860px) { .groups .in { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .groups ul { grid-template-columns: 1fr; } }
+
+  /* ---------- Services ---------- */
+  .svc { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .svc a { display: grid; grid-template-columns: 44px 1fr; gap: 4px 16px; padding: 24px 20px 24px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .svc .ic { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; background: var(--cream); display: grid; place-items: center; transition: background-color 160ms ease, color 160ms ease; } .svc .ic .i { width: 22px; height: 22px; }
+  .svc b { font-size: 1.125rem; } .svc span.d { color: var(--muted); }
+  @media (hover:hover) { .svc a:hover .ic { background: var(--char); color: var(--lime); } }
+  @media (max-width: 900px) { .svc { grid-template-columns: 1fr 1fr; } } @media (max-width: 560px) { .svc { grid-template-columns: 1fr; } }
+
+  /* ---------- Steps ---------- */
+  .steps { background: var(--cream); }
+  .steps ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: s; }
+  .steps li { counter-increment: s; display: grid; gap: 8px; align-content: start; }
+  .steps li::before { content: counter(s); font: 400 4.5rem/1 "DM Serif Display", serif; color: var(--char); }
+  .steps b { font-size: 1.25rem; } .steps span { color: var(--muted); max-width: 32ch; }
+  @media (max-width: 760px) { .steps ol { grid-template-columns: 1fr; gap: 22px; } .steps li { grid-template-columns: 56px 1fr; } .steps li::before { grid-row: span 2; font-size: 3rem; } }
+
+  /* ---------- Quote ---------- */
+  .quote { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .quote h2 { font-size: clamp(2.8rem, 6vw, 4.8rem); margin: 8px 0 18px; }
+  .quote > div > p { color: var(--muted); font-size: 1.125rem; max-width: 40ch; margin: 0 0 26px; }
+  .contact { display: grid; gap: 14px; }
+  .contact div { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
+  .contact .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--cream); display: grid; place-items: center; } .contact .ic .i { width: 19px; height: 19px; }
+  .contact small { display: block; color: var(--muted); font-size: .8125rem; } .contact b { font-weight: 600; }
+  .formc { background: #fff; border-radius: 22px; padding: clamp(22px, 3vw, 36px); box-shadow: 0 0 0 1px var(--line), 0 18px 40px oklch(0 0 0 / .06); border: 1px solid transparent; }
+  .formc > h3 { font-size: 2rem; margin: 0 0 16px; }
+  .qform { display: grid; gap: 14px; } .qform .btn-primary { justify-self: start; }
+  .success { display: grid; gap: 8px; justify-items: start; }
+  .success-mark { width: 56px; height: 56px; border-radius: 50%; background: var(--lime); color: var(--char); display: grid; place-items: center; } .success-mark .i { width: 28px; height: 28px; stroke-width: 2.25; }
+  .success h3 { font: 400 2.2rem/1 "DM Serif Display", serif; margin: 8px 0 0; } .success p { color: var(--muted); margin: 0 0 6px; }
+  @media (max-width: 860px) { .quote { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+
+  footer { background: var(--char); color: #aeb0b6; padding: 40px 0; font-size: .9375rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 24px; align-items: center; flex-wrap: wrap; } footer img { height: 40px; } footer a { color: #fff; }
+
+  /* ---------- Trip sheet ---------- */
+  dialog[data-sheet] { background: var(--paper); color: var(--ink); border-radius: 24px; }
+  .sheet-x { position: absolute; z-index: 4; right: 14px; top: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; padding: 0; background: oklch(1 0 0 / .9); color: var(--ink); box-shadow: 0 2px 10px oklch(0 0 0 / .15); }
+  .sheet-grid { display: grid; grid-template-columns: .9fr 1.1fr; }
+  .sheet-media { min-height: 100%; } .sheet-media img { position: absolute; inset: 0; }
+  .sheet-body { padding: 32px; } .sheet-kicker { margin: 0; font-weight: 600; font-size: .8125rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .sheet-title { font: 400 3rem/.95 "DM Serif Display", serif; letter-spacing: -0.015em; margin: 10px 0 12px; } .sheet-summary { color: var(--muted); }
+  .sheet-price b { font-size: 1.4rem; }
+  .sheet-body h3 { font-size: 1rem; margin: 22px 0 8px; }
+  .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; } .ticks li { padding-left: 26px; position: relative; }
+  .ticks li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 11px; height: 6px; border-left: 2px solid var(--char); border-bottom: 2px solid var(--char); transform: rotate(-45deg); }
+  .days { margin: 0; padding-left: 22px; display: grid; gap: 4px; } .days li::marker { font-weight: 700; }
+  .sheet-form { padding: 28px 32px 32px; background: var(--cream); } .sheet-form > h3 { font: 400 2rem "DM Serif Display", serif; margin: 0 0 14px; }
+  @media (max-width: 720px) { .sheet-grid { grid-template-columns: 1fr; } .sheet-media { aspect-ratio: 16 / 10; } .sheet-body, .sheet-form { padding: 22px; } .sheet-x { top: 34px; } .sheet-title { font-size: 2.5rem; } }
+</style>
+</head>
+<body>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#top" aria-label="M.E.P. Sabio Travel home"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav aria-label="Main"><a href="#trips">Trips</a><a href="#groups">Groups &amp; companies</a><a href="#services">Services</a><a href="#quote">Contact</a></nav>
+  <a class="tel" href="tel:+63288870943"><span data-icon="phone"></span>(02) 8887-0943</a>
+  <a class="btn btn-primary press" href="#quote">Get a quote</a>
+</div></header>
+
+<main id="top">
+  <section class="hero">
+    <img src="media/coron-dock.jpg" alt="An MEP tour group on a wooden dock beside a lagoon in Coron, Palawan">
+    <div class="wrap">
+      <h1 class="serif rise">Let's go <em>somewhere.</em></h1>
+      <div class="row">
+        <div class="rise d1">
+          <p>Trips, group tours and company outings, planned by our team in Las Piñas since 2014.</p>
+          <div class="btns"><a class="btn btn-primary press" href="#quote">Plan my trip <span data-icon="arrow"></span></a><a class="btn btn-ghost press" href="#trips">See trips</a></div>
+        </div>
+        <span class="cap rise d2"><span data-icon="pin"></span>An MEP group in Coron, Palawan</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="proof"><ul class="wrap">
+    <li><span class="ic" data-icon="clock"></span>Planning trips since 2014</li>
+    <li><span class="ic" data-icon="shield"></span>Travel insurance on every package</li>
+    <li><span class="ic" data-icon="check"></span>You approve the quote before we book</li>
+    <li><span class="ic" data-icon="visa"></span>Visa and passport help</li>
+  </ul></div>
+
+  <section class="s" id="trips">
+    <div class="wrap" data-catalog>
+      <div class="head">
+        <div><span class="kick">Packages</span><h2 class="serif">Trips we run all year</h2></div>
+        <div class="chips" role="group" aria-label="Filter trips">
+          <button class="chip press" data-region="All" aria-pressed="true">All</button>
+          <button class="chip press" data-region="Domestic" aria-pressed="false">Philippines</button>
+          <button class="chip press" data-region="International" aria-pressed="false">Abroad</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" data-empty hidden><h3 class="serif">Nothing here yet</h3><p>We plan trips that aren't listed. Tell us where and we'll send options.</p><a class="btn btn-dark" href="#quote">Ask about it <span data-icon="arrow"></span></a></div>
+    </div>
+  </section>
+
+  <section class="groups" id="groups">
+    <div class="in">
+      <div class="ph"><img src="media/coron-group.jpg" alt="A large MEP tour group in life vests on a boat" loading="lazy"></div>
+      <div class="txt">
+        <span class="kick" style="color:#9fa2a8">Groups &amp; companies</span>
+        <h2 class="serif">Bringing the <em>whole office?</em></h2>
+        <p>Barkadas, families and companies travel with us every month. We run the program, buses and rooms, so your group just shows up.</p>
+        <ul><li><span data-icon="check"></span>Company outings</li><li><span data-icon="check"></span>Team building</li><li><span data-icon="check"></span>Incentive trips</li><li><span data-icon="check"></span>Conferences &amp; events</li></ul>
+        <a class="btn btn-primary press" href="#quote">Plan a group trip <span data-icon="arrow"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="services">
+    <div class="wrap">
+      <div class="head"><div><span class="kick">Services</span><h2 class="serif">Everything around the trip</h2></div></div>
+      <div class="svc" id="svc"></div>
+    </div>
+  </section>
+
+  <section class="s steps">
+    <div class="wrap">
+      <div class="head"><div><span class="kick">How it works</span><h2 class="serif">Three steps, no surprises</h2></div></div>
+      <ol id="steps"></ol>
+    </div>
+  </section>
+
+  <section class="s" id="quote">
+    <div class="wrap quote">
+      <div>
+        <span class="kick">Free quote</span>
+        <h2 class="serif">Where do you want to go?</h2>
+        <p>Tell us the trip and our team sends a full plan with flights, hotel, tours and insurance. No payment until you say yes.</p>
+        <div class="contact" id="contact"></div>
+      </div>
+      <div class="formc"><h3 class="serif">Request a quote</h3><div data-form-slot></div></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"><span>Demo concept · prices are illustrative · photos are MEP's current ones until clean originals arrive</span></div></footer>
+<dialog data-sheet aria-label="Trip details"></dialog>
+
+<script src="data.js"></script>
+<script>
+  const { trips, services, steps, contact } = MEP;
+  const peso = (n) => "₱" + n.toLocaleString("en-PH");
+  // Crop for photos with a printed caption: zoom into the lower band. Stock photos need none.
+  // Each region is x, y, width, height as fractions of the square photo, in a 4:3 shape (width = 1.333 × height).
+  const crop = { sp1: [.30, .62, .40, .30], sp2: [.45, .60, .40, .30], sp4: [.05, .13, .333, .25], sp6: [.30, .62, .40, .30] };
+  document.getElementById("grid").innerHTML = trips.map((t) => `
+    <a class="card lift" href="#" data-trip="${t.id}">
+      <div class="ph"><img src="media/${t.img}.jpg" alt="" loading="lazy" ${crop[t.id] ? `class="region" style="--x:${crop[t.id][0]};--y:${crop[t.id][1]};--w:${crop[t.id][2]};--h:${crop[t.id][3]}"` : ""}></div>
+      <span class="meta">${t.dest} · ${t.len}</span>
+      <h3 class="serif">${t.title}</h3>
+      <div class="price"><span>From <b class="num" style="color:var(--ink)">${peso(t.price)}</b> per person</span><span class="go">Details <span data-icon="arrow"></span></span></div>
+    </a>`).join("") + `
+    <a class="card custom press" href="#quote"><div><span class="kick" style="color:#9fa2a8">Custom trips</span><h3 class="serif" style="margin-top:10px">Somewhere else in mind?</h3></div><p>Batanes, Seoul, a honeymoon, a reunion. Tell us the idea and we'll plan it around your dates and budget.</p><span class="go">Plan a custom trip <span data-icon="arrow"></span></span></a>`;
+  document.getElementById("svc").innerHTML = services.map((s) => `<a href="#quote"><span class="ic" data-icon="${s.key}"></span><b>${s.title}</b><span class="d">${s.summary}</span></a>`).join("");
+  document.getElementById("steps").innerHTML = steps.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("");
+  document.getElementById("contact").innerHTML = [["phone", "Call", contact.phone], ["chat", "Text or Viber", contact.mobile], ["mail", "Email", contact.email], ["pin", "Visit", contact.address]]
+    .map(([i, k, v]) => `<div><span class="ic" data-icon="${i}"></span><span><small>${k}</small><b>${v}</b></span></div>`).join("");
+  // Use the same caption-free crop in the trip sheet; the sheet's frame is wider (16:10 on phones), so widen the region.
+  const sheetImg = () => document.querySelector("dialog[data-sheet] .sheet-media img");
+  new MutationObserver(() => {
+    const img = sheetImg(); if (!img) return;
+    const t = trips.find((x) => img.src.includes(x.img + ".jpg")); const r = t && crop[t.id];
+    img.classList.toggle("region", !!r); img.style.cssText = r ? `--x:${Math.max(0, r[0] - .1)};--y:${r[1]};--w:${Math.min(.88, r[2] + .2)};--h:${r[3]};object-fit:cover;width:calc(100% / var(--w));height:calc(100% / var(--h))` : "";
+  }).observe(document.querySelector("dialog[data-sheet]"), { subtree: true, attributes: true, attributeFilter: ["src"], childList: true });
+</script>
+<script src="kit.js"></script>
+</body>
+</html>

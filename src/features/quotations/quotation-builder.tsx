@@ -51,7 +51,7 @@ export function QuotationBuilder() {
   const hasFlights = !!(q.flightDetails?.trim() || q.flightScreenshots?.length);
   return (
     <>
-      <Link className="back no-print" href="/inquiries">
+      <Link className="back no-print" href="/team/inquiries">
         ← People asking
       </Link>
       <section className="hello no-print">
@@ -67,17 +67,17 @@ export function QuotationBuilder() {
         </div>
       </section>
       <nav className="quote-steps no-print" aria-label="Quote steps">
-        <Link href={`/quotations/edit?id=${q.id}#trip`}>✓ 1 · The trip</Link>
-        <Link href={`/quotations/edit?id=${q.id}#flights`}>
+        <Link href={`/team/quotations/edit?id=${q.id}#trip`}>✓ 1 · The trip</Link>
+        <Link href={`/team/quotations/edit?id=${q.id}#flights`}>
           {hasFlights ? "✓ 2 · Flights" : "2 · Add flights"}
         </Link>
-        <Link href={`/quotations/edit?id=${q.id}#services`}>
+        <Link href={`/team/quotations/edit?id=${q.id}#services`}>
           {hasInsurance(q) ? "✓" : ""} 3 · Services &amp; insurance
         </Link>
         <span aria-current="step">4 · Price &amp; send</span>
         <Link
           className="edit-every-detail"
-          href={`/quotations/edit?id=${q.id}`}
+          href={`/team/quotations/edit?id=${q.id}`}
         >
           Edit every detail →
         </Link>
@@ -177,7 +177,7 @@ export function QuotationBuilder() {
               locked ? (
                 <Link
                   className="btn lime"
-                  href={`/bookings/view?id=${booking?.id}`}
+                  href={`/team/bookings/view?id=${booking?.id}`}
                 >
                   Open trip
                 </Link>
@@ -267,7 +267,7 @@ export function QuotationBuilder() {
             onClick={() =>
               notify(() => {
                 const id = s.acceptQuotation(q.id);
-                router.push(`/bookings/view?id=${id}`);
+                router.push(`/team/bookings/view?id=${id}`);
               }, "Demo booking created. Price locked.")
             }
           >

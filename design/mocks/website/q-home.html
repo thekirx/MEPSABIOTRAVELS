@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Q · Home · MEP Sabio Travel (Unfold → Where to next → Reels)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="r4.css">
+<link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="go.css">
+<style>
+  /* Q · Home, v2.
+     Hero: a framed photo that opens to full screen as you scroll (a still photo until MEP has a better video).
+     The "Where to next?" bar sits on the hero's bottom edge, half on the photo and half on the Reels,
+     so it reads as the bridge between them, not a section of its own. */
+  :root { --display: "Inter Tight", system-ui, sans-serif; --hdr: 84px; --half: 60px; --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
+  @media (max-width: 600px) { :root { --hdr: 72px; } }
+  .display { font-family: var(--display); font-weight: 800; letter-spacing: -0.045em; }
+
+  /* ---------- Navbar: a floating charcoal pill; Menu grows it into the full Destinations panel ---------- */
+  header.nav { position: fixed; top: 12px; left: 0; right: 0; z-index: 40; pointer-events: none; background: none; box-shadow: none !important; transition: translate 300ms var(--ease-out); }
+  header.nav[data-hidden] { translate: 0 calc(-100% - 16px); transition-duration: 220ms; }
+  .pill { pointer-events: auto; width: min(1240px, calc(100% - 24px)); margin-inline: auto; background: var(--char); color: #fff; border-radius: 30px; border: 1px solid transparent;
+    box-shadow: 0 0 0 1px oklch(1 0 0 / .06) inset, 0 14px 36px oklch(0 0 0 / .24), 0 2px 6px oklch(0 0 0 / .12);
+    display: grid; grid-template-rows: auto 0fr; transition: grid-template-rows 240ms var(--ease-drawer); max-height: calc(100dvh - 24px); }
+  .pill.open { grid-template-rows: auto 1fr; transition-duration: 380ms; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; min-height: 60px; }
+  .row .logo img { height: 42px; width: auto; display: block; }
+  header nav.links { display: flex; gap: 2px; margin: 0 auto; }
+  header nav.links a { position: relative; color: #cfd1d6; text-decoration: none; font: 500 1rem/1 var(--body); padding: 12px; border-radius: 10px; transition: color 150ms ease, background-color 150ms ease; }
+  @media (hover: hover) { header nav.links a:hover { color: #fff; background: oklch(1 0 0 / .06); } }
+  header nav.links a[aria-current] { color: #fff; }
+  header nav.links a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--lime); scale: 0 1; transition: scale 250ms var(--ease-out); }
+  header nav.links a[aria-current]::after { scale: 1 1; }
+  .act { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  header nav.links + .act { margin-left: 0; }
+  .call { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; padding: 0 12px 0 0; border-radius: 999px; transition: background-color 150ms ease; }
+  @media (hover: hover) { .call:hover { background: oklch(1 0 0 / .06); } }
+  .round { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0 / .08); color: var(--lime); }
+  .round svg { width: 18px; height: 18px; }
+  .call small { display: block; color: #a9acb2; font-size: .75rem; line-height: 1.2; } .call b { font-weight: 600; font-size: .9375rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .pill .cta { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 999px; background: var(--lime); color: var(--char); font: 700 .9375rem/1 var(--body); text-decoration: none; white-space: nowrap; border: 1px solid transparent; transition: transform 140ms var(--ease-out); }
+  .menu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid transparent; background: oklch(1 0 0 / .08); color: #fff; font: 600 .9375rem/1 var(--body); cursor: pointer; transition: transform 140ms var(--ease-out), background-color 150ms ease; }
+  @media (hover: hover) { .menu-btn:hover { background: oklch(1 0 0 / .14); } }
+  .menu-btn svg { width: 18px; height: 18px; } .menu-btn .x { display: none; }
+  .menu-btn[aria-expanded="true"] .x { display: block; } .menu-btn[aria-expanded="true"] .h { display: none; }
+  .pill .cta:active, .menu-btn:active { transform: scale(.96); }
+  .pill a, .pill button { -webkit-tap-highlight-color: transparent; }
+  .pill :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+  @media (max-width: 1100px) { header nav.links, .call > span:last-child { display: none; } .call { padding: 0; } }
+  @media (max-width: 600px) { header.nav { top: 8px; } .pill { width: calc(100% - 16px); border-radius: 28px; } .row { padding-left: 12px; gap: 6px; min-height: 56px; } .row .logo img { height: 34px; }
+    .menu-btn span { display: none; } .menu-btn { padding: 0; } .pill .cta { padding: 0 14px; height: 44px; } .menu-btn { height: 44px; min-width: 44px; } }
+  @media (max-width: 350px) { .call { display: none; } }
+
+  /* The panel inside the pill (C · Destinations) */
+  .panel { overflow: hidden; min-height: 0; }
+  .pill.open .panel { overflow: auto; overscroll-behavior: contain; }
+  .pin-in { padding: 6px 28px 28px; opacity: 0; translate: 0 -6px; transition: opacity 120ms ease, translate 120ms var(--ease-out); }
+  .pill.open .pin-in { opacity: 1; translate: 0 0; transition: opacity 260ms ease 80ms, translate 320ms var(--ease-out) 80ms; }
+  .mega { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 36px; padding-top: 18px; border-top: 1px solid oklch(1 0 0 / .08); }
+  .mega h3 { margin: 0 0 10px; font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #a9acb2; }
+  .mega ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .mega li a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 12px; margin-inline: -12px; border-radius: 12px; color: #fff; text-decoration: none; font-weight: 600; font-size: 1.0625rem; transition: background-color 150ms ease; }
+  .mega li a small { color: #a9acb2; font-weight: 500; font-size: .875rem; font-variant-numeric: tabular-nums; }
+  @media (hover: hover) { .mega li a:hover { background: oklch(1 0 0 / .06); } }
+  .mega .all { display: inline-flex; gap: 6px; align-items: center; margin-top: 10px; color: var(--lime); font-weight: 600; text-decoration: none; }
+  .mega .all svg, .more a svg { width: 16px; height: 16px; }
+  .more { display: grid; gap: 2px; margin-top: 22px; }
+  .more a { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; color: #fff; text-decoration: none; font: 700 1.25rem/1.1 var(--display); letter-spacing: -0.025em; border-bottom: 1px solid oklch(1 0 0 / .08); }
+  .more a svg { color: var(--lime); }
+  .feature { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 3; color: #fff; text-decoration: none; display: block; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; }
+  .feature img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; transition: scale 400ms var(--ease-out); }
+  @media (hover: hover) { .feature:hover img { scale: 1.03; } }
+  .feature::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, oklch(0.16 0.005 260 / .85), transparent 60%); }
+  .feature div { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: 16px; }
+  .feature small { color: var(--lime); font-weight: 600; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
+  .feature b { display: block; font: 800 1.5rem/1.1 var(--display); letter-spacing: -0.03em; margin-top: 4px; }
+  .reach { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; margin-top: 24px; }
+  .reach a { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: oklch(1 0 0 / .06); color: #fff; text-decoration: none; font-weight: 600; min-width: 0; }
+  .reach a small { display: block; color: #a9acb2; font-weight: 500; font-size: .8125rem; overflow-wrap: anywhere; }
+  .reach svg { width: 20px; height: 20px; color: var(--lime); flex: none; }
+  .reach .cta { height: auto; min-height: 52px; justify-content: center; gap: 8px; }
+  .reach .cta svg { color: var(--char); }
+  /* Phones and tablets: the same panel, stacked; the trip lists fold open */
+  .fold summary { display: none; }
+  @media (max-width: 860px) {
+    .pin-in { padding: 4px 16px 18px; }
+    .mega { grid-template-columns: 1fr; gap: 0; padding-top: 6px; }
+    .fold summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; font: 700 1.45rem/1.1 var(--display); letter-spacing: -0.03em; cursor: pointer; list-style: none; border-bottom: 1px solid oklch(1 0 0 / .08); }
+    .fold summary::-webkit-details-marker { display: none; }
+    .fold summary svg { width: 20px; height: 20px; color: var(--lime); transition: rotate 200ms var(--ease-out); }
+    .fold[open] summary svg { rotate: 180deg; }
+    .fold h3 { display: none; } .fold ul { padding: 6px 0 10px; } .fold .all { margin: 0 0 12px; }
+    .fold:not([open]) > :not(summary) { display: none; }
+    .more { margin-top: 0; } .more a { font-size: 1.45rem; padding: 14px 0; }
+    .feature { display: none; }
+    .reach { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
+    .reach a { display: grid; gap: 6px; padding: 12px; }
+    .reach .cta { grid-column: 1 / -1; min-height: 54px; }
+  }
+  @media (max-width: 420px) { .reach { grid-template-columns: 1fr; } .reach a { display: flex; } }
+  .scrim { position: fixed; inset: 0; z-index: 39; background: oklch(0.16 0.005 260 / .5); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .scrim.on { opacity: 1; pointer-events: auto; transition-duration: 300ms; }
+  @media (prefers-reduced-motion: reduce) { .pill, .pin-in, header.nav { transition: none !important; } }
+
+  /* ---------- 1 · Hero: Unfold ---------- */
+  .stage { position: relative; height: 460svh; background: var(--bg); --p: 0; --u: min(1, calc(var(--p) / 0.26)); }
+  .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .intro { position: absolute; inset: 0 0 auto; z-index: 1; text-align: center; padding-top: calc(var(--hdr) + clamp(20px, 6vh, 72px));
+    opacity: calc(1 - var(--u) * 1.5); transform: translateY(calc(var(--u) * -40px)); }
+  /* Headline: always two lines ("We plan it." / "You just show up."); "show up." sits in a full lime block that clears the line above */
+  .intro h1 { font-size: clamp(2.5rem, min(6.4vw, 10.5svh), 6.25rem); line-height: .96; letter-spacing: -0.045em; margin: 0 auto; color: var(--char); }
+  .intro h1 .l { display: block; white-space: nowrap; }
+  .intro h1 em { font-style: normal; white-space: nowrap; display: inline-block; line-height: .96; padding: .05em .12em .15em; margin: .06em -.02em 0; border-radius: .16em; background: var(--lime); }
+  .intro p { margin: clamp(18px, 2.4vh, 26px) auto 0; max-width: 38ch; color: var(--muted); font-size: clamp(1.0625rem, 1.25vw, 1.25rem); line-height: 1.5; text-wrap: pretty; }
+  .intro .btns { display: flex; gap: 10px; justify-content: center; margin-top: clamp(22px, 3vh, 32px); flex-wrap: wrap; }
+  .frame { --T: 53%; --S: 15%; --B: 4%; position: absolute; inset: 0; z-index: 2; overflow: hidden; background: var(--char);
+    clip-path: inset(calc(var(--T) * (1 - var(--u))) calc(var(--S) * (1 - var(--u))) calc(var(--B) * (1 - var(--u))) round calc(28px * (1 - var(--u)))); }
+  .slide { position: absolute; inset: 0; overflow: hidden; transform: translateY(calc((1 - var(--u)) * 14%)) scale(calc(1.16 - .16 * var(--u))); transform-origin: 50% 60%; }
+  .slide + .slide { translate: 0 100%; box-shadow: 0 -24px 48px oklch(0 0 0 / .35); }
+  .slide::after { content: ""; position: absolute; inset: 0; background: oklch(0.16 0.005 260); opacity: var(--dim, 0); pointer-events: none; }
+  .slide img { transform: scale(var(--k, 1)); transform-origin: 50% 55%; }
+  .frame::after { content: ""; position: absolute; inset: 0; opacity: var(--u); pointer-events: none;
+    background: linear-gradient(to top, oklch(0.16 0.005 260 / .8) 0%, oklch(0.16 0.005 260 / .45) calc(var(--half) * 2 + 18%), transparent 70%),
+                linear-gradient(to right, oklch(0.16 0.005 260 / .4), transparent 55%); }
+  .over { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--half) + clamp(28px, 5vh, 56px)); color: #fff;
+    opacity: 0; transform: translateY(16px); transition: opacity 300ms ease, transform 400ms var(--ease-out); pointer-events: none; }
+  .over.on { opacity: 1; transform: none; pointer-events: auto; transition-duration: 450ms, 600ms; }
+  /* Where we are: three places, the current one lit */
+  .places { position: absolute; z-index: 3; top: calc(var(--hdr) + 6px); right: max(24px, calc((100% - 1240px) / 2)); display: flex; gap: 6px; padding: 5px; border-radius: 999px;
+    background: oklch(0.16 0.005 260 / .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: calc(var(--u) * 2 - 1); }
+  .places li { list-style: none; display: flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; color: #d9dbe0; font: 600 .8125rem/1 var(--body); transition: background-color 200ms ease, color 200ms ease; white-space: nowrap; }
+  .places li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .6; }
+  .places li.on { background: var(--lime); color: var(--char); } .places li.on::before { opacity: 1; }
+  .places ul { display: contents; }
+  .over .eyebrow { color: var(--lime); margin-bottom: 12px; }
+  .over h2 { font-size: clamp(2.6rem, 6.4vw, 6.2rem); line-height: .9; margin: 0; max-width: 11ch; }
+  .over p { margin: 16px 0 0; max-width: 42ch; color: #eceef1; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); }
+  @media (max-width: 700px) {
+    .frame { --T: 52%; --S: 5%; --B: 3%; }
+    .places { top: calc(var(--hdr) + 4px); left: 12px; right: auto; } .places li { padding: 6px 9px; font-size: .75rem; } .places li:not(.on) span { display: none; }
+    .intro .btns .btn { flex: 1 1 auto; justify-content: center; }
+  }
+  @media (max-width: 380px) { .intro h1 { font-size: 2.2rem; } .intro p { font-size: 1rem; } }
+  /* Still layout: reduced motion, short landscape phones, dual-screen spanning */
+  .stage.static { height: auto; }
+  .stage.static .pin { position: relative; top: 0; height: auto; overflow: visible; }
+  .stage.static .intro { position: static; opacity: 1; transform: none; padding-bottom: 28px; }
+  .stage.static .frame { position: relative; height: max(560px, 86svh); clip-path: none; }
+  .stage.static .slide { transform: none; translate: none; } .stage.static .slide:not(:first-child), .stage.static .over:not(:first-of-type), .stage.static .places { display: none; }
+  .stage.static .over:first-of-type { opacity: 1; transform: none; pointer-events: auto; }
+  @media (horizontal-viewport-segments: 2) {
+    .stage.static .pin { display: grid; grid-template-columns: env(viewport-segment-width 0 0, 50vw) 1fr; column-gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw)); }
+    .stage.static .intro { align-self: center; }
+    .stage.static .frame { height: 100svh; }
+    .stage.static .over { left: env(viewport-segment-left 1 0, 50vw); }
+  }
+
+  /* ---------- 2 · The bridge: Where to next? ---------- */
+  .bridge { position: relative; z-index: 6; height: 0; }
+  .wbar { translate: 0 -50%; background: #fff; color: var(--ink); border-radius: 24px; padding: 10px; border: 1px solid transparent;
+    display: grid; grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: stretch;
+    box-shadow: 0 0 0 1px oklch(0 0 0 / .06), 0 2px 4px oklch(0 0 0 / .05), 0 30px 60px oklch(0 0 0 / .28); }
+  .wbar .wt { display: grid; align-content: center; padding: 8px 18px 8px 14px; }
+  .wbar .wt b { font: 800 1.6rem/1 var(--display); letter-spacing: -0.04em; white-space: nowrap; }
+  .wbar .wt small { font-weight: 600; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .f { display: grid; gap: 4px; padding: 12px 16px; border-radius: 16px; position: relative; transition: background-color 150ms ease; min-width: 0; align-content: center; }
+  .f::before { content: ""; position: absolute; left: -4px; top: 18px; bottom: 18px; width: 1px; background: var(--line); }
+  @media (hover: hover) { .f:hover { background: var(--soft); } }
+  .f:focus-within { background: var(--soft); }
+  .f label, .f .lb { font: 700 .8125rem/1.2 var(--body); letter-spacing: .02em; }
+  .f input { font: 500 1.0625rem/1.4 var(--body); border: 0; padding: 0; background: transparent; color: var(--ink); outline: none; width: 100%; min-height: 30px; min-width: 0; }
+  .f input::placeholder { color: #8a8c92; }
+  .step { display: flex; align-items: center; gap: 6px; }
+  .step button { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid transparent; background: #fff; color: var(--ink); display: grid; place-items: center; cursor: pointer; font: 600 1.25rem/1 var(--body);
+    box-shadow: inset 0 0 0 1px var(--line); transition: transform 140ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+  .step button:active { transform: scale(.92); }
+  .step input { text-align: center; font-variant-numeric: tabular-nums; flex: 1 1 auto; }
+  .wbar .btn { border-radius: 18px; padding-inline: 26px; font-size: 1.0625rem; justify-content: center; }
+  .wbar:has(:focus-visible) { box-shadow: 0 0 0 2px var(--char), 0 30px 60px oklch(0 0 0 / .28); }
+  .wbar.rise-in { opacity: 0; translate: 0 calc(-50% + 18px); transition: opacity 500ms ease, translate 700ms var(--ease-out); }
+  .wbar.rise-in.in { opacity: 1; translate: 0 -50%; }
+  @media (max-width: 1180px) {
+    .wbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .wbar .wt { grid-column: 1 / -1; padding: 10px 16px 4px; }
+    .f:nth-child(2)::before { display: none; }
+    .wbar .btn { grid-column: 1 / -1; min-height: 56px; }
+  }
+  @media (max-width: 700px) {
+    .wbar { grid-template-columns: 1fr 1fr; border-radius: 22px; }
+    .f:nth-child(2) { grid-column: 1 / -1; } .f:nth-child(3)::before { display: none; }
+  }
+  @media (max-width: 360px) { .wbar { grid-template-columns: 1fr; } .f::before { display: none; } .f:nth-child(n) { grid-column: auto; } }
+
+  /* ---------- 3 · Reels (the bar lands here) ---------- */
+  .reelsec { background: var(--char); color: #fff; padding: calc(var(--half) + 28px) 0 clamp(56px, 8vw, 112px); overflow: hidden; }
+  .after { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; align-items: center; }
+  .picks { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .picks > span { color: #a9acb2; font-size: .9375rem; margin-right: 4px; }
+  .picks .chip { background: oklch(1 0 0 / .08); color: #fff; }
+  .picks .chip[aria-pressed="true"] { background: var(--lime); color: var(--char); }
+  .next { margin: 0; color: #a9acb2; font-size: .9375rem; } .next b { color: #fff; font-weight: 600; }
+  .reelsec .hd { display: flex; justify-content: space-between; align-items: end; gap: 16px 40px; flex-wrap: wrap; margin: clamp(48px, 7vw, 96px) 0 clamp(24px, 4vw, 44px); }
+  .reelsec h2 { font-size: clamp(2.8rem, 6.4vw, 6rem); line-height: .9; margin: 8px 0 0; } .reelsec h2 em { font-style: normal; color: var(--lime); }
+  .reelsec .eyebrow { color: #a9acb2; }
+  .ctl { display: flex; align-items: center; gap: 12px; color: #a9acb2; font-size: .9375rem; } .ctl .mbtn { position: static; }
+  .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .reel { position: relative; margin: 0; aspect-ratio: 9 / 16; max-height: 78svh; border-radius: 22px; overflow: hidden; background: #1d1e21; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; }
+  .reel:nth-child(2) { translate: 0 28px; }
+  .reel figcaption { position: absolute; left: 12px; bottom: 12px; z-index: 2; display: flex; gap: 6px; align-items: center; font: 600 .875rem/1.2 var(--body);
+    padding: 8px 12px; border-radius: 999px; background: oklch(0.16 0.005 260 / .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .reel figcaption svg { width: 14px; height: 14px; color: var(--lime); }
+  .reelsec .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: clamp(40px, 5vw, 64px); } .reelsec .btn-line { color: #fff; }
+  @media (max-width: 760px) {
+    .reels { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(74%, 300px); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+      margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; scrollbar-width: none; }
+    .reel { scroll-snap-align: start; } .reel:nth-child(2) { translate: none; }
+  }
+
+  /* ---------- 4 · Below the fold: What we do → Popular right now → About → FAQ → Visit us ---------- */
+  .sec { padding: clamp(72px, 10vw, 136px) 0; }
+  .sec-hd { display: flex; justify-content: space-between; align-items: end; gap: 20px 48px; flex-wrap: wrap; margin-bottom: clamp(32px, 4.5vw, 56px); }
+  .sec-hd h2, .about h2, .faqsec h2 { font-size: clamp(2.4rem, 5.2vw, 4.6rem); line-height: .94; letter-spacing: -0.045em; margin: 10px 0 0; color: var(--char); max-width: 13ch; text-wrap: balance; }
+  .sec-hd > p { margin: 0; max-width: 40ch; color: var(--muted); font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty; }
+  .eyebrow.dk { color: var(--muted); }
+  .eyebrow .n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-right: 10px; border-radius: 999px; background: var(--char); color: var(--lime); font-size: .6875rem; letter-spacing: 0; vertical-align: 1px; }
+  .arrow-c { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--char); transition: translate 260ms var(--ease-out), background-color 160ms ease; }
+  .arrow-c svg { width: 18px; height: 18px; }
+
+  /* Scroll reveal: one gentle rise per item, staggered, once. Content stays visible without JS. */
+  .js .rv { opacity: 0; translate: 0 22px; transition: opacity 700ms var(--ease-out), translate 800ms var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
+  .js .rv.in { opacity: 1; translate: 0 0; }
+  @media (prefers-reduced-motion: reduce) { .js .rv { translate: none; transition: opacity 300ms ease; transition-delay: 0ms; } }
+
+  /* 4a · What we do: a bento of the nine services, photo-led */
+  .svcsec { background: var(--bg); }
+  .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(200px, 19vw, 260px); gap: 14px;
+    grid-template-areas: "tours tours mice land" "tours tours yacht air" "visa passport hotel heli"; }
+  .tile { position: relative; overflow: hidden; border-radius: 24px; color: #fff; text-decoration: none; isolation: isolate; background: var(--char); box-shadow: 0 1px 2px oklch(0 0 0 / .06), 0 8px 24px oklch(0 0 0 / .06); }
+  .tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: scale 700ms var(--ease-out); }
+  .tile > img.region { inset: auto; width: calc(100% / var(--w)); height: calc(100% / var(--h)); left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); object-fit: fill; }
+  .tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, oklch(0.16 0.005 260 / .86) 0%, oklch(0.16 0.005 260 / .35) 45%, transparent 75%); }
+  .tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; pointer-events: none; }
+  /* One glass recipe for every frosted piece: same tint, blur, hairline and top highlight; content always centred */
+  .glass { background: oklch(0.2 0.005 260 / .42); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / .14), inset 0 1px 0 oklch(1 0 0 / .18); color: #fff; }
+  .tile .glyph { position: absolute; top: 14px; left: 14px; width: 44px; height: 44px; padding: 0; border-radius: 14px; display: grid; place-items: center; }
+  .tile .glyph svg { display: block; width: 20px; height: 20px; stroke-width: 1.75; }
+  .tile .tx { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 20px; display: grid; gap: 6px; }
+  .tile b { font: 700 1.1875rem/1.15 var(--display); letter-spacing: -0.02em; }
+  .tile span.s { color: #e2e4e8; font-size: .875rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile.big b { font-size: clamp(1.75rem, 2.6vw, 2.4rem); letter-spacing: -0.035em; }
+  .tile.big .tx { padding: 28px; gap: 10px; } .tile.big span.s { font-size: 1rem; max-width: 34ch; -webkit-line-clamp: 3; }
+  .tile.big .go { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; font-weight: 600; color: var(--lime); }
+  .tile:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+  @media (hover: hover) { .tile:hover > img { scale: 1.05; } }
+  .tile { transition: scale 160ms var(--ease-out); } .tile:active { scale: .985; }
+  @media (max-width: 1000px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 190px; grid-template-areas: "tours tours" "tours tours" "mice land" "yacht air" "visa passport" "hotel heli"; } }
+  @media (max-width: 420px) { .bento { gap: 10px; grid-auto-rows: 168px; } .tile .tx { padding: 14px; } .tile b { font-size: 1.0625rem; } .tile span.s { display: none; } .tile.big span.s { display: -webkit-box; } }
+
+  /* 4b · Popular right now: one feature card, two side cards */
+  .tripsec { background: #fff; }
+  .picks-grid { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; }
+  .card { position: relative; display: grid; border-radius: 26px; overflow: hidden; color: var(--ink); text-decoration: none; background: var(--bg);
+    box-shadow: 0 0 0 1px oklch(0 0 0 / .06), 0 1px 2px oklch(0 0 0 / .05), 0 12px 32px oklch(0 0 0 / .06); transition: scale 160ms var(--ease-out), box-shadow 300ms ease; }
+  .card:active { scale: .985; }
+  .card .ph { position: relative; overflow: hidden; } .card .ph > img { transition: scale 700ms var(--ease-out); }
+  .card .body { display: grid; gap: 8px; padding: 20px 22px 22px; align-content: start; }
+  .card .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+  .card h3 { margin: 0; font: 700 1.5rem/1.1 var(--display); letter-spacing: -0.03em; color: var(--char); }
+  .card .where { color: var(--muted); font-size: .9375rem; }
+  .card .price { font-size: .9375rem; color: var(--muted); } .card .price b { display: block; font: 800 1.5rem/1.1 var(--display); letter-spacing: -0.03em; color: var(--char); font-variant-numeric: tabular-nums; }
+  .pills { position: absolute; z-index: 1; top: 14px; left: 14px; display: flex; gap: 6px; }
+  .pills span { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font: 700 .75rem/1 var(--body); letter-spacing: .02em; background: oklch(1 0 0 / .92); color: var(--char); }
+  .pills span.dk { background: var(--char); color: var(--lime); }
+  .card.feat { grid-row: span 2; grid-template-rows: 1fr auto; background: var(--char); color: #fff; }
+  .card.feat .ph { min-height: 340px; }
+  .card.feat h3 { color: #fff; font-size: clamp(1.9rem, 3vw, 2.75rem); } .card.feat .where, .card.feat .price { color: #b9bcc2; } .card.feat .price b { color: var(--lime); }
+  .card.feat .body { padding: 26px 28px 28px; } .card.feat .hl { color: #d9dbe0; line-height: 1.55; margin: 2px 0 6px; max-width: 46ch; }
+  .card.side { grid-template-columns: 44% 1fr; } .card.side .ph { height: 100%; min-height: 200px; }
+  .card .arrow-c { box-shadow: inset 0 0 0 1px oklch(0 0 0 / .1); } .card.feat .arrow-c { background: var(--lime); box-shadow: none; }
+  @media (hover: hover) { .card:hover .ph > img { scale: 1.05; } .card:hover .arrow-c { translate: 4px 0; } .card:hover { box-shadow: 0 0 0 1px oklch(0 0 0 / .08), 0 2px 4px oklch(0 0 0 / .06), 0 22px 48px oklch(0 0 0 / .1); } }
+  .card:focus-visible { outline: 3px solid var(--char); outline-offset: 3px; }
+  .all-trips { margin-top: 28px; display: flex; justify-content: center; }
+  @media (max-width: 860px) { .picks-grid { grid-template-columns: 1fr; grid-template-rows: none; } .card.feat { grid-row: auto; } .card.feat .ph { min-height: 0; aspect-ratio: 4 / 3; } }
+  @media (max-width: 480px) { .card.side { grid-template-columns: 38% 1fr; } .card .body { padding: 16px; } .card h3 { font-size: 1.25rem; } .card.side .hl { display: none; } }
+
+  /* 4c · About: photo collage, counting facts, accreditation */
+  .about { background: var(--char); color: #fff; overflow: hidden; }
+  .about .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .collage { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1.35fr 1fr; gap: 12px; aspect-ratio: 5 / 4; }
+  .collage .ph { border-radius: 22px; } .collage .ph::after { outline-color: oklch(1 0 0 / .1); }
+  .collage .ph:first-child { grid-column: span 2; } .collage .ph:first-child img { object-position: 50% 30%; }
+  .collage .badge { position: absolute; right: -10px; top: 24px; padding: 14px 18px; border-radius: 18px; background: var(--lime); color: var(--char); font: 700 .9375rem/1.2 var(--body); box-shadow: 0 12px 30px oklch(0 0 0 / .3); }
+  .collage .badge b { display: block; font: 800 1.75rem/1 var(--display); letter-spacing: -0.03em; }
+  .about h2 { color: #fff; max-width: 12ch; } .about h2 em { font-style: normal; color: var(--lime); }
+  .about .lede { color: #d9dbe0; font-size: 1.125rem; line-height: 1.6; max-width: 46ch; margin: 22px 0 0; text-wrap: pretty; }
+  .about .eyebrow { color: #a9acb2; } .about .eyebrow .n { background: var(--lime); color: var(--char); }
+  .facts { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid oklch(1 0 0 / .12); }
+  .facts li { padding: 20px 16px 0 0; }
+  .facts b { display: block; font: 800 clamp(2.2rem, 3.6vw, 3.25rem)/1 var(--display); letter-spacing: -0.04em; color: var(--lime); font-variant-numeric: tabular-nums; }
+  .facts span { display: block; margin-top: 8px; color: #b9bcc2; font-size: .9375rem; line-height: 1.35; }
+  .accr { margin-top: 36px; padding: 18px 20px; border-radius: 20px; background: #fff; display: grid; gap: 12px; }
+  .accr p { margin: 0; color: var(--muted); font: 600 .75rem/1 var(--body); letter-spacing: .1em; text-transform: uppercase; }
+  .logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; gap: 12px 14px; }
+  .logos img { display: block; height: 40px; width: 100%; object-fit: contain; }
+  @media (max-width: 1000px) { .about .wrap { grid-template-columns: 1fr; } .collage { aspect-ratio: 4 / 3; } .collage .badge { right: 12px; } }
+  @media (max-width: 560px) { .logos { grid-template-columns: repeat(4, minmax(0, 1fr)); } .logos img { height: 36px; } .facts b { font-size: 2rem; } .facts span { font-size: .8125rem; } }
+
+
+  /* About: bottom spacing (the trip photos now live in "Go together.") */
+  .about { padding-bottom: clamp(56px, 7vw, 96px); }
+
+  /* 4d · FAQ: sticky help card, smooth accordion */
+  .faqsec { background: var(--bg); }
+  .faqsec .wrap { display: grid; grid-template-columns: minmax(0, 24rem) 1fr; gap: 32px clamp(32px, 6vw, 96px); align-items: start; }
+  .faq-side { position: sticky; top: 110px; }
+  .faq-side .lead { margin: 16px 0 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.55; max-width: 34ch; }
+  .help { margin-top: 28px; padding: 22px; border-radius: 22px; background: var(--char); color: #fff; display: grid; gap: 14px; box-shadow: 0 12px 32px oklch(0 0 0 / .12); }
+  .help b { font: 700 1.25rem/1.2 var(--display); letter-spacing: -0.02em; } .help p { margin: 0; color: #b9bcc2; line-height: 1.5; }
+  .help .acts { display: flex; gap: 8px; flex-wrap: wrap; } .help .btn { padding: 12px 18px; }
+  .qa-list { border-top: 1px solid var(--line); }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa h3 { margin: 0; }
+  .qa button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; background: none; border: 0; cursor: pointer; text-align: left;
+    font: 700 clamp(1.125rem, 1.6vw, 1.3125rem)/1.3 var(--display); letter-spacing: -0.02em; color: var(--char); -webkit-tap-highlight-color: transparent; }
+  .qa .pm { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px var(--line); transition: rotate 280ms var(--ease-out), background-color 200ms ease, box-shadow 200ms ease; }
+  .qa .pm svg { width: 16px; height: 16px; }
+  .qa button[aria-expanded="true"] .pm { rotate: 45deg; background: var(--lime); box-shadow: none; }
+  @media (hover: hover) { .qa button:hover .pm { box-shadow: inset 0 0 0 1px var(--char); } }
+  .qa button:focus-visible { outline: 2px solid var(--char); outline-offset: 4px; border-radius: 10px; }
+  .ans { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--ease-out); }
+  .qa.open .ans { grid-template-rows: 1fr; transition-duration: 380ms; }
+  .ans > div { overflow: hidden; }
+  .ans .in { padding: 0 64px 26px 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.6; opacity: 0; translate: 0 -6px; transition: opacity 180ms ease, translate 240ms var(--ease-out); }
+  .qa.open .ans .in { opacity: 1; translate: 0 0; transition-duration: 320ms; transition-delay: 60ms; }
+  .ans p { margin: 0 0 10px; } .ans ul { margin: 0; padding-left: 20px; } .ans li { margin-bottom: 6px; } .ans a { color: var(--char); font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .ans, .ans .in { transition: none; translate: none; } }
+  @media (max-width: 900px) { .faqsec .wrap { grid-template-columns: 1fr; } .faq-side { position: static; } .ans .in { padding-right: 0; } }
+
+  /* 4e · Visit us: CTA, minimap, contacts */
+  .foot > .wrap { display: block; }
+  .foot { background: var(--char); color: #fff; padding: clamp(72px, 9vw, 120px) 0 28px; }
+  .foot .cta-row { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; padding-bottom: clamp(40px, 5vw, 64px); }
+  .foot h2 { font-size: clamp(2.6rem, 6vw, 5.6rem); line-height: .92; letter-spacing: -0.045em; margin: 0; max-width: 12ch; } .foot h2 em { font-style: normal; color: var(--lime); }
+  .visit { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+  .map { position: relative; min-height: 380px; border-radius: 26px; overflow: hidden; background: #3a3c41; isolation: isolate; }
+  .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(.9) contrast(1.02); transition: filter 400ms ease; }
+  @media (hover: hover) { .map:hover iframe { filter: none; } }
+  .map::after { content: ""; position: absolute; inset: 0; border-radius: inherit; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; pointer-events: none; }
+  .map .here { position: absolute; z-index: 1; left: 16px; top: 16px; right: 16px; max-width: 380px; display: flex; gap: 14px; align-items: center; padding: 14px 14px 14px 16px; border-radius: 18px;
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / .14), inset 0 1px 0 oklch(1 0 0 / .18), 0 12px 30px oklch(0 0 0 / .3); }
+  .map .here .dot { position: relative; width: 14px; height: 14px; flex: none; border-radius: 50%; background: var(--lime); }
+  .map .here .dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--lime); opacity: 0; animation: ping 2.4s var(--ease-out) infinite; }
+  @keyframes ping { 0% { scale: .6; opacity: .8; } 100% { scale: 1.8; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .map .here .dot::after { animation: none; } }
+  .map .here div { flex: 1; min-width: 0; font-size: .875rem; line-height: 1.4; color: #d9dbe0; } .map .here b { display: block; color: #fff; font-size: .9375rem; }
+  .map .here .btn { padding: 11px 16px; font-size: .875rem; }
+  .reach-us { display: grid; gap: 12px; align-content: start; }
+  .cbox { padding: 20px 22px; border-radius: 22px; background: oklch(1 0 0 / .05); box-shadow: inset 0 0 0 1px oklch(1 0 0 / .08); }
+  .foot h3 { margin: 0 0 12px; font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #a9acb2; }
+  .foot address { font-style: normal; color: #d9dbe0; line-height: 1.6; }
+  .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .foot a { color: #fff; text-decoration: none; } .foot li a { color: #d9dbe0; transition: color 150ms ease; }
+  @media (hover: hover) { .foot li a:hover { color: #fff; } }
+  .foot .tel b { display: block; font: 700 1.375rem/1.2 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #fff; }
+  .social { display: flex; gap: 8px; }
+  .social a { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0 / .08); color: #fff; transition: background-color 150ms ease, scale 160ms var(--ease-out); }
+  .social a:active { scale: .94; } @media (hover: hover) { .social a:hover { background: oklch(1 0 0 / .16); } }
+  .social svg { width: 18px; height: 18px; }
+  .explore { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 28px 0; margin-top: 28px; border-top: 1px solid oklch(1 0 0 / .1); }
+  .explore a { color: #d9dbe0; font-weight: 500; } @media (hover: hover) { .explore a:hover { color: #fff; } }
+  .legal { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid oklch(1 0 0 / .1); color: #a9acb2; font-size: .875rem; }
+  .legal .logo img { height: 36px; }
+  @media (max-width: 900px) { .visit { grid-template-columns: 1fr; } .map { min-height: 320px; } }
+  @media (max-width: 420px) { .map .here { flex-wrap: wrap; } .map .here .btn { width: 100%; justify-content: center; } }
+  @media (prefers-reduced-motion: reduce) { .wbar.rise-in { opacity: 1; translate: 0 -50%; transition: none; } .nav, .nav[data-hidden] { transform: none; } }
+</style>
+</head>
+<body>
+<header class="nav" data-bar id="nav">
+  <div class="pill" id="pill">
+    <div class="row">
+      <a class="logo" href="#top"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel, home"></a>
+      <nav class="links" aria-label="Main">
+        <a href="#where" data-sec="where">Plan a trip</a>
+        <a href="#reels" data-sec="reels">Group trips</a>
+        <a href="#services" data-sec="services">What we do</a>
+        <a href="#trips" data-sec="trips">Tours &amp; packages</a>
+        <a href="#about" data-sec="about">About us</a>
+        <a href="#faq" data-sec="faq">FAQs</a>
+      </nav>
+      <div class="act">
+        <a class="call" href="tel:+63288870943" aria-label="Call MEP, (02) 8887-0943"><span class="round" data-icon="phone"></span><span><small>Call us</small><b>(02) 8887-0943</b></span></a>
+        <a class="cta" href="#where" data-quote>Get a quote</a>
+        <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="panel"><svg class="h" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Menu</span></button>
+      </div>
+    </div>
+    <div class="panel" id="panel" role="region" aria-label="Menu" inert><div class="pin-in">
+      <div class="mega">
+        <details class="fold" open><summary>Philippines <span data-icon="chev"></span></summary><h3>Philippines</h3><ul id="m-ph"></ul><a class="all" href="#" data-mclose>All Philippine trips <span data-icon="arrow"></span></a></details>
+        <div>
+          <details class="fold"><summary>Abroad <span data-icon="chev"></span></summary><h3>Abroad</h3><ul id="m-ab"></ul><a class="all" href="#" data-mclose>All trips abroad <span data-icon="arrow"></span></a></details>
+          <nav class="more" aria-label="More">
+            <a href="#reels" data-mclose>Group trips <span data-icon="arrow"></span></a>
+            <a href="#services" data-mclose>Services &amp; visas <span data-icon="arrow"></span></a>
+            <a href="#about" data-mclose>About us <span data-icon="arrow"></span></a>
+            <a href="#faq" data-mclose>FAQ <span data-icon="arrow"></span></a>
+          </nav>
+        </div>
+        <a class="feature" href="#reels" data-mclose><img src="media/hero/fort-santiago-wide.jpg" alt="" loading="lazy"><div><small>Group day tours</small><b>Intramuros &amp; old Manila</b></div></a>
+      </div>
+      <div class="reach">
+        <a href="tel:+63288870943"><span data-icon="phone"></span><span>Call<small>(02) 8887-0943</small></span></a>
+        <a href="#"><span data-icon="chat"></span><span>Text us<small>0917-868-9974</small></span></a>
+        <a href="mailto:reservations@meptravel.com"><span data-icon="mail"></span><span>Email<small>reservations@meptravel.com</small></span></a>
+        <a class="cta" href="#where" data-quote data-mclose>Get a group quote <span data-icon="arrow"></span></a>
+      </div>
+    </div></div>
+  </div>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<main>
+  <section class="stage" id="top" data-expand data-static-when="(orientation: landscape) and (max-height: 500px), (horizontal-viewport-segments: 2)">
+    <div class="pin">
+      <div class="intro"><div class="wrap">
+        <h1 class="display rise"><span class="l">We plan it.</span> <span class="l">You just <em>show up.</em></span></h1>
+        <p class="rise d1">Group trips for companies, schools and families, around the Philippines and abroad, since&nbsp;2014.</p>
+        <div class="btns rise d2"><a class="btn btn-dark press" href="#where" data-quote>Get a group quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#trips">See our trips</a></div>
+      </div></div>
+      <div class="frame" id="frame">
+        <div class="slide"><picture><source media="(orientation: portrait)" srcset="media/hero/atrium-tall.jpg"><img class="fill" src="media/hero/atrium-wide.jpg" alt="A tour group sitting on the white stairs of the National Museum atrium while a guide talks" style="object-position: 55% 55%"></picture></div>
+        <div class="slide"><picture><source media="(orientation: portrait)" srcset="media/hero/fort-santiago-tall.jpg"><img class="fill" src="media/hero/fort-santiago-wide.jpg" alt="The group with umbrellas in front of the old stone gate of Fort Santiago, under a bright blue sky" loading="lazy" style="object-position: 50% 62%"></picture></div>
+        <div class="slide"><picture><source media="(orientation: portrait)" srcset="media/hero/luneta-tall.jpg"><img class="fill" src="media/hero/luneta-wide.jpg" alt="The group posing in front of the Rizal Monument in Manila on a clear day" loading="lazy" style="object-position: 50% 55%"></picture></div>
+        <ul class="places" aria-hidden="true"><li class="on"><span>National Museum</span></li><li><span>Fort Santiago</span></li><li><span>Rizal Park</span></li></ul>
+      </div>
+      <div class="over" data-show="0.2" data-hide="0.44"><div class="wrap">
+        <p class="eyebrow">First stop · National Museum of Natural History</p>
+        <h2 class="display">We plan it. You enjoy it.</h2>
+        <p>A company outing we ran last week. It started with a guide who knows the stories and time to look around.</p>
+      </div></div>
+      <div class="over" data-show="0.55" data-hide="0.7"><div class="wrap">
+        <p class="eyebrow">Next · Fort Santiago, Intramuros</p>
+        <h2 class="display">Bring the whole office.</h2>
+        <p>Then a walk through old Manila. The coach, the guide and every entrance fee were in one quote.</p>
+      </div></div>
+      <div class="over" data-show="0.81" data-hide="1.01"><div class="wrap">
+        <p class="eyebrow">Last stop · Rizal Park, Manila</p>
+        <h2 class="display">Everyone in the picture.</h2>
+        <p>One day, one plan, one price for the whole group. Where should yours go?</p>
+      </div></div>
+    </div>
+  </section>
+
+  <div class="bridge" id="where"><div class="wrap">
+    <form class="wbar rise-in" id="wbar" novalidate aria-labelledby="wt">
+      <div class="wt"><small>Plan a trip</small><b id="wt">Where to next?</b></div>
+      <div class="f"><label for="w-where">Where to</label><input id="w-where" list="dests" placeholder="Coron, Japan, or not sure yet" autocomplete="off"></div>
+      <div class="f"><label for="w-when">When</label><input id="w-when" type="month"></div>
+      <div class="f"><span class="lb" id="pax-l">How many (pax)</span>
+        <div class="step"><button type="button" data-d="-1" aria-label="One fewer person">−</button><input id="w-pax" inputmode="numeric" value="20" aria-labelledby="pax-l"><button type="button" data-d="1" aria-label="One more person">+</button></div></div>
+      <button class="btn btn-lime press" type="submit">Get my quote <span data-icon="arrow"></span></button>
+    </form>
+    <datalist id="dests"></datalist>
+  </div></div>
+
+  <section class="reelsec" id="reels" data-media>
+    <div class="wrap">
+      <div class="after">
+        <div class="picks" id="picks"><span>Popular:</span></div>
+        <p class="next" id="next" aria-live="polite"><b>Next:</b> your name and how to reach you.</p>
+      </div>
+      <div class="go" id="go"></div>
+    </div>
+  </section>
+
+  <section class="sec svcsec" id="services"><div class="wrap">
+    <div class="sec-hd"><div class="rv"><p class="eyebrow dk"><span class="n">01</span>What we do</p><h2 class="display">One team for the whole trip.</h2></div><p class="rv" style="--i:1">Flights, rooms, tours, visas and the coach to get there. Ask for one thing or all of it, and we quote it together.</p></div>
+    <div class="bento" id="svcList"></div>
+  </div></section>
+
+  <section class="sec tripsec" id="trips"><div class="wrap">
+    <div class="sec-hd"><div class="rv"><p class="eyebrow dk"><span class="n">02</span>Popular right now</p><h2 class="display">Trips groups keep booking.</h2></div><p class="rv" style="--i:1">Ready-made itineraries with hotels, transfers and tours sorted. We adjust the dates and size to your group.</p></div>
+    <div class="picks-grid" id="tripList"></div>
+    <div class="all-trips rv"><a class="btn btn-dark press" href="#">See all 6 trips <span data-icon="arrow"></span></a></div>
+  </div></section>
+
+  <section class="sec about" id="about"><div class="wrap">
+    <div class="collage rv">
+      <div class="ph"><img src="media/intramuros/mep-team.jpg" alt="Three MEP staff in red company shirts smiling at the camera" loading="lazy"></div>
+      <div class="ph"><img src="media/mep/zoo-guide-tagaytay.jpg" alt="A guide showing a tour group the aviary" loading="lazy"></div>
+      <div class="ph"><img src="media/mep/island-arrival.jpg" alt="Guests stepping off a boat and getting a welcome lei on the beach" loading="lazy" style="object-position:40% 40%"></div>
+      <div class="badge">Since<b>21 July 2014</b></div>
+    </div>
+    <div>
+      <p class="eyebrow rv"><span class="n">03</span>About us</p>
+      <h2 class="display rv" style="--i:1">The red shirts <em>are us.</em></h2>
+      <p class="lede rv" style="--i:2">M.E.P. Sabio Travel plans trips from Las Piñas. We tailor tours in the Philippines and abroad, and organise team building, group outings and company events. Booking as a group keeps the trip affordable and gives everyone the same good day.</p>
+      <ul class="facts rv" style="--i:3"><li><b data-count="12">12</b><span>years planning trips</span></li><li><b data-count="8">8</b><span>tourism bodies accredit us</span></li><li><b data-count="9">9</b><span>services under one roof</span></li></ul>
+      <div class="accr rv" style="--i:4"><p>Accredited regular member of</p><ul class="logos"><li><img src="media/accreditation/dot.png" alt="Department of Tourism" loading="lazy"></li><li><img src="media/accreditation/bi.png" alt="Bureau of Immigration" loading="lazy"></li><li><img src="media/accreditation/ptaa.png" alt="Philippine Travel Agencies Association" loading="lazy"></li><li><img src="media/accreditation/tpb.png" alt="Tourism Promotions Board Philippines" loading="lazy"></li><li><img src="media/accreditation/philtoa.png" alt="Philippine Tour Operators Association" loading="lazy"></li><li><img src="media/accreditation/naitas.png" alt="National Association of Independent Travel Agencies" loading="lazy"></li><li><img src="media/accreditation/tcp.png" alt="Tourism Congress of the Philippines" loading="lazy"></li><li><img src="media/accreditation/wit.png" alt="Women in Travel Manila" loading="lazy"></li></ul></div>
+    </div>
+  </div>
+  </section>
+
+  <section class="sec faqsec" id="faq"><div class="wrap">
+    <div class="faq-side">
+      <p class="eyebrow dk rv"><span class="n">04</span>FAQs</p>
+      <h2 class="display rv" style="--i:1">Questions we get a lot.</h2>
+      <p class="lead rv" style="--i:2">The quick answers. Anything else, a real person picks up.</p>
+      <div class="help rv" style="--i:3"><b>Still unsure?</b><p>Call the office or send us your group's details and we'll walk you through it.</p>
+        <div class="acts"><a class="btn btn-lime press" href="tel:+63288870943"><span data-icon="phone"></span> (02) 8887-0943</a><a class="btn btn-line press" href="mailto:reservations@meptravel.com">Email us</a></div></div>
+    </div>
+    <div class="qa-list"><div class="qa open rv" style="--i:0"><h3><button type="button" id="q0" aria-expanded="true" aria-controls="a0">Are you a registered travel agency?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a0" role="region" aria-labelledby="q0"><div><div class="in"><p>Yes. MEP is an accredited member of the Department of Tourism (DOT), the Bureau of Immigration (BI), PTAA, PHILTOA, NAITAS, the Tourism Promotions Board (TPB), Tourism Congress of the Philippines (TCP) and Women in Travel.</p></div></div></div></div><div class="qa rv" style="--i:1"><h3><button type="button" id="q1" aria-expanded="false" aria-controls="a1">Is a quotation free?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a1" role="region" aria-labelledby="q1" inert><div><div class="in"><p>Yes. Tell us your name, how to reach you, how many are travelling, your dates and where you want to go, plus anything we should know (no airfare, infants or seniors in the group). We send a proposal as soon as we can.</p></div></div></div></div><div class="qa rv" style="--i:2"><h3><button type="button" id="q2" aria-expanded="false" aria-controls="a2">Do you handle company events and MICE?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a2" role="region" aria-labelledby="q2" inert><div><div class="in"><p>Yes. Meetings, incentive trips, conferences and events, local and abroad, are a speciality of the team, along with team building and group outings.</p></div></div></div></div><div class="qa rv" style="--i:3"><h3><button type="button" id="q3" aria-expanded="false" aria-controls="a3">How do I pay?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a3" role="region" aria-labelledby="q3" inert><div><div class="in"><p>By cheque or cash deposit over the counter at BDO or Security Bank.</p></div></div></div></div><div class="qa rv" style="--i:4"><h3><button type="button" id="q4" aria-expanded="false" aria-controls="a4">What do you need from me to book?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a4" role="region" aria-labelledby="q4" inert><div><div class="in"><ul><li>Philippine trips: a copy of a valid government ID.</li><li>Trips abroad: a passport valid for at least 6 months, and a visa if the country needs one. Passports and visas must be in good condition, with no water damage, tears, unofficial marks or missing pages.</li></ul></div></div></div></div><div class="qa rv" style="--i:5"><h3><button type="button" id="q5" aria-expanded="false" aria-controls="a5">What is your refund policy?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></h3><div class="ans" id="a5" role="region" aria-labelledby="q5" inert><div><div class="in"><p>Refunds follow the rules of the airline, hotel or supplier. If they approve a refund, we pass it on, less any service fees or costs they don’t return. Email <a href="mailto:reservations@meptravel.com">reservations@meptravel.com</a> and the team will review your request and reply within 24 hours.</p></div></div></div></div></div>
+  </div></section>
+</main>
+
+<footer class="foot" id="contact"><div class="wrap">
+  <div class="cta-row"><h2 class="display rv">Where should the group <em>go next?</em></h2><a class="btn btn-lime press rv" style="--i:1" href="#where" data-quote>Get a free quote <span data-icon="arrow"></span></a></div>
+  <div class="visit">
+    <div class="map rv" id="map">
+      <iframe title="Map showing MEP Sabio Travel's office in Pulang Lupa Dos, Las Piñas City" src="https://www.openstreetmap.org/export/embed.html?bbox=120.9885%2C14.4578%2C120.9995%2C14.4648&amp;layer=mapnik&amp;marker=14.461188%2C120.993982" loading="lazy"></iframe>
+      <div class="here glass" style="background:oklch(0.2 0.005 260 / .78)"><span class="dot" aria-hidden="true"></span><div><b>MEP Sabio Travel</b>2/F Unit 205 SMB Building, Las Piñas</div><a class="btn btn-lime press" href="https://www.google.com/maps/dir/?api=1&amp;destination=14.461188,120.993982" target="_blank" rel="noopener">Directions</a></div>
+    </div>
+    <div class="reach-us">
+      <div class="cbox rv" style="--i:1"><h3>Visit us</h3><address>2/F Unit 205 SMB Building,<br>#27 Naga Road, Pulang Lupa Dos,<br>Las Piñas City</address></div>
+      <div class="cbox rv" style="--i:2"><h3>Call or text</h3><ul class="tel"><li><a href="tel:+63288870943"><b>(02) 8887-0943</b></a></li><li><a href="tel:+639178689974">0917-868-9974</a> · <a href="tel:+639215795145">0921-579-5145</a></li></ul></div>
+      <div class="cbox rv" style="--i:3"><h3>Write or follow</h3><ul><li><a href="mailto:reservations@meptravel.com">reservations@meptravel.com</a></li></ul>
+        <div class="social" style="margin-top:14px"><a href="https://www.facebook.com/mepsabiotravel" target="_blank" rel="noopener" aria-label="MEP on Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a><a href="https://www.instagram.com/mepsabiotravel_/" target="_blank" rel="noopener" aria-label="MEP on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01"/></svg></a><a href="https://www.youtube.com/channel/UCfj2L9G02CAO88DvlRDwqeg" target="_blank" rel="noopener" aria-label="MEP on YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></a></div></div>
+    </div>
+  </div>
+  <nav class="explore" aria-label="Explore"><a href="#services">What we do</a><a href="#trips">Tour packages</a><a href="#about">About us</a><a href="#faq">FAQs</a><a href="#">Visa assistance</a><a href="#">Gallery</a><a href="#">Travel tips</a></nav>
+  <div class="legal"><a class="logo" href="#top"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel, back to top"></a><span>© 2026 MEP Sabio Travel Services · Terms and conditions</span></div>
+</div></footer>
+<dialog data-sheet></dialog>
+
+<div class="study"><div class="wrap"><span>Q · Home v2: Unfold → Where to next → Reels</span><a href="heroes.html">All hero studies</a></div></div>
+
+<script src="data.js"></script>
+<script src="r4.js"></script>
+<script src="hero.js"></script>
+<script src="go.js"></script>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = document.documentElement;
+  const nav = document.getElementById("nav");
+  const stage = document.querySelector(".stage");
+  const bar = document.getElementById("wbar");
+
+  /* Hero story: unfold the first photo, then scroll through the day (crossfades driven by --p from hero.js). */
+  const slides = [...document.querySelectorAll(".slide")], overs = [...document.querySelectorAll(".over")], dots = [...document.querySelectorAll(".places li")];
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const story = () => {
+    const p = parseFloat(stage.style.getPropertyValue("--p")) || 0, still = stage.classList.contains("static");
+    // Each next photo slides up over the last one; the one underneath drifts up a little and darkens.
+    const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const f2 = still ? 0 : ease(clamp((p - 0.44) / 0.11)), f3 = still ? 0 : ease(clamp((p - 0.70) / 0.11));
+    slides[0].style.translate = `0 ${-12 * f2}%`; slides[0].style.setProperty("--dim", (0.55 * f2).toFixed(3));
+    slides[1].style.translate = `0 ${(1 - f2) * 100 - 12 * f3}%`; slides[1].style.setProperty("--dim", (0.55 * f3).toFixed(3));
+    slides[2].style.translate = `0 ${(1 - f3) * 100}%`;
+    // slow push-in on each photo while it's on screen
+    slides.forEach((s, i) => { const a = [0.26, 0.5, 0.76][i], b = [0.55, 0.81, 1][i]; s.style.setProperty("--k", (1.06 - 0.06 * clamp((p - a) / (b - a))).toFixed(4)); });
+    const cur = f3 > 0.5 ? 2 : f2 > 0.5 ? 1 : 0;
+    dots.forEach((d, i) => d.classList.toggle("on", i === cur));
+    overs.forEach((o, i) => { const on = still ? i === 0 : p >= +o.dataset.show && p < +o.dataset.hide; o.classList.toggle("on", on); o.inert = !on; });
+  };
+  new MutationObserver(story).observe(stage, { attributes: true, attributeFilter: ["style", "class"] }); story();
+
+  /* The bar straddles the hero edge: share half its height with the photo and the Reels. */
+  new ResizeObserver(() => root.style.setProperty("--half", Math.round(bar.offsetHeight / 2) + "px")).observe(bar);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { bar.classList.add("in"); o.disconnect(); } }, { threshold: 0.3 }).observe(bar);
+
+  /* Navbar: stays put through the hero; after it, hides on scroll down and comes back on scroll up. */
+  let lastY = scrollY;
+  addEventListener("scroll", () => {
+    const y = scrollY, past = y > stage.offsetTop + stage.offsetHeight - innerHeight * 0.5;
+    const open = pill.classList.contains("open") || nav.contains(document.activeElement);
+    nav.toggleAttribute("data-hidden", !reduce && past && y > lastY + 4 && !open);
+    if (y < lastY - 4 || !past) nav.removeAttribute("data-hidden");
+    lastY = y;
+  }, { passive: true });
+
+  /* Where you are: underline the matching link. */
+  const secLinks = [...nav.querySelectorAll("[data-sec]")];
+  const mark = (id) => secLinks.forEach((a) => a.toggleAttribute("aria-current", a.dataset.sec === id));
+  new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) mark(e.target.id === "top" ? "" : e.target.id); }), { rootMargin: "-45% 0px -50% 0px" })
+    .observe(stage);
+  [bar.closest(".bridge"), document.getElementById("reels")].forEach((el) => new IntersectionObserver(([e]) => { if (e.isIntersecting) mark(el.id); }, { rootMargin: "-40% 0px -55% 0px" }).observe(el));
+
+  /* Every "Get a quote" goes to the bar and puts you in the first field. */
+  const where = document.getElementById("w-where");
+  document.querySelectorAll("[data-quote]").forEach((a) => a.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    setMenu(false, false);
+    const y = bar.getBoundingClientRect().top + scrollY - innerHeight * 0.3;
+    scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+    setTimeout(() => where.focus({ preventScroll: true }), reduce ? 0 : 500);
+  }));
+
+  /* Menu: the pill grows into the Destinations panel. Esc, the scrim or any link closes it. */
+  const pill = document.getElementById("pill"), panel = document.getElementById("panel"), mb = document.getElementById("menuBtn"), scrim = document.getElementById("scrim");
+  function setMenu(open, refocus = true) {
+    pill.classList.toggle("open", open); scrim.classList.toggle("on", open); panel.inert = !open; mb.setAttribute("aria-expanded", String(open));
+    if (open) { nav.removeAttribute("data-hidden"); [...panel.querySelectorAll("a, summary")].find((e) => e.offsetParent)?.focus({ preventScroll: true }); }
+    else if (refocus && pill.contains(document.activeElement)) mb.focus();
+  }
+  mb.addEventListener("click", () => setMenu(!pill.classList.contains("open")));
+  scrim.addEventListener("click", () => setMenu(false));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && pill.classList.contains("open")) setMenu(false); });
+  panel.addEventListener("click", (e) => { if (e.target.closest("[data-mclose]") && !e.target.closest("[data-quote]")) setMenu(false, false); });
+  const peso = (n) => "₱" + n.toLocaleString("en-PH");
+  const tripList = (arr) => arr.map((t) => `<li><a href="#" data-mclose>${t.dest.split(",")[0]} <small>from ${peso(t.price)}</small></a></li>`).join("");
+  document.getElementById("m-ph").innerHTML = tripList((window.MEP?.trips || []).filter((t) => t.region === "Domestic"));
+  document.getElementById("m-ab").innerHTML = tripList((window.MEP?.trips || []).filter((t) => t.region === "International"));
+  // On wide screens both trip lists stay open; on phones they fold.
+  const wide = matchMedia("(min-width: 861px)");
+  const folds = () => document.querySelectorAll(".fold").forEach((d, i) => { d.open = wide.matches || i === 0; });
+  wide.addEventListener("change", folds); folds();
+  if (new URLSearchParams(location.search).get("menu")) setMenu(true);
+
+  /* The framed photo starts just under the headline and buttons, whatever their height */
+  const intro = document.querySelector(".intro"), frame = document.querySelector(".frame");
+  const fit = () => { const h = intro.parentElement.offsetHeight; if (!h) return;
+    const top = Math.min(Math.max((intro.offsetHeight + 28) / h, 0.4), 0.64); frame.style.setProperty("--T", (top * 100).toFixed(2) + "%"); };
+  new ResizeObserver(fit).observe(intro); addEventListener("resize", fit); fit();
+
+  /* What we do (bento) and Popular right now, from the same data the CMS publishes */
+  const M = window.MEP || { trips: [], services: [] };
+  const R = window.R4;
+  const order = ["tours", "mice", "land", "yacht", "air", "visa", "passport", "hotel", "heli"];
+  const own = (f, pos = "50% 50%") => `<img src="media/mep/${f}.jpg" alt="" loading="lazy" style="object-position:${pos}">`;
+  const svcImg = { tours: own("atlas-studios-group", "50% 62%"), mice: own("team-building-hosts", "50% 30%"), land: own("coaches", "60% 50%"), hotel: own("cabin-room") };
+  const byKey = Object.fromEntries(M.services.map((v) => [v.key === "helicopter" ? "heli" : v.key, v]));
+  document.getElementById("svcList").innerHTML = order.filter((k) => byKey[k]).map((k, i) => { const v = byKey[k]; const big = k === "tours";
+    return `<a class="tile rv${big ? " big" : ""}" href="#where" data-quote style="grid-area:${k};--i:${i % 4}">${svcImg[k] || `<img src="media/${v.img}.jpg" alt="" loading="lazy">`}
+      <span class="glyph glass" data-icon="${v.key}" aria-hidden="true"></span><span class="tx"><b>${v.title}</b><span class="s">${v.summary}</span>${big ? `<span class="go">Plan a group trip <span data-icon="arrow"></span></span>` : ""}</span></a>`; }).join("");
+  const feat = M.trips.filter((t) => t.featured);
+  const img = (t) => (R ? R.tripImg(t) : `<img src="media/${t.img}.jpg" alt="" loading="lazy">`);
+  document.getElementById("tripList").innerHTML = feat.map((t, i) => `
+    <a class="card ${i === 0 ? "feat" : "side"} rv" href="#" data-trip="${t.id}" style="--i:${i}">
+      <div class="ph">${img(t)}<span class="pills"><span${i === 0 ? ' class="dk"' : ""}>${t.region === "Domestic" ? "Philippines" : "Abroad"}</span><span>${t.len}</span></span></div>
+      <div class="body"><h3>${t.title}</h3><span class="where">${t.dest}</span>${i === 0 ? `<p class="hl">${t.summary}</p>` : ""}
+        <div class="row"><span class="price">from<b>${peso(t.price)}</b></span><span class="arrow-c" data-icon="arrow"></span></div></div></a>`).join("");
+  document.querySelector(".all-trips .btn").firstChild.textContent = `See all ${M.trips.length} trips `;
+
+  /* FAQ accordion: several can be open; closed answers are skipped by keyboard and screen readers */
+  document.querySelectorAll(".qa button").forEach((b) => b.addEventListener("click", () => {
+    const qa = b.closest(".qa"), open = !qa.classList.contains("open");
+    qa.classList.toggle("open", open); b.setAttribute("aria-expanded", open); qa.querySelector(".ans").inert = !open;
+  }));
+
+  /* Reveal on scroll (once), and count the About facts up the first time they're seen */
+  document.documentElement.classList.add("js");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const count = (el) => { const to = +el.dataset.count; if (still) return; const t0 = performance.now(), d = 900;
+    const step = (t) => { const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); setTimeout(() => (el.textContent = to), d + 150); };
+  const rvIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add("in"); rvIO.unobserve(e.target);
+    e.target.querySelectorAll("[data-count]").forEach(count); }), { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
+  document.querySelectorAll(".rv").forEach((el) => (document.hidden ? el.classList.add("in") : rvIO.observe(el)));
+
+  ["services", "trips", "about", "faq"].forEach((id) => new IntersectionObserver(([e]) => { if (e.isIntersecting) mark(id); }, { rootMargin: "-40% 0px -55% 0px" }).observe(document.getElementById(id)));
+
+  /* Where to next? */
+  const trips = window.MEP?.trips || [];
+  document.getElementById("dests").innerHTML = [...new Set(["Coron, Palawan", ...trips.map((t) => t.dest)]), "Day tour near Manila", "Not sure yet"].map((d) => `<option value="${d}">`).join("");
+  const when = document.getElementById("w-when"); const now = new Date();
+  when.min = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const picks = document.getElementById("picks");
+  ["Coron, Palawan", ...trips.slice(0, 4).map((t) => t.dest)].forEach((d) => picks.insertAdjacentHTML("beforeend", `<button type="button" class="chip press" aria-pressed="false" data-dest="${d}">${d.split(",")[0]}</button>`));
+  picks.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-dest]"); if (!b) return;
+    picks.querySelectorAll("[data-dest]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    where.value = b.dataset.dest;
+  });
+  const pax = document.getElementById("w-pax");
+  document.querySelectorAll(".step [data-d]").forEach((b) => b.addEventListener("click", () => { pax.value = Math.max(1, Math.min(999, (parseInt(pax.value, 10) || 0) + +b.dataset.d)); }));
+  pax.addEventListener("input", () => { pax.value = pax.value.replace(/\D/g, "").slice(0, 3); });
+  bar.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const w = where.value.trim() || "somewhere (not sure yet)";
+    const m = when.value ? new Date(when.value + "-01").toLocaleDateString("en-PH", { month: "long", year: "numeric" }) : "dates to follow";
+    document.getElementById("next").innerHTML = `<b>Got it: ${w}, ${m}, ${pax.value || "?"} people.</b> Next would be your name and phone or email; it then lands in TravelOS as a new inquiry.`;
+  });
+})();
+</script>
+<script src="kit.js"></script>
+</body>
+</html>

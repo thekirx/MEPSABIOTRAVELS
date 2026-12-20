@@ -108,7 +108,7 @@ export function PaymentsLedger() {
                 return (
                   <tr key={b.id}>
                     <td>
-                      <Link href={`/bookings/view?id=${b.id}`}>
+                      <Link href={`/team/bookings/view?id=${b.id}`}>
                         <b>
                           {s.customers.find((c) => c.id === b.customerId)?.name}
                         </b>
@@ -164,7 +164,7 @@ export function PaymentsLedger() {
                         </button>
                         <Link
                           className="btn ghost small"
-                          href={`/payments?statement=${b.id}`}
+                          href={`/team/payments?statement=${b.id}`}
                           aria-label={`Statement for ${b.ref}`}
                         >
                           Statement
@@ -217,7 +217,7 @@ export function PaymentsLedger() {
                       </b>
                     </td>
                     <td>
-                      <Link href={`/payments?statement=${p.bookingId}`}>
+                      <Link href={`/team/payments?statement=${p.bookingId}`}>
                         {b?.ref}
                       </Link>
                     </td>

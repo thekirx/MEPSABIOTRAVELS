@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P · Unfold · MEP Sabio Travel (hero study)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="r4.css">
+<link rel="stylesheet" href="hero.css">
+<style>
+  /* P · Unfold. Apple product-page move: a calm headline over a framed photo, and as you scroll
+     the frame opens to fill the screen. Driven by scroll position (interruptible, no timeline),
+     only clip-path, opacity and transform change. Reduced motion shows the final layout, still. */
+  :root { --display: "Inter Tight", system-ui, sans-serif; --T: 53%; --S: 16%; --B: 4%; }
+  .stage { position: relative; height: 240svh; background: var(--bg); --p: 0; }
+  .pin { position: sticky; top: 72px; height: calc(100svh - 72px); overflow: hidden; }
+  .intro { position: absolute; inset: 0 0 auto; z-index: 1; text-align: center; padding-top: clamp(28px, 6vh, 72px);
+    opacity: calc(1 - var(--p) * 2.4); transform: translateY(calc(var(--p) * -48px)); }
+  .intro h1 { font: 800 clamp(3rem, 7.2vw, 7.4rem)/.92 var(--display); letter-spacing: -0.05em; margin: 0 auto; max-width: 13ch; color: var(--char); }
+  .intro h1 mark { background: var(--lime); color: var(--char); padding: 0 .12em; border-radius: .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .intro p { margin: 18px auto 0; max-width: 46ch; color: var(--muted); font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); }
+  .intro .btns { display: flex; gap: 10px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
+  .media { position: absolute; inset: 0; z-index: 2; background: var(--char);
+    clip-path: inset(calc(var(--T) * (1 - var(--p))) calc(var(--S) * (1 - var(--p))) calc(var(--B) * (1 - var(--p))) round calc(28px * (1 - var(--p)))); }
+  .media img { transform: translateY(calc((1 - var(--p)) * 26%)) scale(calc(1.06 - .06 * var(--p))); transform-origin: 50% 40%; }
+  .media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, oklch(0.16 0.005 260 / .82), oklch(0.16 0.005 260 / .2) 50%, transparent 75%); opacity: var(--p); }
+  .over { position: absolute; z-index: 3; left: 0; right: 0; bottom: clamp(28px, 6vh, 64px); color: #fff; opacity: 0; transform: translateY(16px);
+    transition: opacity 300ms ease, transform 400ms var(--ease-out); pointer-events: none; }
+  .stage.done .over { opacity: 1; transform: none; pointer-events: auto; transition-duration: 450ms, 600ms; }
+  .over h2 { font: 800 clamp(2.4rem, 5.4vw, 5.2rem)/.92 var(--display); letter-spacing: -0.045em; margin: 0; max-width: 14ch; }
+  .over .row { display: flex; justify-content: space-between; align-items: end; gap: 20px 40px; flex-wrap: wrap; margin-top: 18px; }
+  .over p { margin: 0; max-width: 46ch; color: #e8eaee; font-size: 1.125rem; }
+  .over .btn-line { color: #fff; }
+  .over .cap { margin-top: 18px; }
+  @media (max-width: 700px) {
+    .stage { --T: 56%; --S: 5%; --B: 3%; }
+    .pin { top: 64px; height: calc(100svh - 64px); }
+    .intro .btns .btn { flex: 1 1 auto; justify-content: center; }
+  }
+  /* Reduced motion: the finished layout, no pinning. */
+  .stage.static { height: auto; }
+  .stage.static .pin { position: static; height: auto; overflow: visible; display: grid; }
+  .stage.static .intro { position: static; opacity: 1; transform: none; padding-bottom: 32px; }
+  .stage.static .media { position: relative; height: 80svh; clip-path: none; }
+  .stage.static .media img { transform: none; }
+  .stage.static .over { opacity: 1; transform: none; pointer-events: auto; position: absolute; }
+  .stage.static .pin { position: relative; }
+</style>
+</head>
+<body>
+<header data-bar><div class="wrap">
+  <a class="logo" href="#"><img src="mep-logo-horizontal.png" alt="M.E.P. Sabio Travel"></a>
+  <nav><a href="#">Trips</a><a href="#">Group outings</a><a href="#">Services</a><a href="#">Contact</a></nav>
+  <a class="tel" href="#"><span data-icon="phone"></span>(02) 8887-0943</a>
+  <a class="btn btn-lime press" href="#">Get a quote</a>
+</div></header>
+
+<main>
+  <section class="stage" data-expand>
+    <div class="pin">
+      <div class="intro"><div class="wrap">
+        <h1 class="rise">We plan it. You just <mark>show up.</mark></h1>
+        <p class="rise d1">Group trips for companies, schools and families, in the Philippines and abroad, since 2014.</p>
+        <div class="btns rise d2"><a class="btn btn-dark press" href="#">Get a group quote <span data-icon="arrow"></span></a><a class="btn btn-line press" href="#">See trips</a></div>
+      </div></div>
+      <div class="media"><img class="fill" src="media/intramuros/luneta-group.jpg" alt="A large MEP tour group under a blue sky in front of the Rizal Monument, Manila" style="object-position:50% 62%"></div>
+      <div class="over"><div class="wrap">
+        <h2>The coach, the guide, the meals, the tickets.</h2>
+        <div class="row">
+          <p>All in one quote, with travel insurance on every package. Our team comes along on the day, so you can actually enjoy it.</p>
+          <a class="btn btn-lime press" href="#">Plan our trip <span data-icon="arrow"></span></a>
+        </div>
+        <span class="cap"><span data-icon="pin"></span>Rizal Park, Manila · an MEP company outing, December 2026</span>
+      </div></div>
+    </div>
+  </section>
+  <section class="peek" data-peek></section>
+</main>
+<div class="study"><div class="wrap"><span>Hero study P · Unfold</span><a href="heroes.html">All hero studies</a></div></div>
+<script src="data.js"></script>
+<script src="hero.js"></script>
+<script src="kit.js"></script>
+</body>
+</html>

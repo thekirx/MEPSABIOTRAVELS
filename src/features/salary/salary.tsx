@@ -156,7 +156,7 @@ export function Salary() {
           title="Only the owner can see salaries"
           tag={`Signed in as ${me.name}`}
           action={
-            <Link className="btn" href="/my-pay">
+            <Link className="btn" href="/team/my-pay">
               Open My pay
             </Link>
           }

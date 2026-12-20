@@ -1,11 +1,6 @@
-import { Suspense } from "react";
-import { Inquiries } from "@/features/inquiries/inquiries";
+import { MoveToTeam } from "@/features/legacy/move-to-team";
+// Old address from before TravelOS moved under /team.
 export default function Page() {
-  return (
-    <Suspense>
-      <Inquiries />
-    </Suspense>
-  );
+  return <MoveToTeam />;
 }
-
-export const metadata = { title: "People asking · MEP Sabio Travel" };
+export const metadata = { title: "TravelOS has moved", robots: { index: false } };

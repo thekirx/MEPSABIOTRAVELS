@@ -33,7 +33,7 @@ export function MyPay() {
           variant="white"
           title="You're the owner"
           action={
-            <Link className="btn" href="/salary">
+            <Link className="btn" href="/team/salary">
               Open Salary
             </Link>
           }
@@ -146,7 +146,7 @@ export function MyPay() {
                 {now.commissionBookings.map((b) => (
                   <tr key={b.id}>
                     <td>
-                      <Link href={`/bookings/view?id=${b.id}`}>{b.ref}</Link>
+                      <Link href={`/team/bookings/view?id=${b.id}`}>{b.ref}</Link>
                     </td>
                     <td>{money(b.price)}</td>
                     <td>

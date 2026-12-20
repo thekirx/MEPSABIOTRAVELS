@@ -1,0 +1,32 @@
+{
+  "source": {
+    "filename": "IMG_0238.MP4",
+    "duration": 6.2,
+    "resolution": "1280x720",
+    "fps": 30.0,
+    "codec": "h264",
+    "total_source_frames": 186
+  },
+  "frames": {
+    "target_count": 72,
+    "format": "webp",
+    "quality": 52,
+    "naming_pattern": "frame-{NNNN}.webp"
+  },
+  "recommended_scroll_height": "300vh",
+  "created": "2026-12-19T01:32:16",
+  "desktop": {
+    "resolution": "1080x1920",
+    "actual_count": 72,
+    "total_bytes": 5560430,
+    "avg_frame_bytes": 77228,
+    "total_mb": 5.3
+  },
+  "mobile": {
+    "resolution": "630x1120",
+    "actual_count": 72,
+    "total_bytes": 3064228,
+    "avg_frame_bytes": 42558,
+    "total_mb": 2.92
+  }
+}

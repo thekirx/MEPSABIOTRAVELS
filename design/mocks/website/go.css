@@ -1,0 +1,66 @@
+/* "Go together." — Reels + trip photos in one drifting gallery:
+   two rows of clips and photos moving slowly in opposite directions; tap any one to open it.
+   Every class is scoped under .go (and .go-lb for the viewer) so nothing clashes with the hero or nav. */
+.go { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+.go .glass, .go-lb .glass { background: oklch(0.2 0.005 260 / .42); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / .14), inset 0 1px 0 oklch(1 0 0 / .18); color: #fff; }
+.go .tag, .go-lb .tag { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; font: 600 .8125rem/1.2 var(--body); white-space: nowrap; }
+.go .tag svg, .go-lb .tag svg { width: 14px; height: 14px; flex: none; color: var(--lime); }
+
+/* Header */
+.go .go-hd { display: flex; justify-content: space-between; align-items: end; gap: 20px 40px; flex-wrap: wrap; margin: clamp(48px, 7vw, 96px) 0 clamp(24px, 4vw, 40px); }
+.go .go-hd .eyebrow { color: #a9acb2; }
+.go .go-hd h2 { font-size: clamp(2.8rem, 6.4vw, 6rem); line-height: .9; margin: 8px 0 0; } .go .go-hd h2 em { font-style: normal; color: var(--lime); }
+/* Panels: crossfade + small rise on enter, quicker exit */
+.go .pane { animation: go-in 260ms var(--ease-out) both; }
+.go .pane[hidden] { display: none; }
+@keyframes go-in { from { opacity: 0; translate: 0 10px; } }
+
+/* Shared tiles */
+.go .media { position: relative; overflow: hidden; border-radius: 22px; background: #3a3c41; isolation: isolate; border: 0; padding: 0; display: block; cursor: zoom-in;
+  transition: scale 160ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.go .media > img, .go .media > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 700ms var(--ease-out); }
+.go .media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; pointer-events: none; }
+.go .media .tag { position: absolute; left: 12px; bottom: 12px; z-index: 2; max-width: calc(100% - 24px); }
+.go .media .vid { position: absolute; top: 12px; right: 12px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
+.go .media .vid svg { width: 13px; height: 13px; margin-left: 2px; }
+.go .media:active { scale: .985; }
+.go .media:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+@media (hover: hover) { .go .media:hover > img, .go .media:hover > video { scale: 1.04; } }
+
+/* Gallery (drift) */
+.go .drift { display: grid; gap: 14px; }
+.go .row { display: flex; gap: 14px; width: max-content; animation: go-drift var(--dur, 90s) linear infinite; }
+.go .row.rev { animation-direction: reverse; }
+.go .drift:hover .row, .go .drift:focus-within .row, .go .drift.paused .row { animation-play-state: paused; }
+@keyframes go-drift { from { translate: 0 0; } to { translate: -50% 0; } }
+.go .row .media { height: clamp(220px, 24vw, 320px); aspect-ratio: var(--ar, 4 / 3); flex: none; }
+.go .drift-ctl { display: flex; align-items: center; gap: 12px; margin-top: 20px; color: #b9bcc2; font-size: .9375rem; }
+.go .drift-ctl button { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: oklch(1 0 0 / .1); color: #fff; transition: scale 160ms var(--ease-out); }
+.go .drift-ctl button:active { scale: .94; } .go .drift-ctl svg { width: 16px; height: 16px; }
+.go .drift-ctl button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .go .row { animation: none; } .go .drift { overflow-x: auto; } }
+@media (max-width: 560px) { .go .row .media { height: 200px; border-radius: 16px; } .go .row, .go .drift { gap: 10px; } .go .media .tag { font-size: .75rem; min-height: 26px; padding: 0 10px; left: 8px; bottom: 8px; } }
+
+.go .go-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: clamp(32px, 4vw, 56px); } .go .go-cta .btn-line { color: #fff; }
+
+/* Viewer */
+.go-lb { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #fff; overscroll-behavior: contain; }
+.go-lb::backdrop { background: oklch(0.1 0.005 260 / .92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.go-lb .st { position: absolute; inset: 64px 72px 88px; display: grid; place-items: center; transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1), scale 260ms cubic-bezier(0.23, 1, 0.32, 1); }
+@starting-style { .go-lb[open] .st { opacity: 0; scale: .96; } }
+.go-lb.closing .st { opacity: 0; scale: .98; transition-duration: 150ms; }
+.go-lb .st img, .go-lb .st video { max-width: 100%; max-height: 100%; border-radius: 18px; object-fit: contain; display: block; box-shadow: 0 30px 80px oklch(0 0 0 / .5); }
+.go-lb .nv, .go-lb .x { position: absolute; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.go-lb .nv { top: 50%; translate: 0 -50%; width: 52px; height: 52px; } .go-lb .nv.p { left: 14px; } .go-lb .nv.n { right: 14px; }
+.go-lb .x { top: 14px; right: 14px; width: 44px; height: 44px; }
+.go-lb .nv svg, .go-lb .x svg { width: 20px; height: 20px; }
+.go-lb button:active { scale: .94; } .go-lb button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.go-lb .meta { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; display: flex; gap: 8px; align-items: center; }
+.go-lb .count { font: 500 .9375rem/1 var(--body); font-variant-numeric: tabular-nums; color: #b9bcc2; }
+@media (max-width: 600px) { .go-lb .st { inset: 60px 10px 96px; } .go-lb .nv { top: auto; bottom: 18px; translate: none; width: 48px; height: 48px; } .go-lb .meta { bottom: 30px; } }
+@media (prefers-reduced-motion: reduce) { .go-lb .st { scale: 1 !important; transition: opacity 200ms ease; } .go .pane { animation: none; } }
+.go .drift.full { margin-inline: calc(50% - 50vw); padding-block: 4px; }
+.go .media .tag { overflow: hidden; text-overflow: ellipsis; display: block; line-height: 30px; } .go .media .tag svg { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+@media (max-width: 560px) { .go .media .tag { line-height: 26px; } }
+.go .go-lede { margin: 0; max-width: 38ch; color: #b9bcc2; font-size: 1.0625rem; line-height: 1.55; }

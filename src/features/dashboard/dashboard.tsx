@@ -119,7 +119,7 @@ export function Dashboard() {
               : "All done for today. Nice work."}
           </p>
         </div>
-        <Link className="btn lime" href="/inquiries?new=1">
+        <Link className="btn lime" href="/team/inquiries?new=1">
           + New inquiry
         </Link>
       </section>
@@ -160,7 +160,7 @@ export function Dashboard() {
       )}
       <div className="section-title">
         <h2>Leaving soon</h2>
-        <Link href="/bookings">See all trips →</Link>
+        <Link href="/team/bookings">See all trips →</Link>
       </div>
       <section className="g4">
         {upcoming(s)
@@ -179,7 +179,7 @@ export function Dashboard() {
                   people={b.travelers.length}
                   status={status.label}
                   tone={status.tone}
-                  href={`/bookings/view?id=${b.id}`}
+                  href={`/team/bookings/view?id=${b.id}`}
                 />
                 {b.services.some(
                   (x) => x.category === "Airfare" && x.status === "Issued",

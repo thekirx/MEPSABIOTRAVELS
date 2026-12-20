@@ -92,7 +92,7 @@ export function QuotationList() {
             {rows.map((q) => (
               <tr key={q.id}>
                 <td>
-                  <Link href={`/quotations/view?id=${q.id}`}>
+                  <Link href={`/team/quotations/view?id=${q.id}`}>
                     <strong>{q.ref}</strong>
                   </Link>
                   <p className="subtle-note">
@@ -112,7 +112,7 @@ export function QuotationList() {
                   <Link
                     aria-label={`Open ${q.ref}`}
                     className="text-link"
-                    href={`/quotations/view?id=${q.id}`}
+                    href={`/team/quotations/view?id=${q.id}`}
                   >
                     <ArrowUpRight size={15} />
                   </Link>
@@ -145,7 +145,7 @@ export function QuotationList() {
         <Button
           onClick={() => {
             const id = s.createQuotation(lead);
-            router.push(`/quotations/view?id=${id}`);
+            router.push(`/team/quotations/view?id=${id}`);
           }}
         >
           Create quotation

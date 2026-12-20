@@ -130,7 +130,7 @@ export function VisaCasePanel({
           <NoteForm onAdd={(n) => s.addVisaNote(v.id, n)} />
           <Link
             className="text-link visa-booking-link"
-            href={`/bookings/view?id=${v.bookingId}`}
+            href={`/team/bookings/view?id=${v.bookingId}`}
           >
             Open related booking <ArrowUpRight size={14} />
           </Link>

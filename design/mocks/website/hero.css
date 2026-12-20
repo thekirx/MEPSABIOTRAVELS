@@ -1,0 +1,51 @@
+/* Round 5 · hero studies. Shared parts only; each hero page owns its layout.
+   Rules from ui-ux-pro-max (video-first hero), apple-design and better-ui:
+   - moving media is muted, has a visible pause button, pauses off-screen, and shows a still under reduced motion
+   - text on photos sits on a measured scrim, never on raw sky
+   - one primary action per hero (lime), one quiet secondary */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
+
+/* Media fills its box */
+.fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+video.fill { background: #1d1e21; }
+
+/* Photo outline (better-ui): pure black/white at 10%, inset 1px */
+.outline { outline: 1px solid oklch(0 0 0 / .1); outline-offset: -1px; }
+.on-dark .outline, .outline-w { outline-color: oklch(1 0 0 / .1); }
+
+/* Pause / play control for moving media */
+.mbtn { position: absolute; z-index: 3; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0;
+  border: 1px solid transparent; color: #fff; background: oklch(0.18 0.005 260 / .55); backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%); cursor: pointer; transition: transform 160ms var(--ease-out), background-color 160ms ease; -webkit-tap-highlight-color: transparent; }
+.mbtn:active { transform: scale(.94); }
+.mbtn svg { width: 18px; height: 18px; }
+@media (hover: hover) { .mbtn:hover { background: oklch(0.18 0.005 260 / .75); } }
+.mbtn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+/* Place caption on media */
+.cap { display: inline-flex; align-items: center; gap: 8px; font: 500 .875rem/1.3 var(--body); color: #fff; }
+.cap svg { width: 15px; height: 15px; color: var(--lime); flex: none; }
+
+/* Crossfading slideshow with a slow drift (constant motion → linear) */
+[data-slides] { position: absolute; inset: 0; }
+[data-slides] > * { position: absolute; inset: 0; opacity: 0; transition: opacity 1400ms ease; }
+[data-slides] > .on { opacity: 1; }
+[data-slides] img { transform: scale(1.02); transition: transform 8000ms linear; }
+[data-slides] > .on img { transform: scale(1.1); }
+
+/* Promise strip under every hero, so the fold reads like a real site */
+.peek { background: var(--bg); padding: clamp(36px, 5vw, 64px) 0; }
+.peek ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.peek li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; font-weight: 500; line-height: 1.35; }
+.peek .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
+.peek .ic svg { width: 19px; height: 19px; }
+@media (max-width: 900px) { .peek ul { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .peek ul { grid-template-columns: 1fr; gap: 18px; } }
+.study { background: var(--char); color: #aeb0b6; padding: 28px 0; font-size: .9375rem; }
+.study .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+.study a { color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slides] img, [data-slides] > .on img { transform: none; transition: none; }
+  [data-slides] > * { transition: none; }
+}

@@ -1,5 +1,6 @@
-import { SettingsPage } from "@/features/settings/settings";
-export const metadata = { title: "Settings · MEP Sabio Travel" };
+import { MoveToTeam } from "@/features/legacy/move-to-team";
+// Old address from before TravelOS moved under /team.
 export default function Page() {
-  return <SettingsPage />;
+  return <MoveToTeam />;
 }
+export const metadata = { title: "TravelOS has moved", robots: { index: false } };
