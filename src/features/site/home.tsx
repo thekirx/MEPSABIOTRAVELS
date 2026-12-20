@@ -336,6 +336,10 @@ export function SiteHome() {
   const featured = [...trips.filter((t) => t.featured), ...trips.filter((t) => !t.featured)].slice(0, 3);
   const byKey = new Map(services.map((s) => [s.key, s]));
   const mobiles = contact.mobile.split(/·|,|\//).map((x) => x.trim()).filter(Boolean);
+  /* Boarding-pass footer: the first part of the address is the "gate" (unit and building), the rest is the street. */
+  const [first, ...streetParts] = contact.address.split(",").map((x) => x.trim());
+  const gate = streetParts.length ? first : "";
+  const street = streetParts.join(", ");
   const years = new Date().getFullYear() - 2014 - (new Date() < new Date(new Date().getFullYear(), 6, 21) ? 1 : 0);
 
   const tripList = (arr: PublicPackage[]) =>
@@ -498,7 +502,7 @@ export function SiteHome() {
 
       <main>
         <section className="stage" id="top" ref={stageRef}>
-          <div className="map-pin">
+          <div className="pin">
             <div className="intro" ref={introRef}>
               <div className="wrap">
                 <h1 className="display rise">
@@ -841,82 +845,106 @@ export function SiteHome() {
               Get a free quote <Icon name="arrow" />
             </a>
           </div>
-          <div className="visit">
-            <div className="map rv">
-              <iframe
-                title="Map showing MEP Sabio Travel's office in Pulang Lupa Dos, Las Piñas City"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=120.988482%2C14.457688%2C120.999482%2C14.464688&layer=mapnik"
-                loading="lazy"
-                tabIndex={-1}
-              />
-              <span className="map-pin" aria-hidden="true">
-                <span className="map-pin-dot" />
-                <span className="map-pin-tag">MEP</span>
-              </span>
-              <div className="here">
+          <div className="pass rv" aria-label="Visit MEP's office" role="group">
+            <div className="pass-main">
+              <div className="pass-route">
                 <div>
-                  <b>MEP Sabio Travel</b>2/F Unit 205 SMB Building, Las Piñas
+                  <span className="pass-code">YOU</span>
+                  <small>Wherever you are</small>
                 </div>
-                <a className="btn btn-lime press" href="https://www.google.com/maps/dir/?api=1&destination=14.461188,120.993982" target="_blank" rel="noopener noreferrer">
-                  Directions <Icon name="arrow" />
+                <span className="pass-line" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
+                  </svg>
+                </span>
+                <div className="to">
+                  <span className="pass-code">MEP</span>
+                  <small>Las Piñas office</small>
+                </div>
+              </div>
+              <dl className="pass-fields">
+                {gate && (
+                  <div>
+                    <dt>Gate</dt>
+                    <dd>{gate}</dd>
+                  </div>
+                )}
+                <div className="wide">
+                  <dt>Address</dt>
+                  <dd>
+                    <address>{street || contact.address}</address>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Call</dt>
+                  <dd>
+                    <a href={tel(contact.phone)}>{contact.phone}</a>
+                  </dd>
+                </div>
+                {mobiles.length > 0 && (
+                  <div>
+                    <dt>Text</dt>
+                    <dd>
+                      {mobiles.map((m, i) => (
+                        <span key={m}>
+                          {i > 0 && <br />}
+                          <a href={tel(m)}>{m}</a>
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Email</dt>
+                  <dd>
+                    <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                  </dd>
+                </div>
+              </dl>
+              <div className="pass-actions">
+                <a className="btn btn-char press" href="https://www.google.com/maps/dir/?api=1&destination=14.461188,120.993982" target="_blank" rel="noopener noreferrer">
+                  Get directions <Icon name="arrow" />
                 </a>
+                <a className="btn btn-line press" href={tel(contact.phone)}>
+                  Call the office
+                </a>
+                <div className="social">
+                    <a href={contact.facebookUrl || MEP_FACEBOOK} target="_blank" rel="noopener noreferrer" aria-label="MEP on Facebook">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                      </svg>
+                    </a>
+                    <a href="https://www.instagram.com/mepsabiotravel_/" target="_blank" rel="noopener noreferrer" aria-label="MEP on Instagram">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="2" y="2" width="20" height="20" rx="5" />
+                        <path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01" />
+                      </svg>
+                    </a>
+                    <a href="https://www.youtube.com/channel/UCfj2L9G02CAO88DvlRDwqeg" target="_blank" rel="noopener noreferrer" aria-label="MEP on YouTube">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+                        <path d="m10 15 5-3-5-3z" />
+                      </svg>
+                    </a>
+                  </div>
+              </div>
+            </div>
+            <div className="pass-stub">
+              <div className="pass-map">
+                <iframe
+                  title="Map showing MEP Sabio Travel's office in Pulang Lupa Dos, Las Piñas City"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=120.990482%2C14.458688%2C120.997482%2C14.463688&layer=mapnik"
+                  loading="lazy"
+                  tabIndex={-1}
+                />
+                <span className="pass-pin" aria-hidden="true">
+                  <span className="pass-pin-dot" />
+                  <span className="pass-pin-tag">MEP</span>
+                </span>
               </div>
               <a className="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
                 © OpenStreetMap
               </a>
-            </div>
-            <div className="reach-us">
-              <div className="cbox rv" style={{ "--i": 1 } as React.CSSProperties}>
-                <h3>Visit us</h3>
-                <address>{contact.address}</address>
-              </div>
-              <div className="cbox rv" style={{ "--i": 2 } as React.CSSProperties}>
-                <h3>Call or text</h3>
-                <ul className="tel">
-                  <li>
-                    <a href={tel(contact.phone)}>
-                      <b>{contact.phone}</b>
-                    </a>
-                  </li>
-                  {mobiles.length > 0 && (
-                    <li>
-                      {mobiles.map((m, i) => (
-                        <span key={m}>
-                          {i > 0 && " · "}
-                          <a href={tel(m)}>{m}</a>
-                        </span>
-                      ))}
-                    </li>
-                  )}
-                </ul>
-              </div>
-              <div className="cbox rv" style={{ "--i": 3 } as React.CSSProperties}>
-                <h3>Write or follow</h3>
-                <ul>
-                  <li>
-                    <a href={`mailto:${contact.email}`}>{contact.email}</a>
-                  </li>
-                </ul>
-                <div className="social" style={{ marginTop: 14 }}>
-                  <a href={contact.facebookUrl || MEP_FACEBOOK} target="_blank" rel="noopener noreferrer" aria-label="MEP on Facebook">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                    </svg>
-                  </a>
-                  <a href="https://www.instagram.com/mepsabiotravel_/" target="_blank" rel="noopener noreferrer" aria-label="MEP on Instagram">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="2" y="2" width="20" height="20" rx="5" />
-                      <path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01" />
-                    </svg>
-                  </a>
-                  <a href="https://www.youtube.com/channel/UCfj2L9G02CAO88DvlRDwqeg" target="_blank" rel="noopener noreferrer" aria-label="MEP on YouTube">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
-                      <path d="m10 15 5-3-5-3z" />
-                    </svg>
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
           <nav className="explore" aria-label="Explore">

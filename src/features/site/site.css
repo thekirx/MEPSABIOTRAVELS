@@ -666,38 +666,58 @@
   .mep .foot { background: var(--char); color: #fff; padding: clamp(72px, 9vw, 120px) 0 28px; }
   .mep .foot .cta-row { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; padding-bottom: clamp(40px, 5vw, 64px); }
   .mep .foot h2 { font-size: clamp(2.6rem, 6vw, 5.6rem); line-height: .92; letter-spacing: -0.045em; margin: 0; max-width: 12ch; } .mep .foot h2 em { font-style: normal; color: var(--lime); }
-  .mep .visit { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
-  /* Map: OSM tiles turned into a charcoal night map so it sits in the footer, with MEP's own lime pin. */
-  .mep .map { position: relative; min-height: 380px; border-radius: 26px; overflow: hidden; background: #1f2124; isolation: isolate; }
-  /* 48px bleed on every side hides OSM's zoom buttons and credit (credited below) and keeps the office centred. */
-  .mep .map iframe { position: absolute; inset: -48px; width: calc(100% + 96px); height: calc(100% + 96px); border: 0; pointer-events: none;
-    filter: invert(.92) hue-rotate(180deg) grayscale(1) brightness(.92) contrast(.88); }
-  .mep .map::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: radial-gradient(120% 90% at 50% 45%, transparent 40%, oklch(0.22 0.005 260 / .75) 100%), linear-gradient(to top, oklch(0.22 0.005 260 / .9), transparent 42%); }
-  .mep .map::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; pointer-events: none; }
-  .mep .map .map-pin { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; }
-  .mep .map .map-pin-dot { position: relative; width: 18px; height: 18px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 5px oklch(0.88 0.19 125 / .25), 0 6px 18px oklch(0 0 0 / .45); }
-  .mep .map .map-pin-dot::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 2px solid var(--lime); opacity: 0; animation: mep-ping 2.4s var(--ease-out) infinite; }
-  .mep .map .map-pin-tag { position: absolute; bottom: calc(100% + 10px); padding: 5px 10px; border-radius: 999px; background: var(--lime); color: var(--char); font: 700 .75rem/1 var(--body); letter-spacing: .08em; white-space: nowrap; box-shadow: 0 6px 18px oklch(0 0 0 / .35); }
-  .mep .map .map-pin-tag::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% -1px; border: 5px solid transparent; border-top-color: var(--lime); }
+  /* Visit us: the trip to MEP's office as a boarding pass. Cream ticket, perforated stub holding the map. */
+  .mep .pass { position: relative; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 30%, 360px); border-radius: 26px; background: var(--cream, #f3f1ea); color: #1d1e21; }
+  .mep .pass-main { display: grid; gap: 26px; align-content: start; padding: clamp(24px, 3.4vw, 40px); min-width: 0; }
+  .mep .pass-route { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; gap: 16px; align-items: center; }
+  .mep .pass-route .to { text-align: right; }
+  .mep .pass-code { display: block; font: 800 clamp(2.4rem, 5.4vw, 4rem)/.9 var(--display); letter-spacing: -0.045em; color: #1d1e21; }
+  .mep .pass-route small { display: block; margin-top: 8px; font: 600 .75rem/1.3 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #5f6168; }
+  .mep .pass-line { position: relative; height: 2px; background: repeating-linear-gradient(90deg, #292b2f 0 8px, transparent 8px 14px); }
+  .mep .pass-line svg { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 90deg; width: 26px; height: 26px; padding: 0 4px; box-sizing: content-box; background: var(--cream, #f3f1ea); color: #292b2f; }
+  .mep .pass-fields { display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); gap: 18px 40px; margin: 0; }
+  .mep .pass-fields .wide { grid-column: span 2; }
+  .mep .pass-fields dt { margin-bottom: 6px; font: 600 .6875rem/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #5f6168; }
+  .mep .pass-fields dd { margin: 0; font-weight: 600; line-height: 1.45; color: #1d1e21; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .mep .foot .pass-fields address { font-style: normal; color: inherit; line-height: inherit; }
+  .mep .foot .pass-fields a { color: inherit; text-decoration: underline; text-decoration-color: oklch(0 0 0 / .2); text-underline-offset: 3px; transition: text-decoration-color 150ms ease; }
+  @media (hover: hover) { .mep .foot .pass-fields a:hover { text-decoration-color: currentColor; } }
+  .mep .pass-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .mep .foot .pass .btn-char { background: #292b2f; color: var(--lime); }
+  .mep .foot .pass .btn-line { color: #1d1e21; box-shadow: inset 0 0 0 1px oklch(0 0 0 / .2); }
+  @media (hover: hover) { .mep .foot .pass .btn-char:hover { background: #1d1e21; } .mep .foot .pass .btn-line:hover { box-shadow: inset 0 0 0 1px oklch(0 0 0 / .45); } }
+  .mep .pass .social { margin-left: auto; }
+  .mep .pass .social a { background: oklch(0 0 0 / .06); color: #1d1e21; }
+  @media (hover: hover) { .mep .pass .social a:hover { background: oklch(0 0 0 / .12); } }
+  .mep .pass-stub { position: relative; min-height: 300px; border-left: 2px dashed oklch(0 0 0 / .18); background: #e8e5db; border-radius: 0 26px 26px 0; }
+  .mep .pass-stub::before, .mep .pass-stub::after { content: ""; position: absolute; left: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--char); }
+  .mep .pass-stub::before { top: -12px; } .mep .pass-stub::after { bottom: -12px; }
+  .mep .pass-map { position: absolute; inset: 18px 18px 38px; border-radius: 18px; overflow: hidden; isolation: isolate; background: #ddd9cc; box-shadow: inset 0 0 0 1px oklch(0 0 0 / .08); }
+  /* 48px bleed hides OSM's zoom buttons and credit (credited below) and keeps the office centred. */
+  .mep .pass-map iframe { position: absolute; inset: -48px; width: calc(100% + 96px); height: calc(100% + 96px); border: 0; pointer-events: none; filter: grayscale(1) sepia(.18) contrast(.95) brightness(1.02); }
+  .mep .pass-pin { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; }
+  .mep .pass-pin-dot { position: relative; width: 18px; height: 18px; border-radius: 50%; background: #292b2f; box-shadow: 0 0 0 5px oklch(0.88 0.19 125 / .55), 0 6px 18px oklch(0 0 0 / .3); }
+  .mep .pass-pin-dot::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 2px solid #292b2f; opacity: 0; animation: mep-ping 2.4s var(--ease-out) infinite; }
+  .mep .pass-pin-tag { position: absolute; bottom: calc(100% + 10px); padding: 5px 10px; border-radius: 999px; background: #292b2f; color: var(--lime); font: 700 .75rem/1 var(--body); letter-spacing: .08em; white-space: nowrap; }
+  .mep .pass-pin-tag::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% -1px; border: 5px solid transparent; border-top-color: #292b2f; }
   @keyframes mep-ping { 0% { scale: .6; opacity: .8; } 100% { scale: 1.8; opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .mep .map .map-pin-dot::after { animation: none; } }
-  .mep .map .here { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 14px 14px 14px 18px; border-radius: 18px;
-    background: oklch(0.2 0.005 260 / .82); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
-    box-shadow: inset 0 0 0 1px oklch(1 0 0 / .12), inset 0 1px 0 oklch(1 0 0 / .14), 0 12px 30px oklch(0 0 0 / .3); }
-  .mep .map .here div { min-width: 0; font-size: .875rem; line-height: 1.4; color: #c9ccd2; } .mep .map .here b { display: block; color: #fff; font-size: .9375rem; }
-  .mep .map .here .btn { flex: none; padding: 11px 16px; font-size: .875rem; }
-  .mep .map .osm-credit { position: absolute; z-index: 2; top: 12px; right: 14px; font-size: .6875rem; color: #9a9ea6; text-decoration: none; }
-  @media (hover: hover) { .mep .map .osm-credit:hover { color: #fff; } }
-  @media (prefers-reduced-transparency: reduce) { .mep .map .here { background: #26282c; -webkit-backdrop-filter: none; backdrop-filter: none; } }
-  .mep .reach-us { display: grid; gap: 12px; align-content: start; }
-  .mep .cbox { padding: 20px 22px; border-radius: 22px; background: oklch(1 0 0 / .05); box-shadow: inset 0 0 0 1px oklch(1 0 0 / .08); }
+  @media (prefers-reduced-motion: reduce) { .mep .pass-pin-dot::after { animation: none; } }
+  .mep .foot .osm-credit { position: absolute; z-index: 2; right: 22px; bottom: 14px; font-size: .6875rem; color: #5f6168; }
+  @media (max-width: 900px) {
+    .mep .pass { grid-template-columns: 1fr; }
+    .mep .pass-stub { min-height: 260px; border-left: 0; border-top: 2px dashed oklch(0 0 0 / .18); border-radius: 0 0 26px 26px; }
+    .mep .pass-stub::before { left: -12px; top: -13px; } .mep .pass-stub::after { left: auto; right: -12px; top: -13px; bottom: auto; }
+    .mep .pass-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  }
+  @media (max-width: 420px) {
+    .mep .pass-fields { grid-template-columns: 1fr; } .mep .pass-fields .wide { grid-column: auto; }
+    .mep .pass-actions .btn { flex: 1 1 auto; justify-content: center; } .mep .pass .social { margin-left: 0; }
+  }
   .mep .foot h3 { margin: 0 0 12px; font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #a9acb2; }
   .mep .foot address { font-style: normal; color: #d9dbe0; line-height: 1.6; }
   .mep .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .mep .foot a { color: #fff; text-decoration: none; } .mep .foot li a { color: #d9dbe0; transition: color 150ms ease; }
   @media (hover: hover) { .mep .foot li a:hover { color: #fff; } }
-  .mep .foot .tel b { display: block; font: 700 1.375rem/1.2 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #fff; }
   .mep .social { display: flex; gap: 8px; }
   .mep .social a { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0 / .08); color: #fff; transition: background-color 150ms ease, scale 160ms var(--ease-out); }
   .mep .social a:active { scale: .94; } @media (hover: hover) { .mep .social a:hover { background: oklch(1 0 0 / .16); } }
@@ -706,8 +726,6 @@
   .mep .explore a { color: #d9dbe0; font-weight: 500; } @media (hover: hover) { .mep .explore a:hover { color: #fff; } }
   .mep .legal { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid oklch(1 0 0 / .1); color: #a9acb2; font-size: .875rem; }
   .mep .legal .logo img { height: 36px; }
-  @media (max-width: 900px) { .mep .visit { grid-template-columns: 1fr; } .mep .map { min-height: 320px; } }
-  @media (max-width: 420px) { .mep .map { min-height: 400px; } .mep .map .here { flex-wrap: wrap; } .mep .map .here .btn { width: 100%; justify-content: center; } }
   @media (prefers-reduced-motion: reduce) { .mep .wbar.rise-in { opacity: 1; translate: 0 -50%; transition: none; } .mep .nav, .mep .nav[data-hidden] { transform: none; } }
 
 /* ---------- Added in the app build (not in the mock) ---------- */
