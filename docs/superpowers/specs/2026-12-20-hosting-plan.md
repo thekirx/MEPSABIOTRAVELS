@@ -1,6 +1,6 @@
 # Hosting plan: website at meptravelsabio.kirkorino.com, TravelOS at /team
 
-Updated: 20 December 2026. Status: **steps 1–4 done** (20 Dec); steps 5–6 not started.
+Updated: 20 December 2026. Status: **steps 1–4 done, step 5 partly** (20 Dec); step 6 not started.
 
 ## Target
 
@@ -34,7 +34,7 @@ One app, one address. Because the website and TravelOS share the same origin, th
    - Media from `public/site-media/`.
 3. **TravelOS Website screen** at `/team/website/`: trip list with Published / Changes not published / Draft / Expired, edit, publish, and the inquiry inbox. Anyone can publish (your decision). — **done 20 Dec**. Code in `src/features/website/`. "Website" is in the TravelOS menu for everyone. The list shows each trip's status (On the website, Changes not published, Draft, Scheduled, Offer ended, Archived) with one-click publish; the trip editor (`/team/website/trip/?id=…`, no id = new trip) edits name, destination, length, summary, photo (pick or upload), "from" price, show-from/until dates, linked TravelOS package and the detail lists, with a live card preview; services (What we do) and contact details + About text publish as sections; the latest website requests link to People asking. Still fixed text on the site: hero headline, gallery captions and FAQs. The TravelOS menu bar now scrolls sideways on narrower laptops instead of widening the page.
 4. **Preview deploy** on Vercel from branch `website-cms` — **done 20 Dec**. No new project was needed: the existing Vercel project `mepsabiotravels` is connected to the GitHub repo, so every push to `website-cms` builds a preview automatically. Fixed address for the branch: `https://mepsabiotravels-git-website-cms-thekirxs-projects.vercel.app/` (TravelOS at `/team/`). Previews are behind Vercel's login (Vercel Authentication), so only signed-in team members can open them; a temporary share link (23 h) was created through the Vercel connector to test it. Production (`mepsabiotravels.vercel.app`) still serves `main` and was not touched.
-5. **Attach the domain**
+5. **Attach the domain** — **partly done 20 Dec**: the domain is added to the Vercel project `mepsabiotravels`, tied to branch `website-cms`, and Cloudflare has `CNAME meptravelsabio → d9be744f627364f0.vercel-dns-017.com` (DNS only). HTTPS works. But a domain tied to a branch counts as a preview, so Vercel's login (Standard Protection) still covers it: visitors see a Vercel login page. To open it to the public, either merge to `main` and tie the domain to production (step 6), or turn off Vercel Authentication for this project.
    - Vercel: add `meptravelsabio.kirkorino.com` to the project.
    - Cloudflare: `CNAME meptravelsabio → cname.vercel-dns.com`, **DNS only (grey cloud)** so Vercel issues the certificate; proxying can be turned on later with SSL set to Full (strict).
 6. **Merge** `website-cms` into `main` once you approve the preview.
