@@ -81,3 +81,5 @@
   .ws-body { padding: 16px; }
   .ws-preview { grid-template-columns: 110px 1fr; }
 }
+/* Keeps the hidden "Actions" header label inside the scrolling table, so it can't widen the page on phones. */
+.ws-wrap, .ws-section .table-wrap { position: relative; }

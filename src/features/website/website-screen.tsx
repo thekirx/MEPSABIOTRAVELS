@@ -108,7 +108,7 @@ export function WebsiteScreen() {
         ))}
       </div>
 
-      <section className="sheet table-wrap">
+      <section className="sheet table-wrap ws-wrap">
         <table className="t">
           <thead>
             <tr>
